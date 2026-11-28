@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   get "demo", to: redirect("/catalog")
   resources :decks, only: [:new, :create, :index, :show, :destroy] do
+    resource :completion, only: [:create], controller: "deck_completions"
     resources :misses, only: [:create]
     resource :milestone, only: [:update]
     resource :reading, only: [:show]

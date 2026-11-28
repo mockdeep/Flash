@@ -197,6 +197,10 @@ class Deck < ApplicationRecord
   # the deck's round.
   def finish_streak = LEVELS
 
+  # Whether the owner can mark every card finished at once; Music decks
+  # finish by rounds, so they can't.
+  def completable? = true
+
   def reload(*)
     @progress = nil
     @target_work_left = nil

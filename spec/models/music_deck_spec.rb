@@ -13,6 +13,10 @@ RSpec.describe MusicDeck do
     expect(described_class.new.type_label).to eq("Practice")
   end
 
+  it "can't be completed" do
+    expect(described_class.new.completable?).to be(false)
+  end
+
   it "has flat cards" do
     expect(described_class.new.flat_cards?).to be(true)
   end
