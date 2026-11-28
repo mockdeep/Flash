@@ -8,9 +8,9 @@ module Components
   # zero.
   # Mandarin is written in the deck's script. Clicking a word shows its
   # reading (or a noun's article) and gloss in a popover. The first click on
-  # a new word records it as seen, and a done word's popover offers to
-  # restudy it. A word the segmenter skipped has no card, so its popover
-  # says why and clicking it records nothing.
+  # a new word records it as seen, the popover can star the word, and a done
+  # word's popover offers to restudy it. A word the segmenter skipped has no
+  # card, so its popover says why and clicking it records nothing.
   class SnippetReading < Components::Base
     attr_accessor :pages, :page, :deck
 
@@ -54,7 +54,10 @@ module Components
     def render_line(tokens, tag, **)
       rendered = lookups.size
       tag(tag, **) { tokens.each { render_token(it) } }
-      lookups.values.drop(rendered).each { render(it) }
+      lookups.since(rendered).each do |lookup|
+        star = lookups.star(lookup.sense)
+        render(lookup) { render(star) if star }
+      end
     end
 
     def render_token(token)
@@ -68,21 +71,11 @@ module Components
       wbr unless language.spaces
       text = written(token, sense)
       state = word_state(sense)
-      lookup = lookup_for(text:, sense:, skip:, state:)
+      lookup = lookups.for(text:, sense:, skip:, state:)
       render_word(text, sense, lookup.id, state)
     end
 
-    # A long text repeats its words, so every place that writes a word the
-    # same way shares one popover, rendered after the first line using it.
-    # The spelling counts, since a popover may show the word studied where
-    # the text writes it otherwise (D. for Dona).
-    def lookup_for(text:, sense:, skip:, state:)
-      key = [sense&.id, skip, text.downcase]
-      id = "lookup-#{lookups.size + 1}"
-      lookups[key] ||= ReadingLookup.new(id:, text:, sense:, skip:, state:)
-    end
-
-    def lookups = @lookups ||= {}
+    def lookups = @lookups ||= ReadingLookups.new(deck:)
 
     # A Mandarin word is written in the deck's script, whatever the text's.
     def written(token, sense)

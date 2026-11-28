@@ -1,16 +1,32 @@
 # frozen_string_literal: true
 
 module Components
-  # The answered card's star, in the card front's top left: stars its
-  # headword to look into later, or unstars it.
+  # A word's star: stars its headword to look into later, or unstars it.
+  # The answered card has one in its top left (with the s key), and each
+  # Read-tab popover one in its corner. Starring swaps every star for the
+  # headword on the page, so each copy carries it.
   class StarButton < Components::Base
-    ID = "card-star"
+    PLACES = {
+      card: { form: "card-star", button: "card-star__button" },
+      lookup: {
+        form: "reading-snippet__star",
+        button: "reading-snippet__star-button",
+      },
+    }.freeze
 
-    def initialize(language:, headword:, star:)
+    # A selector for every star of the headword in one place, its quotes
+    # escaped.
+    def self.targets(place, headword)
+      escaped = headword.gsub(/["\\]/) { "\\#{it}" }
+      %(.#{PLACES[place][:form]}[data-star-headword="#{escaped}"])
+    end
+
+    def initialize(language:, headword:, star:, place: :card)
       super()
       @language = language
       @headword = headword
       @star = star
+      @place = place
     end
 
     def view_template
@@ -26,13 +42,16 @@ module Components
     def star_params = { language: @language, headword: @headword }
 
     def options
+      classes = PLACES[@place]
       {
-        class: "card-star__button",
-        form: { id: ID, class: "card-star" },
+        class: classes[:button],
+        form: { class: classes[:form], data: { star_headword: @headword } },
         aria: { label:, pressed: @star.present?.to_s },
-        data: { hotkeys_target: "click", hotkey: "s" },
+        data: (hotkey if @place == :card),
       }
     end
+
+    def hotkey = { hotkeys_target: "click", hotkey: "s" }
 
     def label = "#{@star ? "Unstar" : "Star"} #{@headword}"
   end
