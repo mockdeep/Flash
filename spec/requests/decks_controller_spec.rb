@@ -585,6 +585,25 @@ RSpec.describe DecksController do
       expect(rendered).to have_no_button("Mark Complete")
     end
 
+    it "shows Reset Progress on a deck with cards" do
+      deck = create(:deck, user: default_user)
+      create(:basic_card, deck:)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_button("Reset Progress")
+    end
+
+    it "hides Reset Progress on an empty deck" do
+      deck = create(:deck, user: default_user)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_no_button("Reset Progress")
+    end
+
     it "shows the Replace cards link for a text deck" do
       deck = create(:deck, user: default_user)
       login_as(default_user)

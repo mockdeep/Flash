@@ -66,6 +66,10 @@ en:
     create:
       success: "Every card marked finished"
     confirm: "Mark every card in this deck finished? Their current levels will be lost."
+  deck_resets:
+    create:
+      success: "Every card is back to new"
+    confirm: "Send every card in this deck back to new? Its progress will be lost."
   decks:
     create:
       success: "Deck created successfully"

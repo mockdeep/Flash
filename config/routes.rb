@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     resource :reading, only: [:show]
     resource :catalog_listing, only: [:create, :destroy], controller: "catalog_listings"
     resource :replacement, only: [:new, :create], controller: "replacements"
+    resource :reset, only: [:create], controller: "deck_resets"
     resource :script, only: [:update], controller: "deck_scripts"
     resource :share, only: [:create, :destroy], controller: "shares"
     resource :study, only: [:show, :update]

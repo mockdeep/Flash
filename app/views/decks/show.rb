@@ -16,6 +16,7 @@ module Views
           render_actions
           render_share_url if deck.shared?
           render_cards
+          render_reset_section unless empty?
           render_delete_section
         end
       end
@@ -186,6 +187,26 @@ module Views
 
       def table_cards
         deck.cards_in_order
+      end
+
+      def render_reset_section
+        div(class: "deck-show-danger") do
+          div(class: "deck-show-danger__text") do
+            strong { "Reset this deck" }
+            p { "Sends every card back to new, as if never studied." }
+          end
+          render_reset_button
+        end
+      end
+
+      def render_reset_button
+        button_to(
+          "Reset Progress",
+          deck_reset_path(deck),
+          method: :post,
+          class: button_class(:danger, :compact),
+          form: { data: { turbo_confirm: t("deck_resets.confirm") } },
+        )
       end
 
       def render_delete_section

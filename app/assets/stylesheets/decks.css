@@ -673,6 +673,10 @@
   border: 3px dashed var(--color-border-medium);
 }
 
+.deck-show-danger + .deck-show-danger {
+  margin-top: 1rem;
+}
+
 .deck-show-danger__text p {
   margin: 0.25rem 0 0;
   font-size: 14px;
