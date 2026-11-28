@@ -30,6 +30,16 @@ RSpec.describe SectionDecksController do
   end
 
   describe "#show" do
+    it "links a language's map to its starred words" do
+      login_as(default_user)
+      list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered)
+        .to have_link("★ Starred words", href: section_starred_path("mandarin"))
+    end
+
     it "shows a member the map" do
       login_as(default_user)
       list_on_map(name: "Story")

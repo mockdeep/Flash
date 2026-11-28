@@ -19,8 +19,19 @@ module Views
 
         div(class: "decks-container") do
           render(Components::SectionSelector.new(sections:, current: section))
+          render_starred_link
           render(Components::MapChart.new(chart:))
         end
+      end
+
+      private
+
+      def render_starred_link
+        link_to(
+          "★ Starred words",
+          section_starred_path(section.anchor),
+          class: "section-map-link",
+        )
       end
     end
   end

@@ -24,6 +24,10 @@ RSpec.describe Components::StarButton, type: :view do
     expect(render_star(:card)).to have_css("button[data-hotkey='s']")
   end
 
+  it "has Turbo apply its stream outside a frame" do
+    expect(render_star(:page)).to have_css("form[data-turbo='true']")
+  end
+
   it "gives a popover's star no key" do
     expect(render_star(:lookup)).to have_no_css("[data-hotkey]")
   end

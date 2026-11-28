@@ -2,8 +2,9 @@
 
 module Components
   # A word's star: stars its headword to look into later, or unstars it.
-  # The answered card has one in its top left (with the s key), and each
-  # Read-tab popover one in its corner. Starring swaps every star for the
+  # The answered card has one in its top left (with the s key), each
+  # Read-tab popover one in its corner, and the starred words page one by
+  # each word. Starring swaps every star for the
   # headword on the page, so each copy carries it.
   class StarButton < Components::Base
     PLACES = {
@@ -12,6 +13,7 @@ module Components
         form: "reading-snippet__star",
         button: "reading-snippet__star-button",
       },
+      page: { form: "starred-word__star", button: "starred-word__star-button" },
     }.freeze
 
     # A selector for every star of the headword in one place, its quotes
@@ -45,11 +47,15 @@ module Components
       classes = PLACES[@place]
       {
         class: classes[:button],
-        form: { class: classes[:form], data: { star_headword: @headword } },
+        form: { class: classes[:form], data: form_data },
         aria: { label:, pressed: @star.present?.to_s },
         data: (hotkey if @place == :card),
       }
     end
+
+    # Turbo Drive is off, so a star outside a frame opts in to have its
+    # stream applied.
+    def form_data = { star_headword: @headword, turbo: true }
 
     def hotkey = { hotkeys_target: "click", hotkey: "s" }
 
