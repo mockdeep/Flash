@@ -61,6 +61,12 @@ class Source < ApplicationRecord
       .or(where(id: user.source_readers.select(:source_id)))
   end
 
+  # Those `readable_by?` the user.
+  def self.readable_by(user)
+    shareable = LICENSES.select { |_, license| license[:shareable] }.keys
+    where(license: shareable).or(held_by(user))
+  end
+
   # Those with no snippet to read yet.
   def self.without_text
     where.not(id: Snippet.studyable.select(:source_id))

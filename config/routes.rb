@@ -58,6 +58,8 @@ Rails.application.routes.draw do
   # A section's page, by its name: a language's reading map
   # (/mandarin/decks), or the user's Basic or Music decks.
   get ":section/decks", to: "section_decks#show", as: :section_decks
+  # A language's starred words (/mandarin/starred).
+  get ":section/starred", to: "starred_words#show", as: :section_starred
 
   constraints AdminConstraint.new do
     mount MissionControl::Jobs::Engine, at: "jobs"

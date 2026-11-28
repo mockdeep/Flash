@@ -75,6 +75,29 @@ RSpec.describe DecksController do
       expect(rendered).to have_no_link("Map")
     end
 
+    def portuguese_deck_with_star(language)
+      login_as(default_user)
+      create(:reading_deck, language: "pt")
+      create(:star, user: default_user, language:)
+    end
+
+    it "links a language's rail to its starred words once one is starred" do
+      portuguese_deck_with_star("pt")
+
+      get(decks_path)
+
+      href = section_starred_path("portuguese")
+      expect(rendered).to have_link("★ Starred", href:)
+    end
+
+    it "links no starred words before a word in the language is starred" do
+      portuguese_deck_with_star("zh")
+
+      get(decks_path)
+
+      expect(rendered).to have_no_link("★ Starred")
+    end
+
     it "groups basic decks under Basic" do
       login_as(default_user)
       create(:deck)

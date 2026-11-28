@@ -15,7 +15,8 @@ module Components
     end
 
     def view_template
-      render(Components::DeckRail.new(deck_section:, map_path:)) { render_rail }
+      rail = Components::DeckRail.new(deck_section:, map_path:, starred_path:)
+      render(rail) { render_rail }
     end
 
     private
@@ -23,6 +24,14 @@ module Components
     # A language has a reading map; Basic and Music don't.
     def map_path
       section_decks_path(deck_section.anchor) if deck_section.language
+    end
+
+    # Once the user has starred a word in the language.
+    def starred_path
+      language = deck_section.language
+      return unless language && current_user.stars.exists?(language:)
+
+      section_starred_path(deck_section.anchor)
     end
 
     # The featured deck repeats at the head of the rail; the copy in its

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -161,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
     t.bigint "source_id", null: false
     t.index ["source_id", "position"], name: "index_snippet_sentences_on_source_id_and_position", unique: true, where: "(snippet_id IS NULL)"
     t.index ["source_id"], name: "index_snippet_sentences_on_source_id"
+    t.index ["tokens"], name: "index_snippet_sentences_on_tokens", opclass: :jsonb_path_ops, using: :gin
     t.check_constraint "(snippet_id IS NULL) = (role::text = ANY (ARRAY['title'::character varying, 'author'::character varying]::text[]))", name: "snippet_sentences_front_matter"
     t.unique_constraint ["snippet_id", "position"], deferrable: :deferred, name: "snippet_sentences_snippet_id_position"
   end

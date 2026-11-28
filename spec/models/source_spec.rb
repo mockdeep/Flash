@@ -102,6 +102,37 @@ RSpec.describe Source do
     end
   end
 
+  describe ".readable_by" do
+    def others_source(**)
+      create(:source, word_list: create(:word_list, user: create(:user)), **)
+    end
+
+    it "holds the user's own sources" do
+      source = create(:source)
+
+      expect(described_class.readable_by(default_user)).to eq([source])
+    end
+
+    it "holds anyone's shareable sources" do
+      source = others_source(license: "cc_by_sa")
+
+      expect(described_class.readable_by(default_user)).to eq([source])
+    end
+
+    it "holds a source the user was let read" do
+      source = others_source
+      create(:source_reader, source:, user: default_user)
+
+      expect(described_class.readable_by(default_user)).to eq([source])
+    end
+
+    it "leaves out anyone else's unshareable sources" do
+      others_source
+
+      expect(described_class.readable_by(default_user)).to be_empty
+    end
+  end
+
   describe "#status" do
     def source_with(*traits)
       source = create(:source)

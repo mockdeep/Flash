@@ -4,19 +4,20 @@ module Components
   # A `DeckSection` as a heading over a sideways-scrolling rail, with arrows
   # the `rail` controller shows while there is more to scroll to. The block
   # fills the rail with cards. Given a `map_path`, the heading links to the
-  # section's reading map.
+  # section's reading map, and given a `starred_path`, to its starred words.
   class DeckRail < Components::Base
     SECTION_ATTRIBUTES = {
       class: "deck-section",
       data: { controller: "rail", action: "resize@window->rail#syncArrows" },
     }.freeze
 
-    attr_accessor :deck_section, :map_path
+    attr_accessor :deck_section, :map_path, :starred_path
 
-    def initialize(deck_section:, map_path: nil)
+    def initialize(deck_section:, map_path: nil, starred_path: nil)
       super()
       self.deck_section = deck_section
       self.map_path = map_path
+      self.starred_path = starred_path
     end
 
     def view_template(&)
@@ -40,8 +41,15 @@ module Components
         span(class: "section-meta") do
           pluralize(deck_section.card_count, "deck")
         end
-        link_to("Map", map_path, class: "section-map-link") if map_path
+        render_links
       end
+    end
+
+    def render_links
+      link_to("Map", map_path, class: "section-map-link") if map_path
+      return unless starred_path
+
+      link_to("★ Starred", starred_path, class: "section-map-link")
     end
 
     def render_rail(&)
