@@ -373,6 +373,38 @@ RSpec.describe Components::SnippetReading, type: :view do
     expect(page).to have_css("[popover]", exact_text: "in another language")
   end
 
+  it "offers to star a word in its popover" do
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]))
+
+    expect(page).to have_css("[popover] button", text: "☆")
+  end
+
+  it "offers to unstar a starred word" do
+    create(:star, user: default_user, headword: "爱")
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]))
+
+    expect(page).to have_css("[popover] button", text: "★")
+  end
+
+  it "marks each star with its headword" do
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]))
+
+    expect(page).to have_css(".reading-snippet__star[data-star-headword='爱']")
+  end
+
+  it "offers no star to a guest" do
+    guest = create(:user, :guest)
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]), user: guest)
+
+    expect(page).to have_no_css(".reading-snippet__star")
+  end
+
+  it "offers no star for a skipped word" do
+    page = skipped_snippet("name")
+
+    expect(page).to have_no_css(".reading-snippet__star")
+  end
+
   it "says a skipped emoticon is one" do
     page = skipped_snippet("emoticon")
 

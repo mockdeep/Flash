@@ -48,6 +48,24 @@ RSpec.describe StarsController do
     end
   end
 
+  it "swaps the star on the answered card" do
+    login_as(default_user)
+
+    post(stars_path, params: star_params, as: :turbo_stream)
+
+    target = '.card-star[data-star-headword="花"]'
+    expect(response.body).to include(%(targets="#{CGI.escapeHTML(target)}"))
+  end
+
+  it "swaps every star in the Read tab's popovers" do
+    login_as(default_user)
+
+    post(stars_path, params: star_params, as: :turbo_stream)
+
+    target = '.reading-snippet__star[data-star-headword="花"]'
+    expect(response.body).to include(%(targets="#{CGI.escapeHTML(target)}"))
+  end
+
   describe "#destroy" do
     it "unstars the word" do
       login_as(default_user)

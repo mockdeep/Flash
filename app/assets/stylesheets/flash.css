@@ -366,7 +366,8 @@ body {
   left: 8px;
 }
 
-.card-star__button {
+.card-star__button,
+.reading-snippet__star-button {
   display: flex;
   padding: 2px 6px;
   border: none;
@@ -378,14 +379,26 @@ body {
   transition: color var(--transition), background var(--transition);
 }
 
+.reading-snippet__star {
+  float: right;
+  margin: -4px -8px 0 var(--spacing-sm);
+}
+
+.reading-snippet__star-button {
+  font-size: 24px;
+}
+
 .card-star__button:hover,
-.card-star__button:focus-visible {
+.card-star__button:focus-visible,
+.reading-snippet__star-button:hover,
+.reading-snippet__star-button:focus-visible {
   color: var(--color-text);
   background: rgb(var(--color-foreground-channels) / 6%);
   outline: none;
 }
 
-.card-star__button[aria-pressed="true"] {
+.card-star__button[aria-pressed="true"],
+.reading-snippet__star-button[aria-pressed="true"] {
   color: var(--color-accent);
 }
 

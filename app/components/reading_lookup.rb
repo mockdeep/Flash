@@ -3,8 +3,9 @@
 module Components
   # A Read-tab word's popover: its reading, or the word studied where the
   # text doesn't show it (a noun with its article, an abbreviation written
-  # out), over its gloss, and once the word is finished, a Restudy button;
-  # or, for a word the segmenter skipped, why it has no card.
+  # out), over its gloss, a star in its corner, and once the word is
+  # finished, a Restudy button; or, for a word the segmenter skipped, why it
+  # has no card.
   class ReadingLookup < Components::Base
     SKIPS = {
       "emoticon" => "emoticon",
@@ -23,15 +24,21 @@ module Components
       self.state = state
     end
 
-    def view_template
+    # The block adds the star.
+    def view_template(&)
       div(id:, popover: true, class: classes, data:) do
-        div(class: "reading-snippet__lookup-label") { label } if label
-        plain(sense ? sense.gloss : SKIPS[skip])
+        yield
+        render_gloss
         restudy_button if sense
       end
     end
 
     private
+
+    def render_gloss
+      div(class: "reading-snippet__lookup-label") { label } if label
+      plain(sense ? sense.gloss : SKIPS[skip])
+    end
 
     # Always rendered, so it can show once an answer marks the word done; CSS
     # hides it until then.
