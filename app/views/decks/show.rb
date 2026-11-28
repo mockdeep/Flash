@@ -69,8 +69,23 @@ module Views
             render_share_button unless deck.shared?
             render_catalog_button if admin_owner?
             render_replace_link if deck.replaceable?
+            render_complete_button if completable?
           end
         end
+      end
+
+      def completable?
+        deck.completable? && !empty? && !deck.all_done?
+      end
+
+      def render_complete_button
+        button_to(
+          "Mark Complete",
+          deck_completion_path(deck),
+          method: :post,
+          class: button_class(:secondary, :compact),
+          form: { data: { turbo_confirm: t("deck_completions.confirm") } },
+        )
       end
 
       def render_catalog_button

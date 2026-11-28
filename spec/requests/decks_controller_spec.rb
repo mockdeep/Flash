@@ -546,6 +546,45 @@ RSpec.describe DecksController do
         .to have_field(type: "text", with: shared_deck_url(deck.share_token))
     end
 
+    it "shows Mark Complete while a card is unfinished" do
+      deck = create(:deck, user: default_user)
+      create(:basic_card, deck:)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_button("Mark Complete")
+    end
+
+    it "hides Mark Complete once every card is finished" do
+      deck = create(:deck, user: default_user)
+      create(:basic_card, :done, deck:)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_no_button("Mark Complete")
+    end
+
+    it "hides Mark Complete on an empty deck" do
+      deck = create(:deck, user: default_user)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_no_button("Mark Complete")
+    end
+
+    it "hides Mark Complete on a music deck" do
+      deck = create(:music_deck, user: default_user)
+      create(:music_card, deck:)
+      login_as(default_user)
+
+      get(deck_path(deck))
+
+      expect(rendered).to have_no_button("Mark Complete")
+    end
+
     it "shows the Replace cards link for a text deck" do
       deck = create(:deck, user: default_user)
       login_as(default_user)

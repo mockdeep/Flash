@@ -62,6 +62,10 @@ en:
       success: "Card deleted"
       confirm: "Delete this card? This cannot be undone."
     unsupported: "Editing cards is only available for basic and music decks"
+  deck_completions:
+    create:
+      success: "Every card marked finished"
+    confirm: "Mark every card in this deck finished? Their current levels will be lost."
   decks:
     create:
       success: "Deck created successfully"

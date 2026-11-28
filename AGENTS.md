@@ -263,6 +263,7 @@ end
 - A language sense's streak stops at `LEVELS` (`LanguageCard::CORRECT`), so overlapping lists can't stack it; a streak already past it, from before levels, stays and counts as finished
 - Language and Basic decks don't advance `deck.round`; only Music decks have rounds
 - The `Card` model's `.done(streak)` and `.not_done(streak)` scopes take the finish streak
+- **Mark Complete** on the deck page (`DeckCompletionsController#create` → `Decks::Complete`, behind a confirm, shown while a card is unfinished) finishes every card at once: a streak of at least `LEVELS`, and a card never viewed counts as viewed, so it reads as finished rather than new. On a language deck it writes the owner's reading `SkillScore` for every sense in the list, so the words are finished in every deck and on every Read tab that holds them. Today's count, `last_correct_at` and the goal are left alone. Music decks finish by rounds, so they can't be completed (`Deck#completable?`)
 
 ### Keyboard Hotkeys
 
@@ -400,6 +401,7 @@ app/
 │   │   └── projection.rb         # Builds/replaces/edits items+pairings+cards from content rows
 │   ├── decks/
 │   │   ├── cards_csv.rb          # Shared CSV parsing/validation for all three create actions
+│   │   ├── complete.rb           # Mark Complete: every card finished (a language deck's senses, so across decks)
 │   │   ├── create_basic.rb       # Basic deck CSV import → flat cards
 │   │   ├── create_music.rb       # Music deck CSV import (one note per card) → flat cards
 │   │   ├── csv_examples.rb       # Optional example_front/example_back columns
@@ -510,6 +512,7 @@ app/
 │   ├── concerns/
 │   │   ├── demo_session.rb            # Demo guest-session helpers
 │   │   └── projects_cards.rb          # save_card/destroy_card → Decks::FlatCards (flat decks only)
+│   ├── deck_completions_controller.rb # Mark Complete on the deck page (`Decks::Complete`; not music decks)
 │   ├── deck_scripts_controller.rb     # Sets a deck's script (simplified / traditional), back to its study page
 │   ├── decks_controller.rb            # `#create` dispatches CreateMusic vs CreateBasic on :deck_type
 │   ├── milestones_controller.rb       # Updates a deck's study goal
@@ -583,7 +586,7 @@ app/
 │   ├── decks/
 │   │   ├── index.rb          # Decks in `DeckSection` rails (each language, Basic, Music; `Components::SectionRail`); each features the deck Next Deck would pick there (`DeckSection#first_unmet`), else its most recently studied. Each language card shows its list's heat ("62% known", `Heat`), a source's for the whole source
 │   │   ├── new.rb            # Three-way deck-type radio + language select
-│   │   ├── show.rb           # Header + meta (cards / a music deck's round / language / catalog), Study + share / catalog / replace actions, scrolling cards table, delete box
+│   │   ├── show.rb           # Header + meta (cards / a music deck's round / language / catalog), Study + share / catalog / replace / Mark Complete actions, scrolling cards table, delete box
 │   │   └── replacements/
 │   │       └── new.rb        # Re-import (replace) a deck's cards form
 │   ├── pages/

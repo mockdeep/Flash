@@ -17,6 +17,8 @@ class MusicDeck < Deck
   # streak reaches the round.
   def finish_streak = round
 
+  def completable? = false
+
   def card_type = "MusicCard"
 
   def flat_cards? = true
