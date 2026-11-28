@@ -49,7 +49,7 @@ module Views
               reading: card.reading.to_s,
               card_id: card.id,
             }
-            render(Components::CardFront.new(**args))
+            render(Components::CardFront.new(**args)) { render_star }
             if editable?
               button(
                 type: "button",
@@ -111,6 +111,16 @@ module Views
             span(class: "hotkey-hint") { "[space]" }
           end
         end
+      end
+
+      # Stars are for looking into a word, so only language decks have them.
+      def render_star
+        return if demo || deck.flat_cards?
+
+        language = deck.language
+        headword = result.card.headword
+        star = deck.user.stars.find_by(language:, headword:)
+        render(Components::StarButton.new(language:, headword:, star:))
       end
 
       def next_card_path

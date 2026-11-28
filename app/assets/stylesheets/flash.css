@@ -360,6 +360,35 @@ body {
   outline: none;
 }
 
+.card-star {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.card-star__button {
+  display: flex;
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+}
+
+.card-star__button:hover,
+.card-star__button:focus-visible {
+  color: var(--color-text);
+  background: rgb(var(--color-foreground-channels) / 6%);
+  outline: none;
+}
+
+.card-star__button[aria-pressed="true"] {
+  color: var(--color-accent);
+}
+
 .card-front__menu {
   position: absolute;
   top: 44px;

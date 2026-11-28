@@ -33,7 +33,7 @@ class LanguageCard
     @correct_streak = entry.correct_streak
   end
 
-  delegate :reading, :back, :category, :view_count, :form, to: :entry
+  delegate :headword, :reading, :back, :category, :view_count, :form, to: :entry
 
   def id = entry.card_id
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -374,6 +374,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
     t.index ["text"], name: "index_spellings_on_text"
   end
 
+  create_table "stars", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "language", null: false
+    t.string "headword", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "language", "headword"], name: "index_stars_on_user_id_and_language_and_headword", unique: true
+  end
+
   create_table "study_days", force: :cascade do |t|
     t.integer "completed_count", default: 0, null: false
     t.datetime "created_at", null: false
@@ -471,6 +480,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
   add_foreign_key "source_readers", "users", on_delete: :cascade
   add_foreign_key "sources", "word_lists", on_delete: :cascade
   add_foreign_key "spellings", "entries", on_delete: :cascade
+  add_foreign_key "stars", "users", on_delete: :cascade
   add_foreign_key "study_days", "decks", on_delete: :cascade
   add_foreign_key "subscriptions", "users"
   add_foreign_key "word_list_links", "word_lists", column: "linked_word_list_id", on_delete: :cascade

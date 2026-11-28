@@ -11,11 +11,12 @@ module Components
       @card_id = card_id
     end
 
-    def view_template
+    def view_template(&)
       div(class: "card-front-wrapper", data: wrapper_data) do
         h2(class: "card-front", id: @id) { @text }
         render_reading
         render(Components::CardMenu.new(deck: @deck))
+        yield if block_given?
       end
     end
 

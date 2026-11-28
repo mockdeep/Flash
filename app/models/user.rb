@@ -30,6 +30,7 @@ class User < ApplicationRecord
   has_many :skill_scores, dependent: :delete_all
   has_many :source_readers, dependent: :delete_all
   has_many :reading_places, dependent: :delete_all
+  has_many :stars, dependent: :delete_all
   has_one :subscription, dependent: :destroy
 
   def self.find_by(args)

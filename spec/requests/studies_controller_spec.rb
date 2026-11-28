@@ -856,6 +856,28 @@ RSpec.describe StudiesController do
       expect(rendered).to have_no_button("Edit card")
     end
 
+    it "offers to star the word on a language deck" do
+      card = create(:language_card, front: "花", back: "flower")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_button("Star 花")
+    end
+
+    it "offers to unstar a starred word" do
+      card = create(:language_card, front: "花", back: "flower")
+      create(:star, user: card.deck.user, headword: "花")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_button("Unstar 花")
+    end
+
+    it "offers no star on a flat-card deck" do
+      card = create(:basic_card, back: "Paris")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_no_css(".card-star")
+    end
+
     it "sends the answered words' states for the Read tab" do
       card = create(:language_card, back: "Paris")
       submit_answer(card:, answer: "London")
