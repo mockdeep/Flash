@@ -246,6 +246,7 @@ Rails/SkipsModelValidations:
     - 'app/actions/decks/complete.rb'
     - 'app/actions/decks/create_music.rb'
     - 'app/actions/decks/replace.rb'
+    - 'app/actions/decks/reset.rb'
     - 'app/models/language_card.rb'
     - 'db/migrate/20251215211527_add_service_name_to_active_storage_blobs.active_storage.rb'
     - 'db/migrate/20260221050308_add_role_to_users.rb'

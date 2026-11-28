@@ -199,7 +199,7 @@ end
 - `card.css` - Generic `.card` container pattern
 - `catalog.css` - Public deck catalog (rail-card extras: owner, card count, Try) + preview (`.catalog-show-*` reused by the share-link preview at `/shared/:token`)
 - `custom.css` - Scratch space for ad-hoc overrides
-- `decks.css` - Deck listing, deck form, and deck-show page (`.deck-show-*` action row, scrolling cards box and delete box; `.deck-share-url` link row; `.rail-heat` on a language card; `.section-selector` on section pages and `.section-map-link` in a language rail's heading). The deck-show header and meta line reuse `catalog.css`'s `.catalog-show-*` classes
+- `decks.css` - Deck listing, deck form, and deck-show page (`.deck-show-*` action row, scrolling cards box and the reset and delete boxes; `.deck-share-url` link row; `.rail-heat` on a language card; `.section-selector` on section pages and `.section-map-link` in a language rail's heading). The deck-show header and meta line reuse `catalog.css`'s `.catalog-show-*` classes
 - `demo-banner.css` - Demo-mode banner
 - `dialog.css` - Modal dialog component styles (`.dialog`, `.dialog__header`, etc.)
 - `edit-card.css` - Edit card trigger button and form layout within the dialog (also the study-goal dialog's three goal-mode forms, toggled with `:has()`)
@@ -264,6 +264,7 @@ end
 - Language and Basic decks don't advance `deck.round`; only Music decks have rounds
 - The `Card` model's `.done(streak)` and `.not_done(streak)` scopes take the finish streak
 - **Mark Complete** on the deck page (`DeckCompletionsController#create` → `Decks::Complete`, behind a confirm, shown while a card is unfinished) finishes every card at once: a streak of at least `LEVELS`, and a card never viewed counts as viewed, so it reads as finished rather than new. On a language deck it writes the owner's reading `SkillScore` for every sense in the list, so the words are finished in every deck and on every Read tab that holds them. Today's count, `last_correct_at` and the goal are left alone. Music decks finish by rounds, so they can't be completed (`Deck#completable?`)
+- **Reset Progress** (`DeckResetsController#create` → `Decks::Reset`, behind a confirm, in a box above Delete on any deck with cards) sends every card back to new: a flat card's counters zeroed and `last_correct_at` cleared, a music deck back to round 1, and on a language deck the owner's reading `SkillScore`s on the list's senses deleted, so the words are new in every deck and on every Read tab. Remembered wrong answers, study days and the Read tab's place stay
 
 ### Keyboard Hotkeys
 
@@ -408,6 +409,7 @@ app/
 │   │   ├── csv_reading.rb        # Optional `reading` column
 │   │   ├── flat_cards.rb         # Card writer for Basic/Music: content lives on card columns
 │   │   ├── replace.rb            # Re-import: diff CSV vs deck (add/remove/reset/keep)
+│   │   ├── reset.rb              # Reset Progress: every card back to new (a language deck's senses, so across decks), a music deck to round 1
 │   │   └── result.rb             # Shared Result object for the deck actions
 │   ├── demo/
 │   │   ├── cleanup_guest_users.rb # Removes expired demo guest users
@@ -513,6 +515,7 @@ app/
 │   │   ├── demo_session.rb            # Demo guest-session helpers
 │   │   └── projects_cards.rb          # save_card/destroy_card → Decks::FlatCards (flat decks only)
 │   ├── deck_completions_controller.rb # Mark Complete on the deck page (`Decks::Complete`; not music decks)
+│   ├── deck_resets_controller.rb      # Reset Progress on the deck page (`Decks::Reset`)
 │   ├── deck_scripts_controller.rb     # Sets a deck's script (simplified / traditional), back to its study page
 │   ├── decks_controller.rb            # `#create` dispatches CreateMusic vs CreateBasic on :deck_type
 │   ├── milestones_controller.rb       # Updates a deck's study goal
@@ -586,7 +589,7 @@ app/
 │   ├── decks/
 │   │   ├── index.rb          # Decks in `DeckSection` rails (each language, Basic, Music; `Components::SectionRail`); each features the deck Next Deck would pick there (`DeckSection#first_unmet`), else its most recently studied. Each language card shows its list's heat ("62% known", `Heat`), a source's for the whole source
 │   │   ├── new.rb            # Three-way deck-type radio + language select
-│   │   ├── show.rb           # Header + meta (cards / a music deck's round / language / catalog), Study + share / catalog / replace / Mark Complete actions, scrolling cards table, delete box
+│   │   ├── show.rb           # Header + meta (cards / a music deck's round / language / catalog), Study + share / catalog / replace / Mark Complete actions, scrolling cards table, reset and delete boxes
 │   │   └── replacements/
 │   │       └── new.rb        # Re-import (replace) a deck's cards form
 │   ├── pages/
