@@ -16,6 +16,7 @@ module Views
           render_actions
           render_share_url if deck.shared?
           render_cards
+          render_complete_section if completable?
           render_reset_section unless empty?
           render_delete_section
         end
@@ -70,23 +71,8 @@ module Views
             render_share_button unless deck.shared?
             render_catalog_button if admin_owner?
             render_replace_link if deck.replaceable?
-            render_complete_button if completable?
           end
         end
-      end
-
-      def completable?
-        deck.completable? && !empty? && !deck.all_done?
-      end
-
-      def render_complete_button
-        button_to(
-          "Mark Complete",
-          deck_completion_path(deck),
-          method: :post,
-          class: button_class(:secondary, :compact),
-          form: { data: { turbo_confirm: t("deck_completions.confirm") } },
-        )
       end
 
       def render_catalog_button
@@ -187,6 +173,30 @@ module Views
 
       def table_cards
         deck.cards_in_order
+      end
+
+      def completable?
+        deck.completable? && !empty? && !deck.all_done?
+      end
+
+      def render_complete_section
+        div(class: "deck-show-danger") do
+          div(class: "deck-show-danger__text") do
+            strong { "Mark this deck complete" }
+            p { "Finishes every card, as if studied through level 3." }
+          end
+          render_complete_button
+        end
+      end
+
+      def render_complete_button
+        button_to(
+          "Mark Complete",
+          deck_completion_path(deck),
+          method: :post,
+          class: button_class(:danger, :compact),
+          form: { data: { turbo_confirm: t("deck_completions.confirm") } },
+        )
       end
 
       def render_reset_section
