@@ -203,7 +203,7 @@ end
 - `demo-banner.css` - Demo-mode banner
 - `dialog.css` - Modal dialog component styles (`.dialog`, `.dialog__header`, etc.)
 - `edit-card.css` - Edit card trigger button and form layout within the dialog (also the study-goal dialog's three goal-mode forms, toggled with `:has()`)
-- `flash.css` - Study/flashcard core (card front + kebab menu, answers grid, `.card-reading`, the Study | Read `.study-tabs` and `.reading-snippet` on the Read tab, with its lookup popovers and their Restudy button, and its `.reading-pages` Back / Next row)
+- `flash.css` - Study/flashcard core (card front + kebab menu and star, answers grid, `.card-reading`, the Study | Read `.study-tabs` and `.reading-snippet` on the Read tab, with its lookup popovers and their Restudy button, and its `.reading-pages` Back / Next row)
 - `layout.css` - Header, footer, navigation
 - `music-study.css` - Mic-driven music study UI
 - `price-display.css` - `.price-display` component
@@ -242,6 +242,7 @@ end
 - `SourceReader` - A user an admin has let read a source whatever its license (`source.readers`), unique on `[source_id, user_id]`. Production-only user data: not in the compendium snapshot, and removed with its source or user.
 - `ReadingPlace` - Where a user left off reading a source (`user.reading_places`): the sentence (`snippet_sentence`) and `token_index` the Read-tab page they last opened starts at, unique on `[user_id, source_id]`. Production-only user data like `SourceReader`, removed with its user, source or sentence.
 - `SnippetSentence` - One sentence of a source (`belongs_to :source`, always): a line of a snippet's body, a snippet's heading, or the source's title or author, its **front matter**, which belong to no snippet. `role` says which (`title` / `author` / `heading` / `body`; `#title?`, `#author?`, `#heading?`, `#front_matter?`), and a check constraint keeps `snippet_id` empty exactly for front matter. Positions run from 0 within a snippet (heading first), unique on `[snippet_id, position]` by a constraint deferred to the end of the transaction, so a push can shift them; front matter is unique on `[source_id, position]`. `tokens` (jsonb) holds the pieces it was cut into, in order: each token's `text` as written (traditional stays traditional) and, for a word, the `sense_id` it is studied as; punctuation and other non-words carry no `sense_id`, nor does a word the segmenter skipped, which keeps why as `skip` (a Portuguese text's names English leaves as they are, people's or places', `"name"`, and other names and titles left in another language, `"foreign"`; in a Filipino text, also English in its English spelling, `"foreign"`, and emoticons with letters in them, `"emoticon"`). `#status` is `:new` with no tokens, `:finished` once every Han token has a `sense_id` and no token carries other keys, and `:in_progress` between.
+- `Star` - A word a user wants to look into later (`user.stars`): a `headword` in a `language`, unique on `[user_id, language, headword]`. Keyed by the headword's text rather than an entry, so it covers every reading of the word and outlives compendium edits. Production-only user data like `ReadingPlace`, removed with its user. On a language deck's answer view, `Components::StarButton` sits in the card front's top left (`s`) and toggles it through `StarsController`, which swaps the button with a Turbo Stream. Not in demo mode.
 - `Spelling` - Another way a text writes an entry's word, in lower case ("sya" for "siya"), unique on `[entry_id, text]` and deleted with its entry. In the compendium snapshot, so it syncs. Finish records one, and `Spelling.settled?` decides when one no longer needs a judge (see Respellings under Snippet Processing).
 **`WordList` languages:** `LANGUAGES` (on `WordList`) maps every individual ISO 639-2 language to its display name, keyed by shortest available code per BCP 47 ("zh", not "zho"; "tlh" works). Nothing in the app creates a word list any more — the deck form has no Language option — so the validation guards what the seed account and catalog copies carry.
 
@@ -283,6 +284,7 @@ link_to("My Link", some_path, data:)
 - `[` / `]` - Decrease / increase study text size (card-front kebab menu)
 - `←` / `→` - Turn the Read tab's page back / on
 - `e` - Open the edit-card dialog during study
+- `s` - Star / unstar the word after answering (language decks)
 - `Ctrl+Enter` - Save the edit-card dialog
 - `+` / `-` - Zoom the reading map in / out
 - `c` - Recenter the reading map
@@ -466,6 +468,7 @@ app/
 │   ├── snippet_reading.rb        # Read tab text, one `ReadingPages` page in the `reading` frame: the source's credit on the first page, then the page word by word, each marked by its reading SkillScore (new / missed / done); lookup popovers (Restudy once a word is done)
 │   ├── reading_page_links.rb     # A Read-tab page's Back / Next links (arrow-key hotkeys) around "Page N of M"
 │   ├── script_options.rb         # Card menu's Characters section: Simplified / Traditional, saved to the deck
+│   ├── star_button.rb            # The answer view's star (top left of the card front): star / unstar the card's headword
 │   ├── source_credit.rb          # A source's link (when it has one) · its license
 │   ├── source_license.rb         # A source's license name, linked to its terms when it has them
 │   ├── study_tabs.rb             # Study | Read radios (CSS `:has()` toggles study frame vs. text)
@@ -531,6 +534,7 @@ app/
 │   ├── source_decks_controller.rb     # "Study this list": find-or-create a ReadingDeck over a source's list (admin)
 │   ├── sources_controller.rb          # Source index / show / new / create (admin)
 │   ├── readings_controller.rb         # A Read-tab page in its frame (`/decks/:deck_id/reading?sentence=…&token=…`), saved as the reader's place
+│   ├── stars_controller.rb            # Star / unstar a headword, swapping the star button by Turbo Stream
 │   ├── studies_controller.rb          # Study show/update; dispatches text vs music views
 │   ├── study_goal_resets_controller.rb # Reset today's count on all decks, go to the first deck
 │   ├── subscriptions_controller.rb    # Creem subscription show / create / destroy
@@ -565,6 +569,7 @@ app/
 │   ├── source_reader.rb    # A user let read a source whatever its license
 │   ├── reading_place.rb    # Where a user left off reading a source
 │   ├── spelling.rb         # Another way a text writes an entry's word
+│   ├── star.rb             # A headword a user starred to look into later
 │   └── snippet_sentence.rb # Sentence + its tokens, each pointing at a sense
 ├── nulls/
 │   └── null_user.rb          # Null-object User for logged-out / guest requests
