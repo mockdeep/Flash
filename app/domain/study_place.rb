@@ -1,15 +1,18 @@
 # frozen_string_literal: true
 
-# How far into its text a learner's study of a deck has reached: the
-# furthest page a word they have seen first appears on. Pages change only
-# when the text does, so each word's first page is cached per source.
+# How far into its text a learner's study of a deck has reached: the first
+# page of the earliest word they haven't seen yet, since new words come up
+# in text order. A learner sees words in other decks too, so the furthest
+# seen word would run ahead. Pages change only when the text does, so each
+# word's first page is cached per source.
 class StudyPlace
   def initialize(deck)
     @deck = deck
   end
 
   # None for a deck without a text the learner may read, or before they
-  # have seen any of its words.
+  # have seen any of its words. Once they have seen them all, the last page
+  # that brings in a new word.
   def page
     firsts = first_pages
     return if firsts.empty?
@@ -17,7 +20,9 @@ class StudyPlace
     seen = @deck.user.skill_scores
       .where(skill: @deck.skill, sense_id: firsts.keys, view_count: 1..)
       .pluck(:sense_id)
-    firsts.values_at(*seen).max
+    return if seen.empty?
+
+    firsts.except(*seen).values.min || firsts.values.max
   end
 
   private
