@@ -63,8 +63,8 @@ RSpec.describe StudiesController do
     end
 
     it "shows how far into its text study has reached" do
-      deck, second = two_page_deck
-      sense_id = second.tokens.first["sense_id"]
+      deck, = two_page_deck
+      sense_id = deck.snippets.first.sentences.first.tokens.first["sense_id"]
       create(:skill_score, sense_id:, view_count: 1)
       get(deck_study_path(deck.tap { create(:language_card, deck: it) }))
 

@@ -6,6 +6,10 @@ RSpec.describe StudyPlace do
     create(:skill_score, sense_id:, view_count: 1, **)
   end
 
+  def seen_first_word(deck)
+    deck.snippets.first.sentences.first.tap { seen(it) }
+  end
+
   it "is none for a deck without a text" do
     expect(described_class.new(create(:deck)).page).to be_nil
   end
@@ -16,9 +20,23 @@ RSpec.describe StudyPlace do
     expect(described_class.new(deck).page).to be_nil
   end
 
-  it "is the furthest page a seen word first appears on" do
+  it "is the page the earliest unseen word first appears on" do
+    deck, = two_page_deck
+    seen_first_word(deck)
+
+    expect(described_class.new(deck).page).to eq(2)
+  end
+
+  it "stays behind an unseen word whatever later words are seen" do
     deck, second = two_page_deck
-    seen(deck.snippets.first.sentences.first)
+    seen(second)
+
+    expect(described_class.new(deck).page).to eq(1)
+  end
+
+  it "is the last page bringing in a word once every word is seen" do
+    deck, second = two_page_deck
+    seen_first_word(deck)
     seen(second)
 
     expect(described_class.new(deck).page).to eq(2)
@@ -47,14 +65,14 @@ RSpec.describe StudyPlace do
     Rails.cache = original
   end
 
-  # The place, worked out once, then again after the first sentence comes
-  # to use the second's word.
+  # The place, worked out once, then again after the second sentence comes
+  # to use the first's word.
   def place_after_text_changes
-    deck, second = two_page_deck
-    seen(second)
+    deck, = two_page_deck
+    first = seen_first_word(deck)
     with_memory_cache do
       described_class.new(deck).page
-      deck.snippets.first.sentences.first.update!(tokens: second.tokens)
+      deck.snippets.first.sentences.last.update!(tokens: first.tokens)
       described_class.new(deck).page
     end
   end
