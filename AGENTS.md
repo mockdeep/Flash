@@ -483,7 +483,7 @@ app/
 ├── domain/
 │   ├── backbone.rb               # A graded backbone's config: levels (code, list, strict, guidelines), story and title words, chapters, headings, text paths, each version's source attributes
 │   ├── deck_section.rb           # A section of a set of decks (a user's, or the catalog's): one per language A–Z, then Basic, then Music; `first_unmet` is its pick for Next Deck (a language's follows its reading map); `card_count` (the heading's count) counts its decks and listed sources
-│   ├── heat.rb                   # How much of a word list a learner knows: `Heat.for(user, word_list_ids)` gives each list's entries, the share known (an entry's weakest reading streak, up to 3) and its `new_words`, from one query
+│   ├── heat.rb                   # How much of a word list a learner knows: `Heat.for(user, word_list_ids)` gives each list's entries, the share known (an entry's weakest reading streak, up to 3) and its `new_words`, from one query; `Heat.of(deck)` works the same out from a deck's `with_progress` counts (the decks page)
 │   ├── language.rb               # What processing a snippet needs per language: sentence ends, word characters, the segmenter's form and its check, its lexicon, skip reasons, whether words are spaced, prompts (`Language::MANDARIN`, `Language::PORTUGUESE`, `Language::FILIPINO`)
 │   ├── lexicon.rb                # How a language's entries are stored, snippet language or not: readings or none, articles or none, traditional forms or none, list categories, refiner rules (`Lexicon::MANDARIN`, `PORTUGUESE`, `FILIPINO`, `GERMAN`, `SPANISH`, `ITALIAN`; a plain one for any other)
 │   ├── lexicon/
