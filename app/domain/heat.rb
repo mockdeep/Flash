@@ -37,6 +37,19 @@ class Heat
     end
   end
 
+  # A deck's heat from its progress counts, which group its list's entries
+  # by the owner's streaks the same way, so a page that loads them
+  # (`Deck.with_progress`) needs no second query. Level N is a streak of
+  # N - 1, and a finished entry counts in full.
+  def self.of(deck)
+    total = deck.cards_count
+    return if total.zero?
+
+    learned = deck.done_count
+    climbed = (1..Deck::LEVELS).sum { (it - 1) * deck.level_count(it) }
+    new(total:, steps: climbed + (learned * FULL), learned:)
+  end
+
   def self.entries(user, word_list_ids)
     scores = SenseMembership.sanitize_sql_array([SCORES_JOIN, user.id])
 

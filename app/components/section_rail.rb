@@ -41,15 +41,10 @@ module Components
     def render_rail
       section_decks = deck_section.decks.ordered.with_progress.to_a
       render_featured(section_decks, deck_section.first_unmet)
-      heats = heats_for(section_decks)
 
       section_decks.each do |deck|
-        render_rail_card(deck, heat: heats[deck.word_list_id])
+        render_rail_card(deck, heat: (Heat.of(deck) if deck.word_list_id))
       end
-    end
-
-    def heats_for(section_decks)
-      Heat.for(current_user, section_decks.filter_map(&:word_list_id))
     end
 
     def last_studied(decks)

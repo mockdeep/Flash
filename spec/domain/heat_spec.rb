@@ -100,6 +100,24 @@ RSpec.describe Heat do
     end
   end
 
+  describe ".of" do
+    def with_progress(deck) = Deck.with_progress.find(deck.id)
+
+    it "matches the list's heat from its own query" do
+      deck = create(:reading_deck)
+      [5, 3, 2, 1, 0].each { create(:language_card, deck:, correct_streak: it) }
+      create(:language_card, deck:, view_count: 1)
+
+      expect(described_class.of(with_progress(deck))).to eq(heat_of(deck))
+    end
+
+    it "has no heat for a deck with no words" do
+      deck = create(:reading_deck)
+
+      expect(described_class.of(with_progress(deck))).to be_nil
+    end
+  end
+
   describe "#new_words" do
     it "counts the words not yet known in full" do
       deck = create(:reading_deck)
