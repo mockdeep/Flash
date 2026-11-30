@@ -88,10 +88,9 @@ module Snippets
         ipinagluto "cooked for". A noun or adjective made from a root
         carries what the affix adds (pagkain "food", kainan "eating place",
         maganda "beautiful").
-      - Gloss a noun in the singular (mga marks the plural), a verb with
+      - Gloss a noun in the singular (mga marks the plural), and a verb with
         "is" or "was" unless its form marks a plural subject (nagsialis "all
-        left"), and a pronoun of either gender with both (siya "he, she",
-        niya "his, her").
+        left").
       - Give the subject only when the form fixes it and English would lose
         it: kami "we (not you)", tayo "we (including you)".
       - A plural "you" (kayo, ninyo, inyo, kayong, ninyong) said to one
@@ -106,20 +105,35 @@ module Snippets
         gusto, ayaw) reads "to ...", whatever its form elsewhere: "para
         tumakas" has tumakas "to escape", "sanay na akong tumalon" has
         tumalon "to jump".
+      - A third-person pronoun (siya, niya, kanya, kaniya, nito, ito and
+        their forms with a linker) is glossed by its job and by whom it
+        refers to: as subject "he", "she", "it"; as doer "by him", "by
+        her", "by it"; as owner "his", "her", "its"; after sa "him (after
+        sa)", "her (after sa)", "it (after sa)". Said of no one in
+        particular it takes the singular "they": "they (singular)", "by them
+        (singular)", "their (singular)", "them (singular, after sa)". Choose
+        the job carefully; when the sentence doesn't show whom the pronoun
+        refers to, any gloss of that job will do, since a later step sets it
+        from the whole chapter.
       - Gloss a word with a joined linker or shortened "at" or "ay" by the
-        whole (isang "a, one", kaya't "and so", siya'y "he is, she is").
+        whole (isang "a, one", kaya't "and so", siya'y "he is").
       - Gloss a word doubled for emphasis by its stronger meaning: takot na
         takot "very afraid", tulog na tulog "fast asleep". In a verb
         repeated around "nang", the "nang" is "(again and again)" and each
         verb has its usual gloss.
       - Gloss a marker or particle by the English word doing the same job
         here (sa "to", "at" or "in"; ng "of"; kay "to (a person)"; din
-        "also"; lang "only"; pa "still" or "yet"; na "already"). Where
+        "also"; lang "only"; pa "still" or "yet"). Where
         English has no word for the job, give a short label in brackets:
         ang "(topic marker)", si "(marks a name)", mga "(plural)", ba
         "(question particle)", po "(polite)", ay "(links subject and
         predicate)", na "(linker)" where it joins a word to what describes
         it.
+      - Gloss na (other than the linker) by its job here: "already" where
+        something has happened or changed ("Malalim na ang gabi"), "now" in
+        a command or suggestion or where it is someone's turn ("Umalis na
+        tayo", "Ako na ang bahala"), and "anymore" after hindi, wala or
+        huwag ("Hindi na siya nakatulog").
       - Gloss naman by its job here: "as for" where it brings in a new
         person ("Si Don Juan naman ang bunso"), "in turn" where someone takes
         their turn ("Nagsalita naman si Leonora"), "(emphasis)" where it only
@@ -296,6 +310,82 @@ module Snippets
       "phrase",
       "other",
     ].freeze
+
+    REFERENTS = <<~TEXT
+      You read a chapter of a Filipino story and say whom each marked
+      third-person pronoun refers to. The chapter's sentences come in order,
+      each with an id. Each pronoun gives the sentence it is in (`sid`), the
+      word, the word marked 【like this】 among its neighbours, and the gloss
+      of the job it does there. A chapter may come with the chapters before
+      it (`earlier`), oldest first, to help with someone named there.
+
+      For each pronoun, return `referent`, the person or thing it refers to
+      (a name or a short description), and `gender`:
+      - "male": a man or boy, or a male animal the story treats as a person.
+      - "female": a woman or girl, or a female animal the story treats as a
+        person.
+      - "thing": an object, place, idea or event, or an animal the story
+        does not treat as a person.
+      - "generic": no one in particular, as in "whoever asks forgiveness,
+        forgive them" or a saying about people in general.
+      - "unclear": a particular person or thing that what you are given
+        doesn't settle. Name every candidate in `referent` ("Don Juan or
+        Don Pedro").
+    TEXT
+
+    # Siya, niya, kanya, kaniya, nito and ito don't say whether they mean a
+    # man, a woman or a thing; their glosses do. A pronoun said of no one in
+    # particular takes the singular "they", tagged apart from sila "they".
+    PRONOUNS = Pronouns.new(
+      words: [
+        "siya",
+        "siyang",
+        "siya'y",
+        "niya",
+        "niyang",
+        "kanya",
+        "kanyang",
+        "kaniya",
+        "kaniyang",
+        "nito",
+        "nitong",
+        "ito",
+        "itong",
+      ].freeze,
+      prompt: REFERENTS,
+      families: [
+        {
+          "male" => "he",
+          "female" => "she",
+          "thing" => "it",
+          "generic" => "they (singular)",
+        },
+        {
+          "male" => "he is",
+          "female" => "she is",
+          "thing" => "it is",
+          "generic" => "they are (singular)",
+        },
+        {
+          "male" => "by him",
+          "female" => "by her",
+          "thing" => "by it",
+          "generic" => "by them (singular)",
+        },
+        {
+          "male" => "his",
+          "female" => "her",
+          "thing" => "its",
+          "generic" => "their (singular)",
+        },
+        {
+          "male" => "him (after sa)",
+          "female" => "her (after sa)",
+          "thing" => "it (after sa)",
+          "generic" => "them (singular, after sa)",
+        },
+      ].map(&:freeze).freeze,
+    )
 
     PROMPTS = Prompts.new(
       segment: [SEGMENT_INSTRUCTIONS, SEGMENTATION].join("\n").freeze,

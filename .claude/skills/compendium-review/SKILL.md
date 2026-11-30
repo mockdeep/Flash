@@ -130,7 +130,9 @@ text, so run it in the background and report when it finishes. Lines starting
      - Markers and particles get cards: an English word where one does the
        job (*sa* "to", *lang* "only"), else a short label in brackets (*ang*
        "(topic marker)", *mga* "(plural)", *po* "(polite)"). *na* takes the
-       sense its job needs: "already" or "(linker)".
+       sense its job needs: "already" (done or changed), "now" (a command,
+       a suggestion, someone's turn: *Ako na ang bahala*), "anymore" (after
+       *hindi*, *wala*, *huwag*) or "(linker)".
      - Titles (*Don*, *Padre*, *G.* written out as *ginoo*) get cards,
        studied in lower case, as is any word the text capitalises out of
        respect (*hari*, *heneral*); only names, peoples, languages, months,
@@ -147,9 +149,16 @@ text, so run it in the background and report when it finishes. Lines starting
        list rather than each token; fix a wrong one with
        `Snippets::Review.repoint_spelling(snippet, text, headword, sense)`.
        Finish remembers what stands, so a spelling comes up once.
-     - Nouns are glossed singular (*mga* marks the plural), verbs "is" or
-       "was" unless the form marks a plural subject (*nagsialis*), and
-       pronouns of either gender with both ("he, she").
+     - Nouns are glossed singular (*mga* marks the plural), and verbs "is"
+       or "was" unless the form marks a plural subject (*nagsialis*).
+     - Third-person pronouns (*siya*, *niya*, *kanya*, *nito*, *ito*…) are
+       glossed by job and by whom they refer to: "he" / "she" / "it", "by
+       him" / "by her" / "by it", "his" / "her" / "its", "him (after sa)"…;
+       one said of no one in particular takes the singular they ("they
+       (singular)", "their (singular)"…). Processing settles the gender
+       chapter by chapter (`Snippets::Referents`); a pronoun it couldn't
+       settle is **Unresolved** with the candidates named in its note: pick
+       the right sense, making it with `add_sense` if the word lacks it.
      - Scan pronouns after a noun, which should be possessive (*bayad mo*
        "your", *teacher namin* "our"), and verbs after *para*, *sanay*,
        *kaya* or *gusto*, which should read "to ..." (*para tumakas*).
