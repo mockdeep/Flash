@@ -22,7 +22,9 @@ module Snippets
          mag-alaga) or a compound (bahay-kubo). A repeated word is one word
          with or without its hyphen ("isa isa", "buklat buklatin"), and so
          is a word doubled around "na" for emphasis (takot na takot,
-         galit na galit, tulog na tulog).
+         galit na galit, tulog na tulog). A verb repeated around "nang"
+         (kain nang kain, "paluin mo ito nang paluin") is not: each verb
+         and the "nang" are words of their own.
       5. A fixed phrase is one word when its meaning cannot be worked out
          from its words (para sa "for", dahil sa "because of", kung saan
          "where", na lang "just", pa lang "just", buti na lang "thankfully",
@@ -40,9 +42,12 @@ module Snippets
       6. A marker or particle is a word of its own (ang, ng, sa, si, ni,
          kay, mga, ay, na, pa, ba, din, rin, daw, raw, lang, nga, naman,
          po).
-      7. A name of several words is one word (Ben Zayb, Ilog Pasig), but a
-         title before a name is a word of its own (don, padre, kapitan,
-         tandang, G., Sta.): "Sta. Cruz" is "Sta." and "Cruz".
+      7. A name of several words is one word (Ben Zayb), but a title before
+         a name is a word of its own (don, padre, kapitan, tandang, G.,
+         Sta.): "Sta. Cruz" is "Sta." and "Cruz". So is a common word that
+         says what the named thing is (bundok, ilog, lungsod, ibong):
+         "Bundok Tabor" is "Bundok" and "Tabor", "Ibong Adarna" is "Ibong"
+         and "Adarna".
       8. Digits are one token; punctuation is never part of a word, except
          the full stop of an abbreviation (G., Gng., Dr.) and the apostrophe
          of a shortened "at" or "ay" (kaya't).
@@ -104,7 +109,9 @@ module Snippets
       - Gloss a word with a joined linker or shortened "at" or "ay" by the
         whole (isang "a, one", kaya't "and so", siya'y "he is, she is").
       - Gloss a word doubled for emphasis by its stronger meaning: takot na
-        takot "very afraid", tulog na tulog "fast asleep".
+        takot "very afraid", tulog na tulog "fast asleep". In a verb
+        repeated around "nang", the "nang" is "(again and again)" and each
+        verb has its usual gloss.
       - Gloss a marker or particle by the English word doing the same job
         here (sa "to", "at" or "in"; ng "of"; kay "to (a person)"; din
         "also"; lang "only"; pa "still" or "yet"; na "already"). Where
