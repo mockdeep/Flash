@@ -4,7 +4,8 @@ module Snippets
   # The tokens of a sentence cut again, each one the cut left as it was
   # keeping its sense, so resolving asks only about the words that changed.
   # "As it was" is the same text and headword after the same word characters,
-  # which holds however the punctuation around it was cut.
+  # which holds however the punctuation around it was cut. A token the new
+  # cut skips keeps no sense, since a skipped word has no card.
   module Recut
     def self.call(sentence, tokens)
       language = sentence.language
@@ -15,6 +16,8 @@ module Snippets
 
       senses = kept.to_h
       placed(tokens, language).map do |place, token|
+        next token if token["skip"]
+
         token.merge(senses.fetch(place, {}))
       end
     end
