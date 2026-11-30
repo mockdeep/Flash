@@ -44,6 +44,12 @@ RSpec.describe Snippets::Recut do
       expect(recut(previous, words("我")).sole).to eq(matched("我", 7))
     end
 
+    it "drops the sense of a token the new cut skips" do
+      tokens = [{ "text" => "我", "skip" => "foreign" }]
+
+      expect(recut([matched("我", 7)], tokens).sole).to eq(tokens.sole)
+    end
+
     it "keeps no outcome of a token without a sense" do
       previous = [{ "text" => "我", "outcome" => "unresolved", "note" => "x" }]
 
