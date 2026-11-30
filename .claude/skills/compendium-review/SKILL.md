@@ -125,7 +125,8 @@ text, so run it in the background and report when it finishes. Lines starting
        *kumakain* "is eating", *kinain* "was eaten".
      - A word with a joined linker (*isang*), a shortened *at* or *ay*
        (*kaya't*, *siya'y*) or a hyphen (*tuwang-tuwa*, *nag-iisip*) is one
-       word.
+       word. A verb repeated around *nang* (*kain nang kain*) is not: each
+       verb is a word, and *nang* is "(again and again)".
      - Markers and particles get cards: an English word where one does the
        job (*sa* "to", *lang* "only"), else a short label in brackets (*ang*
        "(topic marker)", *mga* "(plural)", *po* "(polite)"). *na* takes the
@@ -134,7 +135,10 @@ text, so run it in the background and report when it finishes. Lines starting
        studied in lower case, as is any word the text capitalises out of
        respect (*hari*, *heneral*); only names, peoples, languages, months,
        days and holidays, and words made from a place's name keep a
-       capital; Spanish or Latin left as it is is skipped as `foreign`.
+       capital; Spanish or Latin left as it is is skipped as `foreign`. A
+       common word saying what a named thing is gets a card like a title,
+       and the name is skipped: *Bundok Tabor* is *bundok* "mountain" +
+       *Tabor*, *Ibong Adarna* is *ibong* "bird" + *Adarna*.
      - A word spelled off the dictionary (*sya*, *Hindeeee*, a typo) studies
        under the standard spelling (*siya*, *hindi*), and a contraction under
        its full form (*sakin* → *sa akin*), with the token left as written.
