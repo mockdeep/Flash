@@ -327,7 +327,9 @@ module Snippets
       - "thing": an object, place, idea or event, or an animal the story
         does not treat as a person.
       - "generic": no one in particular, as in "whoever asks forgiveness,
-        forgive them" or a saying about people in general.
+        forgive them" or a saying about people in general, or a particular
+        person whose gender the story never shows (an unnamed narrator, "a
+        doctor"), whom English calls "they".
       - "unclear": a particular person or thing that what you are given
         doesn't settle. Name every candidate in `referent` ("Don Juan or
         Don Pedro").
