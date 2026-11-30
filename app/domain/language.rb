@@ -14,6 +14,8 @@
 # written with `spaces` between its words breaks lines at them. A language
 # that `respells` lets a word study under another spelling than the text's,
 # which is judged and reviewed once and then remembered as a `Spelling`.
+# A language whose third-person `pronouns` don't show whom they mean has
+# them glossed afresh once each chapter is resolved (`Snippets::Referents`).
 Language = Data.define(
   :code,
   :sentence,
@@ -25,6 +27,7 @@ Language = Data.define(
   :skips,
   :spaces,
   :respells,
+  :pronouns,
   :prompts,
 )
 
@@ -41,6 +44,7 @@ class Language
     skips: [],
     spaces: false,
     respells: false,
+    pronouns: nil,
     prompts: Snippets::Mandarin::PROMPTS,
   )
   # An abbreviation (Sr., Pe.) studies under the word it stands for, which
@@ -100,6 +104,7 @@ class Language
     skips: ["foreign", "name"],
     spaces: true,
     respells: false,
+    pronouns: nil,
     prompts: Snippets::Portuguese::PROMPTS,
   )
   # Ginoo, Ginang, Binibini, Doktor, and the Spanish and English titles a
@@ -119,6 +124,7 @@ class Language
     skips: ["emoticon", "foreign", "name"],
     spaces: true,
     respells: true,
+    pronouns: Snippets::Filipino::PRONOUNS,
     prompts: Snippets::Filipino::PROMPTS,
   )
   ALL = [MANDARIN, PORTUGUESE, FILIPINO].index_by(&:code).freeze

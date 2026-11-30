@@ -5,7 +5,8 @@ module Snippets
   # `sentences:` given, such as one snippet's), a batch of
   # sentences at a time, saving each batch as it goes so a run that dies
   # picks up where it stopped: segment every sentence, then resolve them in
-  # order, so later batches see the senses earlier ones created. Yields a
+  # order, so later batches see the senses earlier ones created, and gloss
+  # each resolved chapter's pronouns by whom they refer to. Yields a
   # line for each batch it finishes and each sentence it sent back to the
   # segmenter, for the caller to report. A batch holds one language, since
   # the prompts it is asked under are that language's.
@@ -38,6 +39,19 @@ module Snippets
       runs.flat_map { it.each_slice(RESOLVE_BATCH).to_a }.each do |batch|
         complaints = Resolve.call(batch)
         report(batch, complaints, &) if block_given?
+      end
+      refer(awaiting.filter_map(&:snippet).uniq, &)
+    end
+
+    # Glosses each resolved chapter's pronouns by whom they refer to, in a
+    # language that needs it.
+    def self.refer(snippets)
+      snippets.each do |snippet|
+        unclear = Referents.call(snippet) or next
+        next unless block_given?
+
+        left = ", #{unclear.size} unclear" if unclear.any?
+        yield("Glossed the pronouns of #{snippet.title}#{left}")
       end
     end
 

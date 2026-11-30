@@ -179,5 +179,51 @@ RSpec.describe Snippets::Process do
 
       expect(reported_lines).to include("Re-segmented 花了 (花了: joins 花 and 了)")
     end
+
+    it "glosses the pronouns of a chapter it resolved by whom they mean" do
+      said = filipino_pronoun("female")
+
+      described_class.call
+
+      expect(Sense.find(said.reload.tokens.sole["sense_id"]).gloss).to eq("she")
+    end
+
+    it "reports glossing a chapter's pronouns" do
+      filipino_pronoun("male")
+
+      expect(reported_lines).to include("Glossed the pronouns of T")
+    end
+
+    it "reports the pronouns left unclear" do
+      filipino_pronoun("unclear")
+
+      expect(reported_lines).to include("Glossed the pronouns of T, 1 unclear")
+    end
+  end
+
+  # A Filipino chapter whose one word, siya, resolves to "he"; asked whom
+  # it refers to, the answer is always `gender`.
+  def filipino_pronoun(gender)
+    entry = create(:entry, language: "fil", headword: "siya")
+    sense = create(:sense, entry:, gloss: "he")
+    llm.respond { |call| filipino_answer(call, sense, gender) }
+    word_list = create(:word_list, language: "fil")
+    snippet = create(:snippet, source: create(:source, word_list:, title: "T"))
+    tokens = [{ "text" => "siya" }]
+    create(:snippet_sentence, snippet:, body: "siya", tokens:)
+  end
+
+  def filipino_answer(call, sense, gender)
+    prompt = JSON.parse(call.prompt)
+    if call.system == Language::FILIPINO.pronouns.prompt
+      ids = prompt["pronouns"].pluck("id")
+      return { referents: ids.map { { id: it, referent: "Juan", gender: } } }
+    end
+
+    decisions =
+      prompt["occurrences"].map do |occurrence|
+        { id: occurrence["id"], decision: "existing", sense_id: sense.id }
+      end
+    { decisions: }
   end
 end
