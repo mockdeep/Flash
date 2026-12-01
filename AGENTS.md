@@ -318,6 +318,12 @@ Action Cable runs on **Solid Cable**, with its `solid_cable_messages` table in t
 - **Tests** use the `test` adapter.
 - Nothing subscribes yet, and `ApplicationCable::Connection` does no authentication — add it before streaming anything user-specific.
 
+### Deploys
+
+Heroku's build runs `assets:precompile`, which `lib/tasks/deploy.rake` follows, in production only (`config.x.build.migrate`), with `db:migrate` and `db:schema:cache:dump`:
+- **Migrations run on every deploy**, during the build, while the old code still serves, so a migration must work with the code before it (strong_migrations helps).
+- **The schema cache** (`db/schema_cache.yml`, git-ignored) goes into the slug, so a booting process reads its tables' columns from the file instead of querying for each. Rails ignores it if its version doesn't match the database's.
+
 ## Important Conventions
 
 ### File Organization
@@ -706,6 +712,7 @@ lib/
 └── tasks/
     ├── call.rake            # call[Name,arg,…]: calls an action with the args splatted, printing the lines it returns
     ├── compendium.rake      # compendium:pull / compendium:push / compendium:lookup / compendium:refine (see Compendium Sync, Compendium Refiner)
+    ├── deploy.rake          # A production build migrates and dumps the schema cache after assets:precompile (see Deploys)
     └── snippets.rake        # snippets:process / snippets:review (see Snippet Processing)
 ```
 
