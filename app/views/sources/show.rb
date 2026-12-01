@@ -76,7 +76,7 @@ module Views
           table.cell do
             with_translation(snippet.heading, snippet.heading_translation)
           end
-          table.cell { STATUSES[snippet.status] }
+          table.cell { snippet.status.humanize }
         end
       end
     end

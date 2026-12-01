@@ -188,6 +188,40 @@ RSpec.describe Snippets::Process do
       expect(Sense.find(said.reload.tokens.sole["sense_id"]).gloss).to eq("she")
     end
 
+    it "glosses the pronouns of a chapter resolved in an earlier run" do
+      said = filipino_pronoun("female")
+      resolve_as_he(said)
+      described_class.call
+
+      expect(Sense.find(said.reload.tokens.sole["sense_id"]).gloss).to eq("she")
+    end
+
+    it "marks a snippet it segments as processing" do
+      silent_pipeline
+      snippet = create(:snippet)
+      first, = create_pair(:snippet_sentence, snippet:)
+      described_class.call(sentences: SnippetSentence.where(id: first))
+
+      expect(snippet.reload.status).to eq("processing")
+    end
+
+    it "puts a snippet up for review once every sentence is resolved" do
+      fake_pipeline
+      sentence = create(:snippet_sentence, body: "我爱你")
+      described_class.call
+
+      expect(sentence.snippet.reload.status).to eq("review")
+    end
+
+    it "leaves a finished snippet's status alone" do
+      tokens = [{ "text" => "我", "sense_id" => 1 }]
+      snippet = create(:snippet, status: "finished")
+      create(:snippet_sentence, snippet:, tokens:)
+      described_class.call
+
+      expect(snippet.reload.status).to eq("finished")
+    end
+
     it "reports glossing a chapter's pronouns" do
       filipino_pronoun("male")
 
@@ -208,9 +242,18 @@ RSpec.describe Snippets::Process do
     sense = create(:sense, entry:, gloss: "he")
     llm.respond { |call| filipino_answer(call, sense, gender) }
     word_list = create(:word_list, language: "fil")
-    snippet = create(:snippet, source: create(:source, word_list:, title: "T"))
+    source = create(:source, word_list:, title: "T")
+    snippet = create(:snippet, source:, status: "processing")
     tokens = [{ "text" => "siya" }]
     create(:snippet_sentence, snippet:, body: "siya", tokens:)
+  end
+
+  # The chapter's pronoun as an earlier run left it, resolved but not yet
+  # glossed by whom it means.
+  def resolve_as_he(sentence)
+    he = Sense.find_by!(gloss: "he")
+    tokens = [{ "text" => "siya", "outcome" => "matched", "sense_id" => he.id }]
+    sentence.update!(tokens:)
   end
 
   def filipino_answer(call, sense, gender)

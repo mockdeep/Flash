@@ -24,6 +24,10 @@ RSpec.describe Snippets::Create do
       expect(create_snippet.record).to be_persisted
     end
 
+    it "saves the snippet as new" do
+      expect(create_snippet.record.status).to eq("new")
+    end
+
     it "saves the heading and the body's sentences in order" do
       snippet = create_snippet.record
 

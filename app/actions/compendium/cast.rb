@@ -45,7 +45,7 @@ module Compendium
     ASK = { model: Llm::SONNET, system: SYSTEM, schema: SCHEMA }.freeze
 
     def self.call(source)
-      finished = source.snippets.select { it.status == :finished }
+      finished = source.snippets.finished
 
       finished.reduce(nil) do |note, snippet|
         prompt = { source: credit(source), note:, snippet: text(snippet) }

@@ -67,7 +67,15 @@ RSpec.describe Snippets::Finish do
       snippet = snippet_with(resolved(sense, outcome: "created", note: "?"))
       described_class.call(snippet)
 
-      expect(snippet.reload.status).to eq(:finished)
+      expect(snippet.sentences.map(&:status)).to eq([:finished])
+    end
+
+    it "marks the snippet finished" do
+      file_everything_as_verbs
+      snippet = snippet_with(resolved(create(:sense)))
+      described_class.call(snippet)
+
+      expect(snippet.reload.status).to eq("finished")
     end
 
     it "adds the snippet's senses to its word_list" do
@@ -119,7 +127,7 @@ RSpec.describe Snippets::Finish do
       snippet = snippet_with({ "text" => "爱", "skip" => "foreign" })
       described_class.call(snippet)
 
-      expect(snippet.reload.status).to eq(:finished)
+      expect(snippet.sentences.map(&:status)).to eq([:finished])
     end
 
     it "refuses while a Chinese word has no sense" do

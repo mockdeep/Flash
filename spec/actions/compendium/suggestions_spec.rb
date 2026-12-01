@@ -135,7 +135,7 @@ RSpec.describe Compendium::Suggestions do
 
       repointed(sentence, create(:sense))
 
-      expect(sentence.snippet.reload.status).to eq(:finished)
+      expect(sentence.snippet.reload.status).to eq("finished")
     end
 
     it "finishes the source's first snippet for its front matter" do

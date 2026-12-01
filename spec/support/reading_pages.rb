@@ -7,7 +7,7 @@ module Helpers
     # sentence.
     def two_page_deck
       stub_const("ReadingPages::CHARACTERS", 1)
-      snippet = create(:snippet, body: "我。你。")
+      snippet = create(:snippet, body: "我。你。", status: "finished")
       sentences =
         ["我", "你"].map.with_index do |word, position|
           one_word_sentence(snippet, word, position)

@@ -8,7 +8,8 @@ RSpec.describe Snippets::Report do
   end
 
   def report(*tokens, title: "Love")
-    snippet = create(:snippet, source: create(:source, title:))
+    source = create(:source, title:)
+    snippet = create(:snippet, source:, status: "review")
     create(:snippet_sentence, snippet:, body: "我爱你。", tokens:)
     described_class.call(snippet)
   end
@@ -50,7 +51,7 @@ RSpec.describe Snippets::Report do
 
     it "sums the snippet up" do
       expect(report(resolved(love), title: "Love"))
-        .to match(/\ASnippet \d+ "Love" \(list .+\): in_progress, 1 matched$/)
+        .to match(/\ASnippet \d+ "Love" \(list .+\): review, 1 matched$/)
     end
 
     it "shows the source title's translation" do

@@ -6,7 +6,7 @@ module Snippets
   # too.
   module Create
     def self.call(source:, **attributes)
-      snippet = source.snippets.build(attributes)
+      snippet = source.snippets.build(status: "new", **attributes)
       build_sentences(snippet)
 
       Result.new(success: snippet.save, record: snippet)

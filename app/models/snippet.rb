@@ -7,6 +7,10 @@ class Snippet < ApplicationRecord
   # pasted novel must not get through; a long work goes in chapter by
   # chapter.
   MAX_BODY = 80_000
+  # Its place in the pipeline: not yet processed, partway through
+  # processing, waiting for review, or finished and ready to push. Each step
+  # sets it, so pages showing the text needn't load every sentence.
+  STATUSES = ["new", "processing", "review", "finished"].freeze
   TOKEN_SENSE_IDS =
     Arel.sql("CAST(jsonb_array_elements(tokens) ->> 'sense_id' AS bigint)")
   # A token in its line, with the sentence it belongs to and its index
@@ -63,8 +67,11 @@ class Snippet < ApplicationRecord
   scope :studyable,
         -> { where(id: SnippetSentence.segmented.select(:snippet_id)) }
 
+  scope :finished, -> { where(status: "finished") }
+
   validates :source, :body, presence: true
   validates :body, length: { maximum: MAX_BODY }
+  validates :status, inclusion: { in: STATUSES }
 
   delegate :word_list, :language, to: :source
 
@@ -79,14 +86,6 @@ class Snippet < ApplicationRecord
     SnippetSentence.where(source_id:)
       .where("snippet_id IS NULL OR snippet_id <= ?", id)
       .select(TOKEN_SENSE_IDS)
-  end
-
-  # New or finished when every sentence is; in progress otherwise.
-  def status
-    statuses = sentences.map(&:status).uniq
-    return :in_progress if statuses.many?
-
-    statuses.first || :new
   end
 
   # Its sentences after its source's front matter: what processing,

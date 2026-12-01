@@ -12,6 +12,13 @@ module Snippets
       tokens = sentence.tokens.dup
       tokens[index] = repointed(tokens[index], sense)
       sentence.update!(tokens:)
+      reopen(sentence)
+    end
+
+    # An edit leaves working keys behind, so the snippet waits for Finish
+    # again.
+    def self.reopen(sentence)
+      sentence.snippet&.update!(status: "review")
     end
 
     def self.repointed(token, sense)
@@ -55,6 +62,7 @@ module Snippets
       complaint = { sentence => feedback }
       Segment.call([sentence], feedback: complaint)
       Resolve.call([sentence], resegmented: complaint)
+      reopen(sentence)
     end
   end
 end

@@ -17,15 +17,21 @@ module Compendium
 
     # A snippet nobody has started travels as it is; one partway through
     # processing or review would carry unreviewed senses with it, and so
-    # would a source's front matter.
+    # would a source's front matter. Its sentences are checked as well as
+    # its status, in case a step left the status behind.
     def self.none_in_progress!
-      snippets = Snippet.all.select { it.status == :in_progress }
-      front_matter = SnippetSentence.where(snippet_id: nil)
-        .select { it.status == :in_progress }
-      titles = [*snippets, *front_matter.map(&:source)].map(&:title).uniq
+      started = Snippet.where(status: ["processing", "review"])
+      unfinished = SnippetSentence.all.group_by { it.snippet || it.source }
+        .select { |_, sentences| in_progress?(sentences) }.keys
+      titles = [*started, *unfinished].map(&:title).uniq
       return if titles.empty?
 
       raise(Refused, "Snippets in progress: #{titles.join(", ")}")
+    end
+
+    def self.in_progress?(sentences)
+      statuses = sentences.map(&:status).uniq
+      statuses.many? || statuses.include?(:in_progress)
     end
 
     def self.same_migrations!(local, remote)

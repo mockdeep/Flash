@@ -38,7 +38,8 @@ RSpec.describe "study text size" do
     word_list = create(:word_list, user: default_user)
     deck = create(:reading_deck, user: default_user, word_list:)
     create(:language_card, deck:)
-    snippet = create(:snippet, source: create(:source, word_list:))
+    source = create(:source, word_list:)
+    snippet = create(:snippet, source:, status: "finished")
     tokens = [{ "text" => "我", "sense_id" => create(:sense).id }]
     create(:snippet_sentence, snippet:, body: "我", tokens:)
     sign_in(default_user)

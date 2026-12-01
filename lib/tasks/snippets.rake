@@ -20,7 +20,7 @@ namespace(:snippets) do
       if id
         [Snippet.find(id)]
       else
-        Snippet.order(:id).reject { |snippet| snippet.status == :finished }
+        Snippet.where.not(status: "finished").order(:id)
       end
 
     snippets.each do |snippet|
