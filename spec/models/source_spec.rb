@@ -154,6 +154,13 @@ RSpec.describe Source do
       expect(source_with([:finished], []).status).to eq(:in_progress)
     end
 
+    it "is in progress while a snippet is in review" do
+      source = source_with
+      create(:snippet, :finished, word_list: source.word_list, status: "review")
+
+      expect(source.status).to eq(:in_progress)
+    end
+
     it "is finished once every snippet is" do
       expect(source_with([:finished]).status).to eq(:finished)
     end

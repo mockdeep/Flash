@@ -38,6 +38,13 @@ RSpec.describe Compendium::Push do
     expect { push }.to raise_error(Compendium::Refused, /Snippets in progress/)
   end
 
+  it "refuses a snippet in review whatever its sentences say" do
+    snippet = create(:snippet, status: "review")
+    create(:snippet_sentence, snippet:, tokens: [{ "text" => "。" }])
+
+    expect { push }.to raise_error(Compendium::Refused, /Snippets in progress/)
+  end
+
   it "refuses while a source's front matter is in progress" do
     source = create(:source, title: "春节")
     create(:front_matter, source:, tokens: [{ "text" => "春节" }])

@@ -21,6 +21,7 @@ module Snippets
         RecordSpellings.call(snippet)
         snippet.sentences_with_front_matter.each { strip(it) }
         Attach.call(snippet)
+        snippet.update!(status: "finished")
       end
       categorize(snippet)
     end

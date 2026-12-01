@@ -103,7 +103,8 @@ class Source < ApplicationRecord
   # New or finished when every snippet and its front matter is; in progress
   # otherwise.
   def status
-    statuses = [*snippets, *front_matter].map(&:status).uniq
+    statuses = [*snippets.map { progress(it) }, *front_matter.map(&:status)]
+    statuses.uniq!
     return :in_progress if statuses.many?
 
     statuses.first || :new
@@ -113,6 +114,15 @@ class Source < ApplicationRecord
   def studyable? = studyable_snippets.any?
 
   private
+
+  # A snippet processing or in review is in progress, as its sentences are.
+  def progress(snippet)
+    case snippet.status
+    when "new" then :new
+    when "finished" then :finished
+    else :in_progress
+    end
+  end
 
   def front_line(text, &)
     Snippet::Paragraph.new(text:, sentences: front_matter.select(&))

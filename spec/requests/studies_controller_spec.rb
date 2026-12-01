@@ -570,7 +570,7 @@ RSpec.describe StudiesController do
       def finished_snippet(word_list, heading: nil, license: nil)
         source = word_list.source ||
           create(:source, word_list:, license: license || "all_rights_reserved")
-        snippet = create(:snippet, source:, heading:)
+        snippet = create(:snippet, source:, heading:, status: "finished")
         tokens = [{ "text" => "我", "sense_id" => create(:sense).id }]
         create(:snippet_sentence, snippet:, body: "我", tokens:)
         snippet

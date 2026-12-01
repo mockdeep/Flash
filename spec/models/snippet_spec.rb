@@ -10,6 +10,11 @@ RSpec.describe Snippet do
   it { is_expected.to validate_presence_of(:body) }
   it { is_expected.to validate_length_of(:body).is_at_most(80_000) }
 
+  it do
+    expect(build(:snippet))
+      .to validate_inclusion_of(:status).in_array(described_class::STATUSES)
+  end
+
   it "orders its sentences by position" do
     snippet = create(:snippet)
     second = create(:snippet_sentence, snippet:, position: 2)
@@ -45,29 +50,17 @@ RSpec.describe Snippet do
     end
   end
 
-  describe "#status" do
-    def snippet_with(*token_lists)
-      snippet = create(:snippet)
-      token_lists.each { |tokens| create(:snippet_sentence, snippet:, tokens:) }
-      snippet
+  describe ".finished" do
+    it "holds a finished snippet" do
+      snippet = create(:snippet, status: "finished")
+
+      expect(described_class.finished).to eq([snippet])
     end
 
-    it "is new without sentences" do
-      expect(snippet_with.status).to eq(:new)
-    end
+    it "leaves out a snippet in review" do
+      create(:snippet, status: "review")
 
-    it "is new before any sentence is segmented" do
-      expect(snippet_with([], []).status).to eq(:new)
-    end
-
-    it "is in progress once a sentence is segmented" do
-      expect(snippet_with([{ "text" => "我" }], []).status).to eq(:in_progress)
-    end
-
-    it "is finished once every sentence is" do
-      tokens = [{ "text" => "我", "sense_id" => 1 }]
-
-      expect(snippet_with(tokens).status).to eq(:finished)
+      expect(described_class.finished).to be_empty
     end
   end
 

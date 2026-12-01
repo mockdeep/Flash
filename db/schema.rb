@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -173,7 +173,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
     t.bigint "source_id", null: false
     t.string "heading"
     t.string "heading_translation"
+    t.string "status", null: false
     t.index ["source_id"], name: "index_snippets_on_source_id"
+    t.check_constraint "status::text = ANY (ARRAY['new'::character varying, 'processing'::character varying, 'review'::character varying, 'finished'::character varying]::text[])", name: "snippets_status"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|

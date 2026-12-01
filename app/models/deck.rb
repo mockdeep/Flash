@@ -221,7 +221,7 @@ class Deck < ApplicationRecord
 
   def card(id) = cards.find(id)
 
-  def finished_snippets = snippets.select { it.status == :finished }
+  def finished_snippets = snippets.finished
 
   # What the Read tab shows the deck's owner.
   def readable_snippets

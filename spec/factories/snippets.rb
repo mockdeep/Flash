@@ -11,9 +11,11 @@ FactoryBot.define do
       word_list.source || association(:source, word_list:)
     end
     body { "我爱你。" }
+    status { "new" }
 
     # Its one sentence holds no word, so nothing is left to resolve.
     trait(:finished) do
+      status { "finished" }
       after(:create) do |snippet|
         create(:snippet_sentence, snippet:, tokens: [{ "text" => "。" }])
       end

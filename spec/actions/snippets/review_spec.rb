@@ -38,6 +38,14 @@ RSpec.describe Snippets::Review do
       expect(sentence.reload.tokens.sole).not_to have_key("note")
     end
 
+    it "puts a finished snippet back up for review" do
+      snippet = create(:snippet, status: "finished")
+      sentence = create(:snippet_sentence, snippet:, tokens: [unresolved])
+      described_class.repoint(sentence, 0, create(:sense))
+
+      expect(snippet.reload.status).to eq("review")
+    end
+
     it "leaves the other tokens alone" do
       sentence = sentence_with(unresolved, { "text" => "。" })
       described_class.repoint(sentence, 0, create(:sense))
@@ -146,6 +154,15 @@ RSpec.describe Snippets::Review do
       described_class.resegment(sentence, "split 花 and 了")
 
       expect(llm.calls.first.prompt).to include("split 花 and 了")
+    end
+
+    it "puts the snippet back up for review" do
+      llm.answer(segmented_as("花", "了"), *[{ decisions: [] }] * 4)
+      snippet = create(:snippet, status: "finished")
+      sentence = create(:snippet_sentence, snippet:, body: "花了")
+      described_class.resegment(sentence, "split 花 and 了")
+
+      expect(snippet.reload.status).to eq("review")
     end
 
     it "shows the complaint when resolving the new tokens" do
