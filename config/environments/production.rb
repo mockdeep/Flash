@@ -11,6 +11,10 @@ Rails.application.configure do
   # Eager load code on boot for better performance and memory savings (ignored by Rake tasks).
   config.eager_load = true
 
+  # The build migrates and dumps the schema cache into the slug
+  # (lib/tasks/deploy.rake).
+  config.x.build.migrate = true
+
   # Full error reports are disabled.
   config.consider_all_requests_local = false
 

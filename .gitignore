@@ -38,3 +38,6 @@ tsconfig.tsbuildinfo
 
 # Ignore local environment variable files.
 *.local
+
+# Dumped into the slug by a production build (lib/tasks/deploy.rake).
+/db/schema_cache.yml
