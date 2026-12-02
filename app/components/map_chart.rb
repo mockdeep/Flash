@@ -75,14 +75,10 @@ module Components
       span(class: "reading-map__tick") { "✓" } if node.met?
     end
 
-    # A source is a circle and a list with no text a square; a private one
-    # is drawn hollow.
+    # A source is a circle and a list with no text a square.
     def node_classes(list)
-      [
-        "reading-map__node",
-        ("reading-map__node--list" unless list.source),
-        ("reading-map__node--private" unless list.publicly_visible?),
-      ].compact
+      ["reading-map__node", ("reading-map__node--list" unless list.source)]
+        .compact
     end
 
     # Where the node sits, as shares of the canvas's width and height, and

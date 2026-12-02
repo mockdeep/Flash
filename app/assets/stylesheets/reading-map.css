@@ -98,11 +98,6 @@
   border-radius: 0;
 }
 
-.reading-map__node--private .reading-map__heat {
-  border-color: var(--color-border-dark);
-  border-style: dashed;
-}
-
 .reading-map__name {
   font-size: 12px;
   font-weight: 700;
@@ -110,11 +105,6 @@
   text-align: center;
   overflow-wrap: anywhere;
   background: var(--color-background-elevated);
-}
-
-.reading-map__node--private .reading-map__name {
-  font-weight: 500;
-  color: var(--color-text-secondary);
 }
 
 .reading-map__chip {
