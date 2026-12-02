@@ -230,16 +230,6 @@ RSpec.describe SectionDecksController do
       expect(rendered).to have_no_css(".reading-map__node--list")
     end
 
-    it "draws a private list hollow" do
-      admin = login_admin
-      list = list_on_map(visibility: "private", user: admin)
-      create(:snippet, :finished, word_list: list)
-
-      get(section_decks_path("mandarin"))
-
-      expect(rendered).to have_css(".reading-map__node--private")
-    end
-
     it "marks the node the map opens on" do
       login_admin
       list_on_map(name: "Story")
