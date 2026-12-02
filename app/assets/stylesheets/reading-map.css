@@ -72,6 +72,8 @@ body:has(.reading-map) .site-footer {
   fill: none;
   stroke: var(--color-border);
   stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 8;
   vector-effect: non-scaling-stroke;
 }
 
