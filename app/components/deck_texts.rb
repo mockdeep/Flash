@@ -20,6 +20,7 @@ module Components
       div(class: "card card--striped catalog-preview") do
         h2(class: "catalog-preview-title") { "Source" }
         render_table
+        render_description
         render_note if deck.shares_texts?
       end
     end
@@ -34,6 +35,14 @@ module Components
         table.cell { source.author }
         table.cell { render_license(source) }
       end
+    end
+
+    def render_description
+      description = SourceDescription.new(
+        source: deck.source,
+        class: "catalog-preview-description",
+      )
+      render(description)
     end
 
     def render_license(source)

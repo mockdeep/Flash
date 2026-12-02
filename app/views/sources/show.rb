@@ -20,6 +20,7 @@ module Views
       def view_template
         link_to("← Back to Sources", sources_path, class: "back-link")
         render_header
+        render(Components::SourceDescription.new(source:))
 
         div(class: "table__actions") do
           render_add_button

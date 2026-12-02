@@ -120,6 +120,14 @@ RSpec.describe SourcesController do
       expect(rendered).to have_text("鲁迅")
     end
 
+    it "shows the source's description" do
+      source = own_source(login_admin, description: "A tale.")
+
+      get(source_path(source))
+
+      expect(rendered).to have_text("A tale.")
+    end
+
     it "credits the source's license" do
       source = own_source(login_admin, license: "public_domain")
 
