@@ -15,8 +15,10 @@ module Snippets
          add none it leaves out.
       3. A word with the linker joined to it is one word (isang, ideang,
          iyong), as is a word with a shortened "at" or "ay" joined by an
-         apostrophe (kaya't, siya'y). A "ng" written apart is a word of its
-         own: never join it to the word before.
+         apostrophe (kaya't, siya'y, mundo'y). Its headword keeps the
+         apostrophe: never write out the "at" or "ay" ("mundo'y", not
+         "mundo ay"). A "ng" written apart is a word of its own: never join
+         it to the word before.
       4. A hyphenated word is one word: a repeated root (tuwang-tuwa,
          kaisa-isang, kaiba-iba), a prefix before a vowel (nag-iisip,
          mag-alaga) or a compound (bahay-kubo). A repeated word is one word
@@ -76,6 +78,16 @@ module Snippets
       space included (sakin "sa akin", sayo "sa iyo", anlandi "ang landi",
       nanaman "na naman", palang "pa lang"). A word with no standard
       spelling studies as written ("nameet", "madiscover").
+
+      A Spanish loan in its Spanish spelling, as older texts write them,
+      studies under its Filipino spelling today, with the accent marks a
+      Filipino dictionary leaves out dropped: príncipe "prinsipe", ermitaño
+      "ermitanyo", palacio "palasyo", reina "reyna", doña "donya", médico
+      "mediko", corona "korona", cantá "kanta", vírgen "birhen". Affixes,
+      linkers and a shortened "at" or "ay" stay on it (príncipeng
+      "prinsipeng", magcantá "magkanta", palacio'y "palasyo'y"). Spanish
+      the sentence quotes as Spanish, not as Filipino, is skipped as
+      foreign.
     TEXT
 
     GLOSSES = <<~TEXT
