@@ -14,7 +14,7 @@ module Components
     end
 
     def view_template
-      div(data: { controller: "reading-map" }) do
+      div(class: "reading-map__frame", data: { controller: "reading-map" }) do
         render(Components::MapControls.new)
         div(class: "reading-map", data: { reading_map_target: "box" }) do
           render_canvas

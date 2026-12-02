@@ -1,16 +1,50 @@
+/* The map page fills the window, the map taking what the header leaves. */
+body:has(.reading-map) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+body:has(.reading-map) .site-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+body:has(.reading-map) .site-footer {
+  display: none;
+}
+
+.reading-map__header {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  padding: 1.5rem 1.5rem 1rem;
+  margin: 0 auto;
+}
+
+.reading-map__frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
 .reading-map__controls {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
   display: flex;
   gap: 0.5rem;
-  margin-top: 1.5rem;
 }
 
 .reading-map {
-  max-height: 80vh;
-  margin-top: 0.75rem;
+  height: 100%;
   overflow: auto;
   scroll-behavior: smooth;
   background: var(--color-background-elevated);
-  border: 4px solid var(--color-border);
+  border-top: 4px solid var(--color-border);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -23,7 +57,7 @@
   position: relative;
   width: calc(1400px * var(--zoom, 1));
   aspect-ratio: 2 / 1;
-  margin: 2rem 0 3.5rem;
+  margin: 2rem auto 3.5rem;
 }
 
 .reading-map__drawing {

@@ -17,11 +17,11 @@ module Views
           user: current_user, language: section.language,
         )
 
-        div(class: "decks-container") do
+        div(class: "reading-map__header") do
           render(Components::SectionSelector.new(sections:, current: section))
           render_starred_link
-          render(Components::MapChart.new(chart:))
         end
+        render(Components::MapChart.new(chart:))
       end
 
       private
