@@ -25,6 +25,7 @@ RSpec.describe Backbones::Load do
       author: "Ana Autora",
       license: "public_domain",
       source_url: "https://example.com/conto",
+      description: "A tale, as printed.",
     }
   end
 
@@ -52,6 +53,13 @@ RSpec.describe Backbones::Load do
 
       expect(source("O Conto — Nível B1").title_translation)
         .to eq("The Tale — Level B1")
+    end
+
+    it "describes a level's source as a retelling" do
+      load(headed(tale_backbone, "B1", "I"))
+
+      expect(source("O Conto — Nível B1").description)
+        .to eq("The tale, retold.")
     end
 
     it "puts a level's source on its level list's band" do

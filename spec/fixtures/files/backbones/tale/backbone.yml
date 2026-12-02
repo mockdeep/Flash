@@ -2,8 +2,12 @@ title: O Conto
 title_translation: The Tale
 author: Ana Autora
 language: pt
-original: { url: https://example.com/conto, license: public_domain }
+original:
+  url: https://example.com/conto
+  license: public_domain
+  description: A tale, as printed.
 retelling_license: cc_by_sa
+retelling_description: The tale, retold.
 level_label: [Nível, Level]
 notes: Keep the narrator's jokes.
 levels:

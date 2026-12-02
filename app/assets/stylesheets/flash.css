@@ -997,6 +997,13 @@ body {
   font-size: 15px;
 }
 
+.reading-snippets__description {
+  margin-block: 0 var(--spacing-md);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
 .next-card-button {
   position: fixed;
   bottom: var(--spacing-lg);

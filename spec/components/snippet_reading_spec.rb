@@ -219,6 +219,18 @@ RSpec.describe Components::SnippetReading, type: :view do
     expect(page).to have_css(".reading-snippets__credit", text: "Public domain")
   end
 
+  it "describes the source when it has a description" do
+    page = render_for(source: create(:source, description: "A tale."))
+
+    expect(page).to have_css(".reading-snippets__description", text: "A tale.")
+  end
+
+  it "leaves out the description when there is none" do
+    page = render_for(source: create(:source))
+
+    expect(page).to have_no_css(".reading-snippets__description")
+  end
+
   it "shows each line of the body as its own paragraph" do
     page = render_text(two_line_snippet)
 

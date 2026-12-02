@@ -47,6 +47,8 @@ module Components
         render_line(author.tokens, :p, class: "reading-snippets__author")
       end
       p(class: "reading-snippets__credit") { render(SourceCredit.new(source:)) }
+      description_class = "reading-snippets__description"
+      render(SourceDescription.new(source:, class: description_class))
     end
 
     # The popovers follow the line rather than sit in it, so its text stays

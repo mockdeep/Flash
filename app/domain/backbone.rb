@@ -84,8 +84,8 @@ class Backbone
   def original_path(chapter) = path(ORIGINAL, chapter)
 
   # What a version's source in the app is made with: the original under the
-  # work's own title and edition, each level under the title and its label,
-  # with the retellings' license.
+  # work's own title, edition and description, each level under the title
+  # and its label, with the retellings' license and description.
   def source_attributes(version)
     original = @config.fetch("original", {})
     retelling = version != ORIGINAL
@@ -94,6 +94,8 @@ class Backbone
       author:,
       license: retelling ? @config["retelling_license"] : original["license"],
       source_url: retelling ? nil : original["url"],
+      description:
+        retelling ? @config["retelling_description"] : original["description"],
     }
   end
 

@@ -44,6 +44,18 @@ RSpec.describe Components::DeckTexts, type: :view do
     expect(page).to have_css("td", text: "Not included — words only")
   end
 
+  it "describes the source when it has a description" do
+    page = render_for(deck_with(description: "A tale."))
+
+    expect(page).to have_css(".catalog-preview-description", text: "A tale.")
+  end
+
+  it "leaves out the description when there is none" do
+    page = render_for(deck_with)
+
+    expect(page).to have_no_css(".catalog-preview-description")
+  end
+
   it "points to the Read tab when the source is included" do
     page = render_for(deck_with(license: "public_domain"))
 
