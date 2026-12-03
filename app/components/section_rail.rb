@@ -7,15 +7,22 @@ module Components
   class SectionRail < Components::Base
     include Phlex::Rails::Helpers::TimeAgoInWords
 
-    attr_accessor :deck_section
+    attr_accessor :deck_section, :decks, :starred
 
-    def initialize(deck_section:)
+    # `decks` are the section's, loaded in order `with_progress`, since
+    # counting their cards is the page's heaviest query. `starred` says the
+    # user has starred a word in the section's language.
+    def initialize(deck_section:, decks:, starred: false)
       super()
       self.deck_section = deck_section
+      self.decks = decks
+      self.starred = starred
     end
 
     def view_template
-      rail = Components::DeckRail.new(deck_section:, map_path:, starred_path:)
+      rail = Components::DeckRail.new(
+        deck_section:, card_count: decks.size, map_path:, starred_path:,
+      )
       render(rail) { render_rail }
     end
 
@@ -26,23 +33,17 @@ module Components
       section_decks_path(deck_section.anchor) if deck_section.language
     end
 
-    # Once the user has starred a word in the language.
     def starred_path
-      language = deck_section.language
-      return unless language && current_user.stars.exists?(language:)
-
-      section_starred_path(deck_section.anchor)
+      section_starred_path(deck_section.anchor) if starred
     end
 
     # The featured deck repeats at the head of the rail; the copy in its
     # natural slot stays put so the list order never shifts underneath the
-    # reader. The decks load once, since counting their cards is the
-    # page's heaviest query.
+    # reader.
     def render_rail
-      section_decks = deck_section.decks.ordered.with_progress.to_a
-      render_featured(section_decks, deck_section.first_unmet)
+      render_featured(decks, deck_section.first_unmet)
 
-      section_decks.each do |deck|
+      decks.each do |deck|
         render_rail_card(deck, heat: (Heat.of(deck) if deck.word_list_id))
       end
     end

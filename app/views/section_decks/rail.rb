@@ -25,8 +25,10 @@ module Views
       def create_class = button_class(:compact, :primary)
 
       def render_decks
-        if section.decks.exists?
-          render(Components::SectionRail.new(deck_section: section))
+        decks = section.decks.ordered.with_progress.to_a
+
+        if decks.any?
+          render(Components::SectionRail.new(deck_section: section, decks:))
         else
           div(class: "empty-state") do
             p(class: "empty-state-text") { "No #{section.name} decks yet." }

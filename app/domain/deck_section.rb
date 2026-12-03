@@ -57,6 +57,14 @@ class DeckSection
 
   def holds?(deck) = decks.exists?(id: deck)
 
+  # Its decks among ones already loaded, so a page holding every section
+  # loads its decks once.
+  def pick(loaded)
+    return loaded.select { it.language == language } if language
+
+    loaded.select { it.type == FAMILIES.key(name) }
+  end
+
   # The deck to study next here: one still short of today's goal with a
   # card left to study today. A language's follows its reading map; Basic's
   # are taken by name.
