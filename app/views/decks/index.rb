@@ -38,21 +38,30 @@ module Views
         end
       end
 
-      # The decks and starred languages load once for every rail.
+      # The decks and starred and flagged languages load once for every
+      # rail.
       def render_deck_sections
         decks = current_user.decks.ordered.with_progress.to_a
-        starred = current_user.stars.distinct.pluck(:language)
+        marked = marked_languages
 
         DeckSection.for(current_user.decks).each do |deck_section|
-          render_rail(deck_section, decks, starred)
+          render_rail(deck_section, decks, marked)
         end
       end
 
-      def render_rail(deck_section, decks, starred)
+      def marked_languages
+        {
+          starred: current_user.stars.distinct.pluck(:language),
+          flagged: current_user.flags.distinct.pluck(:language),
+        }
+      end
+
+      def render_rail(deck_section, decks, marked)
         rail = Components::SectionRail.new(
           deck_section:,
           decks: deck_section.pick(decks),
-          starred: starred.include?(deck_section.language),
+          starred: marked[:starred].include?(deck_section.language),
+          flagged: marked[:flagged].include?(deck_section.language),
         )
         render(rail)
       end

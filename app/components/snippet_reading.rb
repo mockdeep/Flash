@@ -34,17 +34,17 @@ module Components
     def render_page
       render_source if page.first?
       section(class: "reading-snippet") do
-        page.lines.each { render_line(it.tokens, it.tag) }
+        page.lines.each { render_line(it.pieces, it.tag) }
       end
       render(ReadingPageLinks.new(deck:, pages:, page:))
     end
 
     def render_source
       source = deck.source
-      render_line(source.title_paragraph.tokens, :h2)
+      render_line(source.title_paragraph.pieces, :h2)
       author = source.author_paragraph
       if author.text.present?
-        render_line(author.tokens, :p, class: "reading-snippets__author")
+        render_line(author.pieces, :p, class: "reading-snippets__author")
       end
       p(class: "reading-snippets__credit") { render(SourceCredit.new(source:)) }
       description_class = "reading-snippets__description"
@@ -53,16 +53,16 @@ module Components
 
     # The popovers follow the line rather than sit in it, so its text stays
     # just the words; each still opens beside the word clicked.
-    def render_line(tokens, tag, **)
+    def render_line(pieces, tag, **)
       rendered = lookups.size
-      tag(tag, **) { tokens.each { render_token(it) } }
+      tag(tag, **) { pieces.each { render_piece(it) } }
       lookups.since(rendered).each do |lookup|
-        star = lookups.star(lookup.sense)
-        render(lookup) { render(star) if star }
+        render(lookup) { lookups.extras(lookup).each { render(it) } }
       end
     end
 
-    def render_token(token)
+    def render_piece(piece)
+      token = piece.token
       sense = senses[token["sense_id"]]
       skip = token["skip"]
       return plain(token["text"]) unless sense || skip
@@ -71,10 +71,14 @@ module Components
       # own button, so mark the place to break: before the word, so
       # punctuation stays at the end of the line it closes.
       wbr unless language.spaces
-      text = written(token, sense)
+      render(word(piece, sense, skip))
+    end
+
+    def word(piece, sense, skip)
+      text = written(piece.token, sense)
       state = word_state(sense)
       lookup = lookups.for(text:, sense:, skip:, state:)
-      render_word(text, sense, lookup.id, state)
+      ReadingWord.new(text:, lookup:, piece:, readings: language.readings)
     end
 
     def lookups = @lookups ||= ReadingLookups.new(deck:)
@@ -84,29 +88,6 @@ module Components
       return token["text"] unless sense && language.traditional
 
       (sense.traditional if deck.traditional?) || sense.entry.headword
-    end
-
-    def render_word(text, sense, id, state)
-      button(**word_attributes(id, sense, state)) do
-        ruby do
-          plain(text)
-          rt { sense.entry.reading } if language.readings
-        end
-      end
-    end
-
-    # A skipped word has no card, so it has no state and records nothing.
-    def word_attributes(id, sense, state)
-      attributes =
-        { type: "button", class: "reading-snippet__word", popovertarget: id }
-      return attributes unless sense
-
-      sense_id = sense.id
-      state_class = "reading-snippet__word--#{state}" if state
-      attributes.merge(
-        class: ["reading-snippet__word", state_class],
-        data: { sense_id:, action: "miss#view", miss_sense_id_param: sense_id },
-      )
     end
 
     def word_state(sense)
@@ -134,7 +115,9 @@ module Components
       page.first? ? deck.source.front_matter.flat_map(&:tokens) : []
     end
 
-    def data = { controller: "miss", miss_url_value: deck_misses_path(deck) }
+    def data
+      { controller: "miss flag", miss_url_value: deck_misses_path(deck) }
+    end
 
     def classes
       [

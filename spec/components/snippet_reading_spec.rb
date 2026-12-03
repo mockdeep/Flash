@@ -123,7 +123,7 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "shows only the page's own snippet" do
     page = render_text(*two_snippets, number: 2)
 
-    expect(texts_of(page, ".reading-snippet p")).to eq(["你。"])
+    expect(texts_of(page, ".reading-snippet > p")).to eq(["你。"])
   end
 
   it "shows the source on the first page only" do
@@ -376,13 +376,16 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "says a skipped name is a name" do
     page = skipped_snippet("name")
 
-    expect(page).to have_css("[popover]", exact_text: "name")
+    expect(page).to have_css(".reading-snippet__lookup", exact_text: "name")
   end
 
   it "says a skipped foreign word is in another language" do
     page = skipped_snippet("foreign")
 
-    expect(page).to have_css("[popover]", exact_text: "in another language")
+    expect(page).to have_css(
+      ".reading-snippet__lookup",
+      exact_text: "in another language",
+    )
   end
 
   it "offers to star a word in its popover" do
@@ -411,6 +414,19 @@ RSpec.describe Components::SnippetReading, type: :view do
     expect(page).to have_no_css(".reading-snippet__star")
   end
 
+  it "offers no flag to a guest" do
+    guest = create(:user, :guest)
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]), user: guest)
+
+    expect(page).to have_no_css(".reading-snippet__flag")
+  end
+
+  it "offers no flag for a skipped word" do
+    page = skipped_snippet("name")
+
+    expect(page).to have_no_css(".reading-snippet__flag")
+  end
+
   it "offers no star for a skipped word" do
     page = skipped_snippet("name")
 
@@ -420,14 +436,14 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "says a skipped emoticon is one" do
     page = skipped_snippet("emoticon")
 
-    expect(page).to have_css("[popover]", exact_text: "emoticon")
+    expect(page).to have_css(".reading-snippet__lookup", exact_text: "emoticon")
   end
 
   it "opens a skipped word's popover from the word" do
     page = skipped_snippet("name")
 
     target = page.find("button")[:popovertarget]
-    expect(target).to eq(page.find("[popover]")[:id])
+    expect(target).to eq(page.find(".reading-snippet__lookup")[:id])
   end
 
   it "gives a skipped word no state" do
@@ -451,14 +467,14 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "shows each word's reading and gloss in its popover" do
     page = render_for(snippet_with("爱。", [word("爱", "ài", gloss: "love")]))
 
-    expect(page).to have_css("[popover]", text: "àilove")
+    expect(page).to have_css(".reading-snippet__lookup", text: "àilove")
   end
 
   it "opens the word's own popover from the word" do
     page = render_for(love_snippet)
 
     targets = page.all(".reading-snippet__word").pluck("popovertarget")
-    expect(targets).to eq(page.all("[popover]").pluck("id"))
+    expect(targets).to eq(page.all(".reading-snippet__lookup").pluck("id"))
   end
 
   def repeated_snippet(first, second)
@@ -475,20 +491,20 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "shares one popover between places that write a word alike" do
     page = repeated_snippet("Casa", "casa")
 
-    expect(page).to have_css("[popover]", count: 1)
+    expect(page).to have_css(".reading-snippet__lookup", count: 1)
   end
 
   it "opens the shared popover from every place the word is written" do
     page = repeated_snippet("Casa", "casa")
 
     targets = page.all(".reading-snippet__word").pluck("popovertarget")
-    expect(targets).to eq([page.find("[popover]")[:id]] * 2)
+    expect(targets).to eq([page.find(".reading-snippet__lookup")[:id]] * 2)
   end
 
   it "keeps a popover per spelling of a word" do
     page = repeated_snippet("casa", "cása")
 
-    expect(page).to have_css("[popover]", count: 2)
+    expect(page).to have_css(".reading-snippet__lookup", count: 2)
   end
 
   def repeated_name_snippet
@@ -502,7 +518,7 @@ RSpec.describe Components::SnippetReading, type: :view do
   it "shares one popover between places that write a skipped word alike" do
     page = repeated_name_snippet
 
-    expect(page).to have_css("[popover]", count: 1)
+    expect(page).to have_css(".reading-snippet__lookup", count: 1)
   end
 
   it "renders a shared popover after the first line using it" do
@@ -522,11 +538,41 @@ RSpec.describe Components::SnippetReading, type: :view do
     expect(restudy["data-miss-sense-id-param"]).to eq(sense_id.to_s)
   end
 
-  it "records a view when the word is clicked" do
+  it "records a view and places the flag when the word is clicked" do
     page = render_for(snippet_with("爱。", [word("爱", "ài")]))
 
     word = page.find(".reading-snippet__word")
-    expect(word["data-action"]).to eq("miss#view")
+    expect(word["data-action"]).to eq("miss#view flag#place")
+  end
+
+  it "tells the flag which sentence the word is in" do
+    snippet = snippet_with("爱。", [word("爱", "ài")])
+    page = render_for(snippet)
+
+    word = page.find(".reading-snippet__word")
+    sentence_id = snippet.sentences.first.id.to_s
+    expect(word["data-flag-sentence-param"]).to eq(sentence_id)
+  end
+
+  it "tells the flag which token the word is" do
+    tokens = [word("我", "wǒ"), word("爱", "ài")]
+    page = render_for(snippet_with("我爱。", tokens))
+
+    word = page.all(".reading-snippet__word").last
+    expect(word["data-flag-token-param"]).to eq("1")
+  end
+
+  it "tells the flag which popover the word opens" do
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]))
+
+    word = page.find(".reading-snippet__word")
+    expect(word["data-flag-lookup-param"]).to eq(word["popovertarget"])
+  end
+
+  it "gives each word's popover a flag" do
+    page = render_for(snippet_with("爱。", [word("爱", "ài")]))
+
+    expect(page).to have_css(".reading-snippet__lookup #lookup-1-flag-form")
   end
 
   it "passes the word's sense to its view" do

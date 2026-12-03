@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
     t.string "article"
     t.datetime "reviewed_at"
     t.index ["language", "headword", "reading", "article"], name: "index_entries_on_language_and_headword_and_reading_and_article", unique: true, nulls_not_distinct: true
+  end
+
+  create_table "flags", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "language", null: false
+    t.bigint "entry_id"
+    t.bigint "sense_id"
+    t.bigint "snippet_sentence_id"
+    t.integer "token_index"
+    t.string "term", null: false
+    t.string "reading"
+    t.string "gloss", null: false
+    t.text "note", null: false
+    t.datetime "resolved_at"
+    t.text "resolution"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["entry_id"], name: "index_flags_on_entry_id"
+    t.index ["sense_id"], name: "index_flags_on_sense_id"
+    t.index ["snippet_sentence_id"], name: "index_flags_on_snippet_sentence_id"
+    t.index ["user_id", "created_at"], name: "index_flags_on_user_id_and_created_at"
+    t.index ["user_id", "entry_id"], name: "index_flags_open_on_entry", unique: true, where: "((resolved_at IS NULL) AND (sense_id IS NULL))"
+    t.index ["user_id", "snippet_sentence_id", "token_index"], name: "index_flags_open_on_token", unique: true, where: "((resolved_at IS NULL) AND (sense_id IS NOT NULL))"
   end
 
   create_table "reading_places", force: :cascade do |t|
@@ -457,6 +480,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000000) do
   add_foreign_key "decks", "snippets", column: "target_snippet_id", on_delete: :nullify
   add_foreign_key "decks", "users", on_delete: :cascade
   add_foreign_key "decks", "word_lists"
+  add_foreign_key "flags", "entries", on_delete: :nullify
+  add_foreign_key "flags", "senses", on_delete: :nullify
+  add_foreign_key "flags", "snippet_sentences", on_delete: :nullify
+  add_foreign_key "flags", "users", on_delete: :cascade
   add_foreign_key "reading_places", "snippet_sentences", on_delete: :cascade
   add_foreign_key "reading_places", "sources", on_delete: :cascade
   add_foreign_key "reading_places", "users", on_delete: :cascade

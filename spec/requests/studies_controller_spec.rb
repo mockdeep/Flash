@@ -878,6 +878,28 @@ RSpec.describe StudiesController do
       expect(rendered).to have_no_css(".card-star")
     end
 
+    it "offers to flag the word on a language deck" do
+      card = create(:language_card, front: "花", back: "flower")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_button("Flag 花")
+    end
+
+    it "shows a flagged word as flagged" do
+      card = create(:language_card, front: "花", back: "flower")
+      Flag.for_card(card, user: card.deck.user, note: "Off").save!
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_button("Flagged 花")
+    end
+
+    it "offers no flag on a flat-card deck" do
+      card = create(:basic_card, back: "Paris")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_no_css(".card-flag")
+    end
+
     it "sends the answered words' states for the Read tab" do
       card = create(:language_card, back: "Paris")
       submit_answer(card:, answer: "London")

@@ -4,26 +4,33 @@ module Components
   # A `DeckSection` as a heading over a sideways-scrolling rail, with arrows
   # the `rail` controller shows while there is more to scroll to. The block
   # fills the rail with cards. Given a `map_path`, the heading links to the
-  # section's reading map, and given a `starred_path`, to its starred words.
+  # section's reading map, given a `starred_path`, to its starred words, and
+  # given a `flagged_path`, to its flagged words.
   class DeckRail < Components::Base
     SECTION_ATTRIBUTES = {
       class: "deck-section",
       data: { controller: "rail", action: "resize@window->rail#syncArrows" },
     }.freeze
 
-    attr_accessor :deck_section, :card_count, :map_path, :starred_path
+    attr_accessor :deck_section,
+                  :card_count,
+                  :map_path,
+                  :starred_path,
+                  :flagged_path
 
     def initialize(
       deck_section:,
       card_count: deck_section.card_count,
       map_path: nil,
-      starred_path: nil
+      starred_path: nil,
+      flagged_path: nil
     )
       super()
       self.deck_section = deck_section
       self.card_count = card_count
       self.map_path = map_path
       self.starred_path = starred_path
+      self.flagged_path = flagged_path
     end
 
     def view_template(&)
@@ -53,9 +60,12 @@ module Components
 
     def render_links
       link_to("Map", map_path, class: "section-map-link") if map_path
-      return unless starred_path
+      if starred_path
+        link_to("★ Starred", starred_path, class: "section-map-link")
+      end
+      return unless flagged_path
 
-      link_to("★ Starred", starred_path, class: "section-map-link")
+      link_to("⚑ Flagged", flagged_path, class: "section-map-link")
     end
 
     def render_rail(&)

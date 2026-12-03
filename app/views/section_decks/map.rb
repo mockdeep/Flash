@@ -20,6 +20,7 @@ module Views
         div(class: "reading-map__header") do
           render(Components::SectionSelector.new(sections:, current: section))
           render_starred_link
+          render_flagged_link
         end
         render(Components::MapChart.new(chart:))
       end
@@ -30,6 +31,14 @@ module Views
         link_to(
           "★ Starred words",
           section_starred_path(section.anchor),
+          class: "section-map-link",
+        )
+      end
+
+      def render_flagged_link
+        link_to(
+          "⚑ Flagged words",
+          section_flags_path(section.anchor),
           class: "section-map-link",
         )
       end
