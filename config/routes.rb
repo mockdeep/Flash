@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   get "demo", to: redirect("/catalog")
   resources :decks, only: [:new, :create, :index, :show, :destroy] do
     resource :completion, only: [:create], controller: "deck_completions"
+    resources :flags, only: [:create]
     resources :misses, only: [:create]
     resource :milestone, only: [:update]
     resource :reading, only: [:show]
@@ -34,6 +35,7 @@ Rails.application.routes.draw do
   post "shared/:token/copy", to: "shares#copy", as: :copy_shared_deck
   post "shared/:token/try", to: "shares#try", as: :try_shared_deck
   resource :session, only: [:new, :create, :destroy]
+  resources :flags, only: [:destroy]
   resources :stars, only: [:create, :destroy]
   resource :study_goal_reset, only: [:create]
   resource :subscription, only: [:show, :create, :destroy]
@@ -60,6 +62,8 @@ Rails.application.routes.draw do
   get ":section/decks", to: "section_decks#show", as: :section_decks
   # A language's starred words (/mandarin/starred).
   get ":section/starred", to: "starred_words#show", as: :section_starred
+  # A language's flagged words (/mandarin/flags).
+  get ":section/flags", to: "flags#index", as: :section_flags
 
   constraints AdminConstraint.new do
     mount MissionControl::Jobs::Engine, at: "jobs"

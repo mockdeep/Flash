@@ -858,3 +858,28 @@
   color: var(--color-text-muted);
   font-size: 13px;
 }
+
+.flag__note,
+.flag__resolution {
+  margin: var(--spacing-xs) 0;
+}
+
+.flag__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.flag__status--resolved {
+  display: block;
+  padding-left: var(--spacing-sm);
+  border-left: 4px solid var(--color-secondary);
+}
+
+.flag__state {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}

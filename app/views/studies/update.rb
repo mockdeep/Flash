@@ -49,7 +49,7 @@ module Views
               reading: card.reading.to_s,
               card_id: card.id,
             }
-            render(Components::CardFront.new(**args)) { render_star }
+            render(Components::CardFront.new(**args)) { render_word_marks }
             if editable?
               button(
                 type: "button",
@@ -113,14 +113,26 @@ module Views
         end
       end
 
-      # Stars are for looking into a word, so only language decks have them.
-      def render_star
+      # Stars are for looking into a word and flags for reporting one that
+      # looks wrong, so only language decks have them.
+      def render_word_marks
         return if demo || deck.flat_cards?
 
+        render_star
+        render_flag
+      end
+
+      def render_star
         language = deck.language
         headword = result.card.headword
         star = deck.user.stars.find_by(language:, headword:)
         render(Components::StarButton.new(language:, headword:, star:))
+      end
+
+      def render_flag
+        card = result.card
+        flag = Flag.open_for_card(deck.user, card)
+        render(Components::CardFlag.new(deck:, card:, flag:))
       end
 
       def next_card_path

@@ -7,21 +7,27 @@ module Components
   class SectionRail < Components::Base
     include Phlex::Rails::Helpers::TimeAgoInWords
 
-    attr_accessor :deck_section, :decks, :starred
+    attr_accessor :deck_section, :decks, :starred, :flagged
 
     # `decks` are the section's, loaded in order `with_progress`, since
     # counting their cards is the page's heaviest query. `starred` says the
-    # user has starred a word in the section's language.
-    def initialize(deck_section:, decks:, starred: false)
+    # user has starred a word in the section's language, and `flagged` that
+    # they have flagged one.
+    def initialize(deck_section:, decks:, starred: false, flagged: false)
       super()
       self.deck_section = deck_section
       self.decks = decks
       self.starred = starred
+      self.flagged = flagged
     end
 
     def view_template
       rail = Components::DeckRail.new(
-        deck_section:, card_count: decks.size, map_path:, starred_path:,
+        deck_section:,
+        card_count: decks.size,
+        map_path:,
+        starred_path:,
+        flagged_path:,
       )
       render(rail) { render_rail }
     end
@@ -35,6 +41,10 @@ module Components
 
     def starred_path
       section_starred_path(deck_section.anchor) if starred
+    end
+
+    def flagged_path
+      section_flags_path(deck_section.anchor) if flagged
     end
 
     # The featured deck repeats at the head of the rail; the copy in its

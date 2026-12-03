@@ -98,6 +98,30 @@ RSpec.describe DecksController do
       expect(rendered).to have_no_link("★ Starred")
     end
 
+    def portuguese_deck_with_flag(language)
+      login_as(default_user)
+      create(:reading_deck, language: "pt")
+      entry = create(:entry, language:)
+      create(:flag, user: default_user, entry:)
+    end
+
+    it "links a language's rail to its flagged words once one is flagged" do
+      portuguese_deck_with_flag("pt")
+
+      get(decks_path)
+
+      href = section_flags_path("portuguese")
+      expect(rendered).to have_link("⚑ Flagged", href:)
+    end
+
+    it "links no flagged words before a word in the language is flagged" do
+      portuguese_deck_with_flag("zh")
+
+      get(decks_path)
+
+      expect(rendered).to have_no_link("⚑ Flagged")
+    end
+
     it "groups basic decks under Basic" do
       login_as(default_user)
       create(:deck)

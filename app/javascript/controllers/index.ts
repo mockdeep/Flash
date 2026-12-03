@@ -27,6 +27,9 @@ application.register("dialog", DialogController);
 import DisclosureController from "./disclosure_controller";
 application.register("disclosure", DisclosureController);
 
+import FlagController from "./flag_controller";
+application.register("flag", FlagController);
+
 import FileUploadController from "./file_upload_controller";
 application.register("file-upload", FileUploadController);
 
