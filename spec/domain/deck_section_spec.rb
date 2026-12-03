@@ -152,6 +152,26 @@ RSpec.describe DeckSection do
     end
   end
 
+  describe "#pick" do
+    def section_named(name)
+      described_class.for(default_user.decks).find { it.name == name }
+    end
+
+    it "picks a language's decks" do
+      deck = create(:reading_deck, language: "zh")
+      create(:reading_deck, language: "pt")
+
+      expect(section_named("Mandarin").pick(Deck.all)).to eq([deck])
+    end
+
+    it "picks a family's decks" do
+      deck = create(:music_deck)
+      create(:deck)
+
+      expect(section_named("Music").pick(Deck.all)).to eq([deck])
+    end
+  end
+
   describe "#first_unmet" do
     it "skips a deck with nothing to study" do
       create(:deck, name: "Alpha")

@@ -11,11 +11,17 @@ module Components
       data: { controller: "rail", action: "resize@window->rail#syncArrows" },
     }.freeze
 
-    attr_accessor :deck_section, :map_path, :starred_path
+    attr_accessor :deck_section, :card_count, :map_path, :starred_path
 
-    def initialize(deck_section:, map_path: nil, starred_path: nil)
+    def initialize(
+      deck_section:,
+      card_count: deck_section.card_count,
+      map_path: nil,
+      starred_path: nil
+    )
       super()
       self.deck_section = deck_section
+      self.card_count = card_count
       self.map_path = map_path
       self.starred_path = starred_path
     end
@@ -39,7 +45,7 @@ module Components
           deck_section.name
         end
         span(class: "section-meta") do
-          pluralize(deck_section.card_count, "deck")
+          pluralize(card_count, "deck")
         end
         render_links
       end
