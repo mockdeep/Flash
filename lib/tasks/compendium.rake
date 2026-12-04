@@ -1,15 +1,11 @@
 # frozen_string_literal: true
 
-require "open3"
-
 # Moves the compendium between this machine and production through a
 # snapshot in tmp/compendium (docs/compendium.md, Compendium sync). The
 # checksum of the compendium local last matched production on, and the
 # columns it covers, are kept in ar_internal_metadata.
 module CompendiumTasks
-  CHECKSUM = "compendium_checksum"
   COLUMNS = "compendium_columns"
-  DIR = Rails.root.join("tmp/compendium")
   UNPUSHED = "Local compendium has unpushed changes; push them, " \
              "or pull with FORCE=true to discard them"
 
@@ -30,7 +26,7 @@ module CompendiumTasks
   def push
     with_production do |remote|
       remote.exec("BEGIN")
-      puts(Compendium::Push.call(local:, remote:, dir: DIR, **credentials))
+      puts(Compendium::Push.call(local:, remote:, dir:, **credentials))
       ENV["DRY_RUN"] == "false" ? commit(remote) : roll_back(remote)
     end
   rescue Compendium::Refused => e
@@ -48,10 +44,12 @@ module CompendiumTasks
     puts("Stopped: #{e.message}")
   end
 
-  def unpushed? = Compendium::Pull.unpushed?(local, DIR, metadata[CHECKSUM])
+  def unpushed?
+    Compendium::Pull.unpushed?(local, dir, checksum)
+  end
 
   def export_production(remote)
-    snapshot = Compendium::Snapshot.new(DIR.join("production"))
+    snapshot = Compendium::Snapshot.new(dir.join("production"))
     Compendium::Export.call(remote, snapshot)
   end
 
@@ -67,19 +65,19 @@ module CompendiumTasks
     username = ENV.fetch("COMPENDIUM_USERNAME", nil)
 
     columns = metadata[COLUMNS]&.then { JSON.parse(it) }
-    baseline = Compendium::Baseline.new(checksum: metadata[CHECKSUM], columns:)
+    baseline = Compendium::Baseline.new(checksum:, columns:)
 
     { baseline:, username: }
   end
 
   def commit(remote)
     remote.exec("COMMIT")
-    remember(Compendium::Snapshot.new(DIR.join("local")))
+    remember(Compendium::Snapshot.new(dir.join("local")))
     puts("Pushed")
   end
 
   def remember(snapshot)
-    metadata[CHECKSUM] = snapshot.checksum
+    metadata[Compendium::CHECKSUM] = snapshot.checksum
     metadata[COLUMNS] = snapshot.layout.to_json
   end
 
@@ -88,21 +86,15 @@ module CompendiumTasks
     puts("Dry run, rolled back. Push with DRY_RUN=false to commit")
   end
 
-  # Fetched fresh every run from Heroku's config, so it's never written down.
-  # Closing the connection rolls back anything left uncommitted.
-  def with_production
-    url, status = Open3.capture2(
-      "heroku", "config:get", "DATABASE_URL", "--app", "flash"
-    )
-    abort("Could not fetch production's DATABASE_URL") unless status.success?
-
-    remote = PG.connect(url.strip)
-    yield(remote)
-  ensure
-    remote&.close
+  def with_production(&)
+    Compendium::Production.connect(&)
+  rescue Compendium::Production::Unreachable => e
+    abort(e.message)
   end
 
   def local = ActiveRecord::Base.connection.raw_connection
+  def dir = Compendium::DIR
+  def checksum = metadata[Compendium::CHECKSUM]
   def metadata = ActiveRecord::Base.connection_pool.internal_metadata
 end
 

@@ -20,6 +20,10 @@ module Compendium
     "snippets",
     "snippet_sentences",
   ].freeze
+  # Where snapshots go, and the metadata key holding the checksum of the
+  # compendium local last matched production on.
+  DIR = Rails.root.join("tmp/compendium")
+  CHECKSUM = "compendium_checksum"
   # Owners never travel: local lists belong to the seed user, production's
   # to whoever made them.
   OWNER_COLUMN = { "word_lists" => "user_id" }.freeze
