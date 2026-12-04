@@ -19,9 +19,10 @@ module Components
     def view_template
       form_with(url:, id:, class: "flag-form", data: { turbo: true }) do |form|
         fields.each { |name, value| form.hidden_field(name, value:) }
+        p(class: "flag-popover__title") { "Report a problem" }
         render_note(form)
         p(class: "flag-form__message") { message }
-        form.submit("Send", class: button_class(:compact, :primary))
+        form.submit("Send for review", class: button_class(:compact, :primary))
       end
     end
 
@@ -30,7 +31,7 @@ module Components
     # Each popover has a form, so each note needs an id of its own.
     def render_note(form)
       note_id = "#{id}-note"
-      form.label(:note, "Your note", for: note_id, class: "form-label")
+      form.label(:note, "What looks wrong?", for: note_id, class: "form-label")
       form.text_area(
         :note,
         id: note_id,

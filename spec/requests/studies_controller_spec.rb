@@ -885,6 +885,13 @@ RSpec.describe StudiesController do
       expect(rendered).to have_button("Flag 花")
     end
 
+    it "says a flag's note goes for review" do
+      card = create(:language_card, front: "花", back: "flower")
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_button("Send for review")
+    end
+
     it "shows a flagged word as flagged" do
       card = create(:language_card, front: "花", back: "flower")
       Flag.for_card(card, user: card.deck.user, note: "Off").save!
