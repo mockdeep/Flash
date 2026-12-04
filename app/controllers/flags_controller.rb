@@ -4,6 +4,8 @@
 # per language at /<section>/flags, and withdrawn from the card or the list.
 class FlagsController < ApplicationController
   LOOKUP_ID = /\Alookup-\d+\z/
+  THANKS = "Thanks! We'll review it. You'll see the outcome on your " \
+           "flagged words page."
 
   def index
     anchor = params.expect(:section)
@@ -79,7 +81,7 @@ class FlagsController < ApplicationController
   end
 
   def word_message(flag, saved)
-    return "Thanks! Your note is on its way." if saved
+    return THANKS if saved
 
     flag.errors.full_messages.to_sentence
   end
