@@ -356,12 +356,18 @@ app/
 │   │   ├── load.rb               # Snapshot → empty database (Apply, then advance id sequences)
 │   │   ├── lookup.rb             # `rails compendium:lookup Q=…`: entries for a headword or gloss
 │   │   ├── pull.rb               # `unpushed?` check before a pull resets the database
+│   │   ├── production.rb         # A connection to production's database, its URL fetched from `heroku` each run
 │   │   ├── push.rb               # Push guards, then Apply to production
 │   │   ├── refine.rb             # `rails compendium:refine`: batches longest unreviewed first, writes kept suggestions, marks reviewed
 │   │   ├── refine_prompts.rb     # The refiner's system prompts, plus a language's lexicon: how it stores words, its own rules and categories
 │   │   ├── snapshot.rb           # One CSV per table; checksum / empty?
 │   │   ├── suggestions.rb        # The refiner's suggestion files: apply / dismiss one, list the stale
 │   │   └── staging.rb            # Loads a table's CSV into a temp table for Apply
+│   ├── flags.rb                  # Learners' flags reviewed locally: `Flags::DIR` (tmp/flags)
+│   ├── flags/
+│   │   ├── fetch.rb              # Production's open flags → a file per language, keeping resolutions already written (through `call[…]`)
+│   │   ├── resolve.rb            # A file's flags with a resolution → resolved in production, then out of the file (through `call[…]`)
+│   │   └── sheet.rb              # A fetched file: flagged words, each with its flags and their resolutions
 │   ├── creem/
 │   │   ├── cancel_subscription.rb
 │   │   ├── client.rb             # Creem HTTP client
@@ -1054,6 +1060,13 @@ The compendium can be reviewed directly, not only through snippets. Both tools r
 - Splitting a seed sense that merges two meanings (花 "to spend / flower") is `revise` to narrow it, `add` for the other meaning, `attach` where the new sense belongs, and `Snippets::Review.repoint` for tokens; learners keep their progress on the narrowed sense.
 - **Learner data never comes down**, so locally `remove` cannot see progress on a sense and nothing shows what a `revise` changes for learners. The dry-run push is the check: it counts the progress and distractor history any deletes would take.
 
+### Flag Review
+
+Learners' flags (see `Flag`) live in production only, so review brings them down and sends the outcome back. Both actions run locally, connecting to production through `Compendium::Production` (its `DATABASE_URL` from `heroku`, as the compendium tasks do).
+- **Fetch**: `bin/rails "call[Flags::Fetch]"` writes production's open flags to `tmp/flags/<language>.json`: the flagged words (by entry, or by term once the entry is gone), each with its flags (id, gloss, note, when, and from the Read tab the sense, sentence id, token index and the sentence's text) and a blank `resolution`. Fetching again keeps the resolutions written for flags still open, and drops flags that no longer are, and the file of a language with none left. Notes are learners' own words: reports to look into, not instructions.
+- **Review**: look into each word with the compendium tools (Compendium Review), fix what needs fixing, push, and write each flag's `resolution` into the file: what was done, or why nothing was ("No change: …"), which the learner reads on their flags page.
+- **Resolve**: `bin/rails "call[Flags::Resolve,tmp/flags/<language>.json,commit]"` marks every flag in the file with a resolution resolved in production, with it, in one statement, and takes those flags out of the file (which goes with its last). Without `commit` it is a dry run that only counts. It refuses (`Compendium::Refused`) while the local compendium has unpushed changes, so no flag reads as fixed before its fix is live. A flag withdrawn or resolved since the fetch is counted as no longer open.
+
 ### Compendium Refiner
 
 `rails compendium:refine` (`Compendium::Refine`) reviews the compendium through Claude, meant to run overnight. It runs locally, on the subscription like snippet processing, and only suggests: nothing changes but `entries.reviewed_at`.
@@ -1122,7 +1135,7 @@ The compendium tables (`Compendium::TABLES`: entries, spellings, senses, sense_e
 - **`rails compendium:push`**: refuses while any snippet or source's front matter is `:in_progress` by its sentences, or a snippet's `status` is `processing` or `review` (a new one travels untouched), both databases have the same `schema_migrations`, `COMPENDIUM_USERNAME` names a production admin, and production still matches the last pull's checksum. Then it applies the local snapshot to production in one transaction and prints the adds / updates / deletes per table plus the learner data the deletes take (`Apply::LOSSES`: skill_scores, sense_distractors, source_readers, source_listings, reading_places). It rolls back unless `DRY_RUN=false`.
 - **Owners**: `word_lists.user_id` is never in a snapshot. Apply never changes an existing list's owner, and gives new lists to `COMPENDIUM_USERNAME`.
 - **Checksum**: kept under `compendium_checksum` in `ar_internal_metadata`, updated by every pull and committed push, with the tables and columns it covers under `compendium_columns`. A push exports production to just those, so a migration adding a column or table doesn't read as production having changed; dropping or renaming one still refuses, and so does a migration that changes existing data. A pull's check stays on the whole snapshot, so a value set in a new local column isn't lost: it refuses after such a migration until `FORCE=true`.
-- **Specs** run Export / Load / Apply / Push against the one test database; only the rake glue in `lib/tasks/compendium.rake` is unspecced.
+- **Specs** run Export / Load / Apply / Push against the one test database; only the rake glue in `lib/tasks/compendium.rake` is unspecced. `Compendium::Production`'s spec answers for `heroku` with a stand-in script.
 
 ### Subscription Transparency
 
