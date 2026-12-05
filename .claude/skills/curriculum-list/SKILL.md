@@ -66,10 +66,21 @@ prompt:
   source language's? Filipino chose the established Filipino spelling
   (*restawran*, *kompyuter*), English only where none is in use, because it
   teaches more.
+- **Grammar words:** do particles, suffixes and grammar endings get cards?
+  Japanese carded those that act like words (みたい, について, やすい), each
+  glossed by its job like a particle ("(topic particle)"), since texts will
+  cut them out as words and need a sense for them.
+- **Level names:** the lists take CEFR names unless the language's learners
+  know a test of their own. Japanese named its lists after the JLPT (N5 up to
+  N1), building each from the descriptors of its rough CEFR match, and
+  stopped at N1, since the test has nothing above C1. Test levels are uneven,
+  so expect list sizes to vary more.
 - **Check sources:** CEFR-J (A1–B2) and Octanove (C1–C2) map from English and
   work for any language. Add the language's own official lists where they
-  exist (Goethe for German, the Instituto Cervantes plan for Spanish) and any
-  existing list for that level in the app.
+  exist (Goethe for German, the Instituto Cervantes plan for Spanish), its
+  test's community lists (the old JLPT lists for Japanese), textbooks built
+  on CEFR situations (the Japan Foundation's, for Japanese, as private checks
+  only), and any existing list for that level in the app.
 
 ## Steps
 
@@ -154,6 +165,14 @@ the files for joined glosses (`;`) and blank parts of speech before merging.
   goes.
 - **Mapping agents call synonyms "covered".** A rarer word for a meaning a
   lower list already has is still a card at its own level; add those back.
+- **When one source swamps the rest** (an old test list proposing more words
+  than the draft holds), have a fresh agent re-judge just that source with a
+  stricter test, and then read its drop list yourself, word by word, not only
+  its summary. A test worded around news drops literary words a novel reader
+  meets and everyday concrete words a learner meets at home; rescue the
+  first at this level and send the second to the lower lists. Agents also
+  leave "obvious" drops out of their files, so a source's drops are never
+  seen unless you ask for every one.
 - **The old list or official list:** diff it against the draft and sort
   what's missing into real gaps, sum-of-parts phrases, the wrong variety,
   and not this level.
@@ -166,7 +185,9 @@ break the phrase rule. Glance over what the merge treats as already covered
 and as one meaning: a shared English word can hide two meanings of one
 word in the target language, and a synonym is not "covered". Apply drops and moves by
 word and gloss, matching the article only when the row gives one, and warn
-on any that match nothing.
+on any that match nothing. A reviewer's `lower` on a draft row moves it, so
+take the row out of this level too, unless the two are different meanings
+of one word.
 
 Ask the user what to do with the `lower` words and anything a reviewer moved
 down. When there are many, a fresh **placement agent** gives each a level
@@ -249,7 +270,7 @@ coming up as cards.
 
 A push never carries decks, so a new list can't be studied until someone has
 a deck over it. With the user's go-ahead, run a production runner that finds
-the admin and the list and calls `User#reading_deck_over(list, snippet: nil)`;
+the admin and the list and calls `User#reading_deck_over(list)`;
 the user then checks the deck and publishes it with the catalog toggle on its
 page.
 
@@ -259,7 +280,11 @@ Published lists: CEFR-J A1 1,164, A2 1,411, B1 2,446, B2 2,778 English
 headwords; Octanove C1 1,111, C2 1,025; Goethe's German lists about 650 (A1),
 1,300 and 2,400 words by level. Brazilian Portuguese came out at about 890,
 1,060, 1,390, 1,440, 1,030 and 1,330 meanings from A1 to C2 (~7,100 in
-all); Filipino at about 880, 1,070, 1,130, 1,030, 900 and 860 (~5,900).
+all); Filipino at about 880, 1,070, 1,130, 1,030, 900 and 860 (~5,900);
+Japanese at about 1,180, 1,480, 2,320, 1,880 and 2,280 from N5 to N1
+(~9,140), larger because the user preferred keeping words that pass the test
+to trimming toward a target. The community JLPT lists run about 720, 670,
+2,140, 1,910 and 2,700.
 Each level also grew the ones below it, as its checks turned up words
 they had missed, so expect the lower lists to keep growing. Above A1, most
 additions come from CEFR-J or Octanove alone, so expect a long
