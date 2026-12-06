@@ -19,7 +19,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    log_out
+    params[:everyone] ? log_out_everyone : log_out
     redirect_to(root_path)
   end
 

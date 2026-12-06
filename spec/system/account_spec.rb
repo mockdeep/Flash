@@ -16,15 +16,20 @@ RSpec.describe "user account" do
     click_on("Create Account")
   end
 
+  def open_account_page
+    click_on("demo_user")
+    click_on("Account", exact: true)
+  end
+
   def update_account_with(email:)
-    click_on("Account")
+    open_account_page
     fill_in("Email", with: email)
 
     click_on("Update Account")
   end
 
   def delete_account
-    click_on("Account")
+    open_account_page
     click_on("Delete Account")
     click_on("Permanently Delete Account")
   end
