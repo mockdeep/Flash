@@ -297,10 +297,10 @@ class Deck < ApplicationRecord
     [days_after_today, target_work_left].min
   end
 
-  def backs(except: nil, category: nil)
+  def answer_options(except: nil, category: nil)
     scope = category ? cards_in_category(category) : cards
     scope = scope.where.not(id: except.id) if except
-    scope.backs
+    scope.answer_options
   end
 
   def cards_in_order(limit: nil)

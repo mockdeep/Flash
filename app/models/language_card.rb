@@ -48,8 +48,8 @@ class LanguageCard
   def example_front = example&.sentence
   def example_back = example&.translation
 
-  # Cards sharing a back display once.
-  def distractors = deck.backs_of(decoy_sense_ids).uniq
+  # Cards sharing a back and reading display once.
+  def decoys = deck.decoy_options(decoy_sense_ids).uniq
 
   # Credit fans out to every member sense, each climbing by one but not past
   # a finished word's streak, so overlapping lists can't stack a sense's

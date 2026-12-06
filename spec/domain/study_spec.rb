@@ -239,6 +239,39 @@ RSpec.describe Study do
     end
   end
 
+  describe "#option_readings" do
+    it "gives each option at level 1 the reading of the word it translates" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, front: "花", back: "flower", reading: "huā")
+      create(:language_card, deck:, front: "草", back: "grass", reading: "cǎo")
+
+      expect(described_class.new(deck:).option_readings)
+        .to eq("flower" => "huā", "grass" => "cǎo")
+    end
+
+    it "gives a preset distractor no reading" do
+      deck = create(:deck, distractor_pool: "preset")
+      create(:basic_card, deck:, back: "Paris", distractors: ["London"])
+
+      expect(described_class.new(deck:).option_readings["London"]).to be_nil
+    end
+
+    it "matches the options shown" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, back: "flower", reading: "huā")
+      study = described_class.new(deck:)
+
+      expect(study.option_readings.keys).to eq(study.possible_answers)
+    end
+
+    it "gives none from level 2" do
+      deck = create(:deck)
+      create(:basic_card, deck:, reading: "liǎng", correct_streak: 1)
+
+      expect(described_class.new(deck:).option_readings).to eq({})
+    end
+  end
+
   # A language deck holding two words written alike, at the given streak.
   def twins(correct_streak:)
     deck = create(:reading_deck)
@@ -409,7 +442,7 @@ RSpec.describe Study do
     it "looks up no siblings when the card's distractors fill the options" do
       deck = create(:deck)
       create(:basic_card, deck:, distractors: ["A", "B", "C", "D"])
-      study = described_class.new(deck:).tap { it.next_card.distractors }
+      study = described_class.new(deck:).tap { it.next_card.decoys }
 
       expect { study.possible_answers }.not_to make_database_queries
     end
@@ -976,7 +1009,7 @@ RSpec.describe Study do
         described_class.new(deck: card.deck)
           .answer_card(card_id: card.id, answer: "London")
 
-        expect(card.distractors).to eq(["London"])
+        expect(card.decoys).to eq([["London", nil]])
       end
 
       it "adds the wrong answer to the existing distractors" do

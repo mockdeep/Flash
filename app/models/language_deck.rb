@@ -60,10 +60,10 @@ class LanguageDeck < Deck
     cards_from(pool.limit(limit))
   end
 
-  def backs(except: nil, category: nil)
+  def answer_options(except: nil, category: nil)
     scope = category ? holding(senses_filed(category)) : rows(entries)
     scope = scope.where.not(card_id: except.id) if except
-    scope.pluck(:back)
+    scope.pluck(:back, :reading)
   end
 
   def cards_in_order(limit: nil)
@@ -87,9 +87,9 @@ class LanguageDeck < Deck
     rows(twins).where.not(card_id: card.id).exists?
   end
 
-  # Backs of the cards holding the given senses as this list shows them now;
-  # a sense the list no longer holds is absent.
-  def backs_of(sense_ids) = holding(Sense.where(id: sense_ids)).pluck(:back)
+  # Backs and readings of the cards holding the given senses as this list
+  # shows them now; a sense the list no longer holds is absent.
+  def decoy_options(ids) = holding(Sense.where(id: ids)).pluck(:back, :reading)
 
   # The member senses of every card whose back reads exactly as the text;
   # a chosen option arrives as text, so this is how a miss finds its senses.
