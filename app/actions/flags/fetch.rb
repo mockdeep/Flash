@@ -10,7 +10,7 @@ module Flags
       SELECT flags.id, flags.language, flags.entry_id, flags.term,
         flags.reading, flags.gloss, flags.sense_id,
         flags.snippet_sentence_id AS sentence_id, flags.token_index,
-        snippet_sentences.body AS sentence, flags.note,
+        snippet_sentences.body AS sentence, flags.answers, flags.note,
         flags.created_at AS flagged_at
       FROM flags
       LEFT JOIN snippet_sentences

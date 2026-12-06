@@ -14,6 +14,7 @@ export default class extends Controller<HTMLElement> {
     "form",
     "answerInput",
     "possibleAnswerInput",
+    "typedInput",
     "matchTemplate",
   ];
 
@@ -32,6 +33,8 @@ export default class extends Controller<HTMLElement> {
   declare answerInputTarget: HTMLInputElement;
 
   declare possibleAnswerInputTarget: HTMLInputElement;
+
+  declare typedInputTarget: HTMLInputElement;
 
   declare matchTemplateTarget: HTMLTemplateElement;
 
@@ -93,6 +96,7 @@ export default class extends Controller<HTMLElement> {
   private submitWith(answer: string): void {
     this.answerInputTarget.value = answer;
     this.possibleAnswerInputTarget.value = answer;
+    this.typedInputTarget.value = this.inputTarget.value;
     this.formTarget.requestSubmit();
   }
 

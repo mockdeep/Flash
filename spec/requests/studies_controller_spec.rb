@@ -929,6 +929,31 @@ RSpec.describe StudiesController do
       expect(rendered).to have_button("Flagged 花")
     end
 
+    it "gives the flag the options the card showed" do
+      card = create(:language_card, front: "花", back: "flower")
+      submit_answer(card:, answer: "London")
+
+      field = { type: :hidden, with: "Berlin" }
+      expect(rendered).to have_field("answers[options][]", **field)
+    end
+
+    it "gives the flag the answer picked" do
+      card = create(:language_card, front: "花", back: "flower")
+      submit_answer(card:, answer: "London")
+
+      field = { type: :hidden, with: "London" }
+      expect(rendered).to have_field("answers[chosen]", **field)
+    end
+
+    it "gives the flag what was typed" do
+      card = create(:language_card, front: "花", back: "flower")
+      answer = { card_id: card.id, answer: "flower", typed: "flo" }
+      patch(deck_study_path(card.deck), params: { answer: })
+
+      field = { type: :hidden, with: "flo" }
+      expect(rendered).to have_field("answers[typed]", **field)
+    end
+
     it "offers no flag on a flat-card deck" do
       card = create(:basic_card, back: "Paris")
       submit_answer(card:, answer: "London")

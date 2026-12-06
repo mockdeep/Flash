@@ -14,8 +14,10 @@ RSpec.describe FlagsController do
     create(:language_card, deck:, front: "花", back: "flower")
   end
 
-  def flag_card(card, note: "Means to spend here")
-    params = { card_id: card.id, note: }
+  def shown = { options: ["flower", "tree"], correct: "flower", chosen: "tree" }
+
+  def flag_card(card, note: "Means to spend here", answers: shown)
+    params = { card_id: card.id, note:, answers: }
     post(deck_flags_path(card.deck), params:, as: :turbo_stream)
   end
 
@@ -51,6 +53,32 @@ RSpec.describe FlagsController do
       flag_card(flower_card)
 
       expect(default_user.flags.sole.note).to eq("Means to spend here")
+    end
+
+    it "keeps the answers the card showed" do
+      login_as(default_user)
+
+      flag_card(flower_card)
+
+      expect(default_user.flags.sole.answers).to eq(shown.as_json)
+    end
+
+    it "takes a flag without answers" do
+      login_as(default_user)
+      card = flower_card
+      params = { card_id: card.id, note: "Off" }
+
+      post(deck_flags_path(card.deck), params:, as: :turbo_stream)
+
+      expect(default_user.flags.sole.answers).to be_nil
+    end
+
+    it "refuses answers that aren't a card's" do
+      login_as(default_user)
+
+      flag_card(flower_card, answers: "flower")
+
+      expect(response).to have_http_status(:bad_request)
     end
 
     it "swaps in the flagged card flag" do
@@ -157,6 +185,11 @@ RSpec.describe FlagsController do
     end
   end
 
+  def withdraw_from(card, **)
+    params = { deck_id: card.deck.id, card_id: card.id, ** }
+    delete(flag_path(Flag.sole), params:, as: :turbo_stream)
+  end
+
   describe "#destroy" do
     it "withdraws the flag" do
       login_as(default_user)
@@ -182,6 +215,16 @@ RSpec.describe FlagsController do
       delete(flag_path(Flag.sole), params:, as: :turbo_stream)
 
       expect(streamed).to have_button("Flag 花")
+    end
+
+    it "keeps the card's answers in the swapped-back form" do
+      login_as(default_user)
+      flag_card(card = flower_card)
+
+      withdraw_from(card, answers: shown)
+
+      field = { type: :hidden, with: "tree" }
+      expect(streamed).to have_field("answers[chosen]", **field)
     end
 
     it "keeps a resolved flag" do
@@ -244,6 +287,42 @@ RSpec.describe FlagsController do
       get(section_flags_path("mandarin"))
 
       expect(rendered).to have_button("Withdraw")
+    end
+
+    it "marks the right answer the card showed" do
+      login_as(default_user)
+      flag_flower(answers: shown)
+
+      get(section_flags_path("mandarin"))
+
+      expect(rendered).to have_css(".flag__answer--correct", text: "flower")
+    end
+
+    it "marks the answer picked" do
+      login_as(default_user)
+      flag_flower(answers: shown)
+
+      get(section_flags_path("mandarin"))
+
+      expect(rendered).to have_css(".flag__answer--chosen", text: "tree")
+    end
+
+    it "shows the other options plain" do
+      login_as(default_user)
+      flag_flower(answers: { options: ["flower", "tree", "sky"] })
+
+      get(section_flags_path("mandarin"))
+
+      expect(rendered).to have_css(".flag__answer", exact_text: "sky")
+    end
+
+    it "shows what was typed" do
+      login_as(default_user)
+      flag_flower(answers: { typed: "flo" })
+
+      get(section_flags_path("mandarin"))
+
+      expect(rendered).to have_css(".flag__typed", text: "You typed: flo")
     end
 
     it "shows the sentence a word was flagged in" do

@@ -8,8 +8,6 @@ const rootSel = "[data-controller='fuzzy-find']";
 const inputSel = "[data-fuzzy-find-target='input']";
 const resultsSel = "[data-fuzzy-find-target='results']";
 const noMatchesSel = "[data-fuzzy-find-target='noMatches']";
-const answerInputSel = "[data-fuzzy-find-target='answerInput']";
-const possibleSel = "[data-fuzzy-find-target='possibleAnswerInput']";
 
 type SubmitFn = (submitter?: HTMLElement | null) => void;
 
@@ -23,6 +21,7 @@ function setupDOM(answers: string[]): void {
       <form data-fuzzy-find-target="form">
         <input type="hidden" data-fuzzy-find-target="answerInput">
         <input type="hidden" data-fuzzy-find-target="possibleAnswerInput">
+        <input type="hidden" data-fuzzy-find-target="typedInput">
       </form>
       <input type="text" data-fuzzy-find-target="input">
       <ol data-fuzzy-find-target="results"></ol>
@@ -60,12 +59,8 @@ function noMatchesEl(): HTMLElement {
   return findEl(document, "p", noMatchesSel);
 }
 
-function answerInputEl(): HTMLInputElement {
-  return findEl(document, "input", answerInputSel);
-}
-
-function possibleAnswerInputEl(): HTMLInputElement {
-  return findEl(document, "input", possibleSel);
+function hiddenInputEl(target: string): HTMLInputElement {
+  return findEl(document, "input", `[data-fuzzy-find-target='${target}']`);
 }
 
 function matchTexts(): string[] {
@@ -79,10 +74,6 @@ function stubSubmit(): SubmitFn {
   findEl(document, "form").requestSubmit = stub;
 
   return stub;
-}
-
-function topMatchButton(): HTMLButtonElement {
-  return findEl(resultsEl(), "button", ".answer-button");
 }
 
 async function typeAndFilter(
@@ -167,10 +158,10 @@ it("submits the form with the clicked match", async () => {
   await typeAndFilter(controller, "p");
   const submit = stubSubmit();
 
-  topMatchButton().click();
+  findEl(resultsEl(), "button", ".answer-button").click();
 
   expect(submit).toHaveBeenCalledWith();
-  expect(answerInputEl().value).toBe("Paris");
+  expect(hiddenInputEl("answerInput").value).toBe("Paris");
 });
 
 function keydown(key: string): KeyboardEvent {
@@ -186,7 +177,7 @@ describe("submitSelected", () => {
     controller.submitSelected(keydown("Enter"));
 
     expect(submit).toHaveBeenCalledWith();
-    expect(answerInputEl().value).toBe("cat");
+    expect(hiddenInputEl("answerInput").value).toBe("cat");
   });
 
   it("does nothing when there are no matches", async () => {
@@ -206,7 +197,17 @@ describe("submitSelected", () => {
 
     controller.submitSelected(keydown("Enter"));
 
-    expect(possibleAnswerInputEl().value).toBe("Paris");
+    expect(hiddenInputEl("possibleAnswerInput").value).toBe("Paris");
+  });
+
+  it("sends what was typed along with the match", async () => {
+    const controller = await boot(["Paris"]);
+    await typeAndFilter(controller, "pa");
+    stubSubmit();
+
+    controller.submitSelected(keydown("Enter"));
+
+    expect(hiddenInputEl("typedInput").value).toBe("pa");
   });
 });
 
@@ -282,7 +283,7 @@ describe("arrow-key selection edges and submit", () => {
     controller.submitSelected(keydown("Enter"));
 
     expect(submit).toHaveBeenCalledWith();
-    expect(answerInputEl().value).toBe("candy");
+    expect(hiddenInputEl("answerInput").value).toBe("candy");
   });
 
   it("resets the highlight to the top when the query changes", async () => {

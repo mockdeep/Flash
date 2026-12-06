@@ -9,6 +9,12 @@ module Components
       autocorrect: "off",
       spellcheck: "false",
     }.freeze
+    # The fields the script fills in as an answer is picked.
+    ANSWER_TARGETS = {
+      "answer[answer]" => "answerInput",
+      "answer[possible_answers][]" => "possibleAnswerInput",
+      "answer[typed]" => "typedInput",
+    }.freeze
 
     attr_accessor :deck, :card, :answers, :fields
 
@@ -80,14 +86,9 @@ module Components
     def render_form_fields(form)
       form.hidden_field("answer[card_id]", value: card.id)
       fields.each { |name, value| form.hidden_field(name, value:) }
-      form.hidden_field(
-        "answer[answer]",
-        data: { fuzzy_find_target: "answerInput" },
-      )
-      form.hidden_field(
-        "answer[possible_answers][]",
-        data: { fuzzy_find_target: "possibleAnswerInput" },
-      )
+      ANSWER_TARGETS.each do |name, target|
+        form.hidden_field(name, data: { fuzzy_find_target: target })
+      end
     end
 
     def render_results_container

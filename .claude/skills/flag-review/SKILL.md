@@ -38,8 +38,11 @@ references and pushing.
    (blank once the entry is gone), `term`, `reading` and `flags`. A flag has
    its `id`, `note`, `gloss` (as flagged: every gloss the card showed, or the
    sense's), `flagged_at` and `resolution`; a Read-tab flag also has
-   `sense_id`, `sentence_id`, `token_index` and the `sentence`. Tell the user
-   how many words and flags there are, and start with the words flagged most.
+   `sense_id`, `sentence_id`, `token_index` and the `sentence`, and a card's
+   flag usually has `answers`: the `options` the card showed, the `correct`
+   one, the one `chosen`, and from level 3 up what was `typed`. Options that
+   are readings mean the flag came from the reading stage. Tell the user how
+   many words and flags there are, and start with the words flagged most.
 3. **Look into each word.**
    - `bin/rails compendium:lookup Q=<term>` (`IN=<code>` for a language other
      than Mandarin) shows the entry as it is now, which may differ from the
