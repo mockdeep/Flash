@@ -33,6 +33,10 @@ module Components
       @answers ||= study.possible_answers
     end
 
+    def readings
+      @readings ||= study.option_readings
+    end
+
     def hint(text)
       p(class: "keyboard-hint") { text }
     end
@@ -60,8 +64,14 @@ module Components
         class: "answer-button",
       ) do
         span(class: "answer-number") { number.to_s }
-        span(class: "answer-text") { answer }
+        render_text(answer)
       end
+    end
+
+    def render_text(answer)
+      reading = readings[answer]
+      span(class: "answer-reading") { "(#{reading})" } if reading.present?
+      span(class: "answer-text") { answer }
     end
 
     def answer_params(answer, stage)

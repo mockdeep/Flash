@@ -195,13 +195,14 @@ RSpec.describe LanguageDeck do
     end
   end
 
-  describe "#backs" do
-    it "rejoins every entry's glosses in membership order" do
+  describe "#answer_options" do
+    it "rejoins every entry's glosses with its reading" do
       deck = create(:reading_deck)
-      create(:language_card, deck:, back: "two;a couple")
-      create(:language_card, deck:, back: "three")
+      create(:language_card, deck:, back: "two;a couple", reading: "liǎng")
+      create(:language_card, deck:, back: "three", reading: "sān")
 
-      expect(deck.backs).to contain_exactly("two; a couple", "three")
+      expect(deck.answer_options)
+        .to contain_exactly(["two; a couple", "liǎng"], ["three", "sān"])
     end
 
     it "leaves out the given card" do
@@ -209,7 +210,7 @@ RSpec.describe LanguageDeck do
       create(:language_card, deck:, back: "two")
       excluded = create(:language_card, deck:, back: "three")
 
-      expect(deck.backs(except: excluded)).to eq(["two"])
+      expect(deck.answer_options(except: excluded)).to eq([["two", nil]])
     end
 
     it "narrows to the words the list files under a category" do
@@ -217,7 +218,7 @@ RSpec.describe LanguageDeck do
       create(:language_card, deck:, back: "tree", category: "Nature")
       create(:language_card, deck:, back: "hand", category: "Body")
 
-      expect(deck.backs(category: "Nature")).to eq(["tree"])
+      expect(deck.answer_options(category: "Nature")).to eq([["tree", nil]])
     end
   end
 
@@ -305,17 +306,18 @@ RSpec.describe LanguageDeck do
     end
   end
 
-  describe "#backs_of" do
-    it "rejoins the glosses of the cards holding the senses" do
-      card = create(:language_card, back: "he; him")
+  describe "#decoy_options" do
+    it "rejoins the glosses of the cards holding the senses, with readings" do
+      card = create(:language_card, back: "he; him", reading: "tā")
+      sense_ids = card.sense_ids.take(1)
 
-      expect(card.deck.backs_of(card.sense_ids.take(1))).to eq(["he; him"])
+      expect(card.deck.decoy_options(sense_ids)).to eq([["he; him", "tā"]])
     end
 
     it "leaves out a sense the list does not hold" do
       card = create(:language_card, back: "he")
 
-      expect(card.deck.backs_of([create(:sense).id])).to eq([])
+      expect(card.deck.decoy_options([create(:sense).id])).to eq([])
     end
   end
 

@@ -87,6 +87,14 @@ RSpec.describe StudiesController do
       expect(rendered).to have_css("#card-reading")
     end
 
+    it "shows each option's reading at level 1" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, front: "花", back: "flower", reading: "huā")
+      get(deck_study_path(deck))
+
+      expect(rendered).to have_css(".answer-reading", text: "(huā)")
+    end
+
     it "does not show the demo banner" do
       card = create(:basic_card)
       get(deck_study_path(card.deck))

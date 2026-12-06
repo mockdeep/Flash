@@ -123,8 +123,16 @@ class Study
     when :fuzzy_find then fuzzy_answers
     when :fuzzy_reading then fuzzy_reading_answers
     when :reading then reading_answers
-    else multiple_choice_answers
+    else multiple_choice.map(&:first)
     end
+  end
+
+  # Before the reading is tested, each option shows the reading of the word
+  # it translates, so a new word's sound comes with its meaning.
+  def option_readings
+    return {} if level >= READING_LEVEL
+
+    multiple_choice.to_h
   end
 
   # The reading stage gates the translation question but never scores it: a
@@ -231,50 +239,55 @@ class Study
     end
   end
 
-  def multiple_choice_answers
-    answer = next_card.back
-    distractors = pick(next_card.distractors, [answer], 4)
-    if deck.generates_distractors?
-      distractors += category_distractors([answer, *distractors])
-    end
-    [*distractors, answer].shuffle
+  # The options as [back, reading] pairs, the reading kept with the back it
+  # came with, since two words in a list can share a back.
+  def multiple_choice
+    @multiple_choice ||= multiple_choice_options
+  end
+
+  def multiple_choice_options
+    options = [[next_card.back, next_card.reading]]
+    options += pick(next_card.decoys, options, 4)
+    options += category_decoys(options) if deck.generates_distractors?
+    options.shuffle
   end
 
   # Each sibling lookup reads the whole list, so it runs only while slots
   # remain open. `shown` holds the answer and the decoys picked so far.
-  def category_distractors(shown)
+  def category_decoys(shown)
     slots = 5 - shown.length
     return [] unless slots.positive?
 
-    same = pick(sibling_backs(next_card.category), shown, slots)
+    same = pick(sibling_options(next_card.category), shown, slots)
     return same if same.length == slots
 
-    same + pick(sibling_backs, shown + same, slots - same.length)
+    same + pick(sibling_options, shown + same, slots - same.length)
   end
 
-  # Up to `count` backs, in random order, sharing no gloss with one another
-  # or with those already shown: a decoy sharing one with the answer
-  # ("absurd" against "absurd; dissipated") would be a second right answer,
-  # and two sharing one ("to the" and "to the; at the") would blur together.
-  def pick(backs, shown, count)
-    taken = shown.flat_map { glosses(it) }
-    backs.shuffle.each_with_object([]) do |back, kept|
+  # Up to `count` options, in random order, whose backs share no gloss with
+  # one another or with those already shown: a decoy sharing one with the
+  # answer ("absurd" against "absurd; dissipated") would be a second right
+  # answer, and two sharing one ("to the" and "to the; at the") would blur
+  # together.
+  def pick(options, shown, count)
+    taken = shown.flat_map { |back, _| glosses(back) }
+    options.shuffle.each_with_object([]) do |option, kept|
       break kept if kept.length == count
-      next if glosses(back).intersect?(taken)
+      next if glosses(option.first).intersect?(taken)
 
-      kept << back
-      taken.concat(glosses(back))
+      kept << option
+      taken.concat(glosses(option.first))
     end
   end
 
   def glosses(back) = back.split(Card::SEPARATOR)
 
-  def sibling_backs(category = nil)
-    deck.backs(except: next_card, category:)
+  def sibling_options(category = nil)
+    deck.answer_options(except: next_card, category:)
   end
 
   def fuzzy_answers
-    deck.backs.uniq
+    deck.answer_options.map(&:first).uniq
   end
 
   def fuzzy_reading_answers

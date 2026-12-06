@@ -844,13 +844,14 @@ RSpec.describe Deck do
     end
   end
 
-  describe "#backs" do
-    it "lists every card's back" do
+  describe "#answer_options" do
+    it "lists every card's back with its reading" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "Paris")
+      create(:basic_card, deck:, back: "Paris", reading: "pa-ree")
       create(:basic_card, deck:, back: "Rome")
 
-      expect(deck.backs).to contain_exactly("Paris", "Rome")
+      expect(deck.answer_options)
+        .to contain_exactly(["Paris", "pa-ree"], ["Rome", nil])
     end
 
     it "leaves out the given card" do
@@ -858,7 +859,7 @@ RSpec.describe Deck do
       create(:basic_card, deck:, back: "Paris")
       excluded = create(:basic_card, deck:, back: "Rome")
 
-      expect(deck.backs(except: excluded)).to eq(["Paris"])
+      expect(deck.answer_options(except: excluded)).to eq([["Paris", nil]])
     end
 
     it "narrows to the cards filed under a category" do
@@ -866,7 +867,7 @@ RSpec.describe Deck do
       create(:basic_card, deck:, back: "2", category: "Math")
       create(:basic_card, deck:, back: "Blue", category: "Art")
 
-      expect(deck.backs(category: "Math")).to eq(["2"])
+      expect(deck.answer_options(category: "Math")).to eq([["2", nil]])
     end
   end
 

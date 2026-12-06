@@ -642,6 +642,15 @@ body {
   line-height: 1.5;
 }
 
+.answer-reading {
+  position: relative;
+  z-index: 1;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
 .answer-correct {
   border-color: var(--color-success-border);
   background: var(--color-success-bg);
@@ -684,6 +693,9 @@ body {
 .study-page[data-size="s"]  .answer-text { font-size: 15px; }
 .study-page[data-size="l"]  .answer-text { font-size: 20px; }
 .study-page[data-size="xl"] .answer-text { font-size: 24px; }
+.study-page[data-size="s"]  .answer-reading { font-size: 13px; }
+.study-page[data-size="l"]  .answer-reading { font-size: 17px; }
+.study-page[data-size="xl"] .answer-reading { font-size: 21px; }
 
 .answer-incorrect .answer-number {
   border-color: var(--color-warning-border);

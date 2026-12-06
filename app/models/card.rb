@@ -30,7 +30,8 @@ class Card < ApplicationRecord
   scope :not_correct_today,
         -> { where(last_correct_at: [nil, ...Date.current.beginning_of_day]) }
 
-  def self.backs = pluck(:back)
+  # Each card's back with the reading of its front.
+  def self.answer_options = pluck(:back, :reading)
 
   def done? = correct_streak >= deck.finish_streak
 
@@ -45,6 +46,9 @@ class Card < ApplicationRecord
   end
 
   def distractors = card_distractors.map(&:text)
+
+  # Preset and remembered decoys are bare text, with no front to read.
+  def decoys = distractors.map { [it, nil] }
 
   def homograph? = false
 

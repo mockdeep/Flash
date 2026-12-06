@@ -55,13 +55,22 @@ RSpec.describe Card do
     end
   end
 
-  describe ".backs" do
-    it "reads the back column of each card in the scope" do
+  describe ".answer_options" do
+    it "reads each card's back and reading in the scope" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "Paris")
+      create(:basic_card, deck:, back: "Paris", reading: "pa-ree")
       excluded = create(:basic_card, deck:, back: "London")
+      scope = deck.cards.where.not(id: excluded.id)
 
-      expect(deck.cards.where.not(id: excluded.id).backs).to eq(["Paris"])
+      expect(scope.answer_options).to eq([["Paris", "pa-ree"]])
+    end
+  end
+
+  describe "#decoys" do
+    it "pairs each distractor with no reading" do
+      card = create(:basic_card, distractors: ["happy"])
+
+      expect(card.decoys).to eq([["happy", nil]])
     end
   end
 
