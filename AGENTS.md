@@ -464,7 +464,7 @@ app/
 │   ├── example_sentence.rb       # A sentence as written with one sense's words marked, over its text's title (starred words and flags pages)
 │   ├── flag_form.rb              # A flag's note and Send, with hidden fields naming the word, and after sending a message
 │   ├── deck_texts.rb             # "Source" block under the card preview (catalog + share preview): title / author / license, marked not included when unshareable
-│   ├── demo_banner.rb            # Demo-mode banner
+│   ├── demo_banner.rb            # Demo-mode banner: sign up, the guide, and on a language deck its reading map
 │   ├── error_explanation.rb      # Styled validation-error box
 │   ├── fuzzy_find_answers.rb     # Typed-answer input for fuzzy-find mode (level 3); extra hidden `fields` (reading `stage`, `practice`)
 │   ├── goal_form.rb              # One study-goal form per goal mode (no goal / daily goal / target date)

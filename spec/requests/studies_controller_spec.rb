@@ -730,6 +730,27 @@ RSpec.describe StudiesController do
       expect(rendered).to have_css(".demo-banner")
     end
 
+    def start_language_demo
+      deck = create(:reading_deck, user: create(:user), visibility: "public")
+      create(:language_card, deck:, front: "他", back: "he")
+      post(try_catalog_path(deck), params: { time_zone: "UTC" })
+    end
+
+    it "links a language demo's banner to its map" do
+      start_language_demo
+      follow_redirect!
+
+      expect(rendered.find(".demo-banner"))
+        .to have_link("Mandarin map", href: section_decks_path("mandarin"))
+    end
+
+    it "gives a Basic demo's banner no map" do
+      start_demo
+      follow_redirect!
+
+      expect(rendered.find(".demo-banner")).to have_no_link(text: /map/)
+    end
+
     it "does not show demo banner after answering" do
       start_demo
       follow_redirect!

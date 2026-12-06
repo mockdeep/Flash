@@ -76,7 +76,7 @@ module Views
 
       def render_header
         if demo
-          render(Components::DemoBanner.new)
+          render(Components::DemoBanner.new(deck:))
         else
           link_to("View Deck", deck_path(deck))
           plain(" | ")
