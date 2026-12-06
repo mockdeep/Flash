@@ -46,6 +46,14 @@ RSpec.describe SessionsController do
 
         expect(response).to redirect_to(root_path)
       end
+
+      it "keeps the account already signed in on the device" do
+        login_as(default_user)
+        user = create_user
+        post(session_path, params: valid_create_params(user))
+
+        expect(session[:user_ids]).to eq([default_user.id, user.id])
+      end
     end
 
     context "when user does not authenticate" do
@@ -86,6 +94,35 @@ RSpec.describe SessionsController do
       delete(session_path)
 
       expect(response).to redirect_to(root_path)
+    end
+
+    it "switches to another account signed in on the device" do
+      login_as(default_user)
+      user = create_user
+      login_as(user)
+
+      delete(session_path)
+
+      expect(session[:user_id]).to eq(default_user.id)
+    end
+
+    it "leaves the other accounts signed in" do
+      login_as(default_user)
+      user = create_user
+      login_as(user)
+
+      delete(session_path)
+
+      expect(session[:user_ids]).to eq([default_user.id])
+    end
+
+    it "logs every account out when asked to" do
+      login_as(default_user)
+      login_as(create_user)
+
+      delete(session_path, params: { everyone: true })
+
+      expect(session).to be_empty
     end
   end
 end

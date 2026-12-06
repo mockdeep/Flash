@@ -13,6 +13,8 @@ module Views
       include Phlex::Rails::Helpers::MailTo
       include Phlex::Rails::Helpers::Flash
 
+      register_value_helper :other_accounts
+
       def view_template(&)
         doctype
 
@@ -64,13 +66,7 @@ module Views
                   elsif current_user.logged_in?
                     render_decks_nav_link
                     render_sources_nav_link
-                    link_to("Account", account_path, class: "nav-link")
-                    link_to("Subscription", subscription_path, class: "nav-link")
-                    span(class: "nav-user") do
-                      plain(current_user.username)
-                      supporter_badge if current_user.supporter?
-                    end
-                    button_to("Log Out", session_path, method: :delete, class: "nav-logout")
+                    render(Components::AccountMenu.new(user: current_user, others: other_accounts))
                   else
                     link_to_unless_current("Log In", new_session_path, class: "nav-link nav-link-primary")
                     link_to_unless_current("Sign Up", new_account_path, class: "nav-link nav-link-secondary")

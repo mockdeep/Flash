@@ -204,7 +204,7 @@ end
 - `dialog.css` - Modal dialog component styles (`.dialog`, `.dialog__header`, etc.)
 - `edit-card.css` - Edit card trigger button and form layout within the dialog (also the study-goal dialog's three goal-mode forms, toggled with `:has()`)
 - `flash.css` - Study/flashcard core (card front + kebab menu, star and flag (`.card-flag`, `.flag-popover`, `.flag-form`), answers grid, `.card-reading`, the Study | Read `.study-tabs` and `.reading-snippet` on the Read tab, with its lookup popovers and their star, flag and Restudy button, and its `.reading-pages` Back / Next row)
-- `layout.css` - Header, footer, navigation
+- `layout.css` - Header, footer, navigation, and the header's account menu (`.account-menu`)
 - `music-study.css` - Mic-driven music study UI
 - `price-display.css` - `.price-display` component
 - `reading-map.css` - A language's reading map (`.reading-map`: the scrolling box, its canvas, the drawing's ring lines and links, nodes, chips and heat)
@@ -441,6 +441,7 @@ app/
 │       ├── claude_cli.rb         # Development client: `claude -p` on the developer's subscription
 │       └── fake.rb               # Spec client: queued answers / responder block, records calls
 ├── components/                   # Phlex view components
+│   ├── account_menu.rb           # Header username and its popover: Account, Subscription, switch to another account signed in on the device, Add Account, Log Out (All)
 │   ├── base.rb                   # Base component (supporter_badge / music_badge / texts_badge / catalog_badge / translation / with_translation)
 │   ├── card_flag.rb              # The answered card's flag beside its star: a popover with a note to send, or the sent note and Withdraw
 │   ├── card_front.rb             # Study card-front box + kebab menu; renders the reading gloss inside it
@@ -535,6 +536,7 @@ app/
 ├── controllers/
 │   ├── application_controller.rb
 │   ├── accounts_controller.rb         # Account create / show / update / remove / destroy
+│   ├── account_switches_controller.rb # Switch to another account signed in on this device
 │   ├── cards_controller.rb            # Single-card edit / destroy (turbo streams; via ProjectsCards)
 │   ├── catalog_controller.rb          # Public catalog browse / preview / copy / try (the demo)
 │   ├── catalog_listings_controller.rb # Publish / unpublish a deck to the catalog
@@ -780,6 +782,7 @@ Sibling-deck reconciliation used to live here: forward and reverse decks shared 
 - `current_user` helper available in all views
 - `current_user.logged_in?` to check authentication status
 - Skip authentication on public pages with `skip_before_action :authenticate_user`
+- **Account switcher**: several accounts can be signed in on one device (a family sharing a tablet). The session keeps `user_id` (the active account) and `user_ids` (every member signed in there; guests never join it). Logging in adds to the list, keeping the account already signed in. The header's username (`Components::AccountMenu`) opens a popover with Account, Subscription, the `other_accounts` to switch to (`AccountSwitchesController#create`, only to an id already on the list), Add Account (the login form), Log Out and, with others signed in, Log Out All (`DELETE /session` with `everyone`). Log Out takes off only the current account and switches to another on the list. Switching asks for no password
 
 ### Environment Configuration
 
