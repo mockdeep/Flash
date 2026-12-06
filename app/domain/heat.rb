@@ -2,13 +2,13 @@
 
 # How much of a word list a learner knows, counting the list's entries the
 # way a deck's cards do. An entry takes the weakest of the learner's
-# reading streaks on the senses the list holds for it, up to FULL: a third
-# of a word at a streak of 1, a whole word at 3 or more. Words learned in
+# reading streaks on the senses the list holds for it, up to FULL: a quarter
+# of a word at a streak of 1, a whole word at 4 or more. Words learned in
 # any deck count.
 Heat = Data.define(:total, :steps, :learned)
 
 class Heat
-  FULL = 3
+  FULL = Deck::LEVELS
   SCORES_JOIN = <<~SQL.squish
     LEFT JOIN skill_scores ON skill_scores.sense_id = senses.id
       AND skill_scores.user_id = ? AND skill_scores.skill = 'reading'

@@ -4,8 +4,11 @@ class Study
   # The words of a level in play at once: the first this many in the deck's
   # order.
   WINDOW = 20
-  FUZZY_FIND_LEVEL = 3
   READING_LEVEL = 2
+  FUZZY_FIND_LEVEL = 3
+  # The reading stays multiple choice a level longer than the meaning, since
+  # typing it is the harder of the two.
+  FUZZY_READING_LEVEL = 4
   # A right answer counts toward the day's goal (`counted`), outside
   # practice. Only Music completes rounds. `level` is the level the card was
   # asked at, before the answer moved it; Music has none.
@@ -89,7 +92,7 @@ class Study
 
   def presentation_mode
     if reading_stage?
-      fuzzy_find? ? :fuzzy_reading : :reading
+      level >= FUZZY_READING_LEVEL ? :fuzzy_reading : :reading
     elsif fuzzy_find?
       :fuzzy_find
     else

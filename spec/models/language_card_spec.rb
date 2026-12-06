@@ -181,27 +181,27 @@ RSpec.describe LanguageCard do
     it "stops a sense's streak at finished" do
       card = create(:language_card, back: "he; him")
       sense = sense_of(card, "he")
-      create(:skill_score, user: card.deck.user, sense:, correct_streak: 3)
+      create(:skill_score, user: card.deck.user, sense:, correct_streak: 4)
 
       card.record_correct!
 
-      expect(SkillScore.pluck(:correct_streak)).to contain_exactly(3, 1)
+      expect(SkillScore.pluck(:correct_streak)).to contain_exactly(4, 1)
     end
 
     it "leaves a streak already past finished" do
-      card = create(:language_card, correct_streak: 4)
+      card = create(:language_card, correct_streak: 5)
 
       card.record_correct!
 
-      expect(SkillScore.sole.correct_streak).to eq(4)
+      expect(SkillScore.sole.correct_streak).to eq(5)
     end
 
     it "still counts the answer on a finished sense" do
-      card = create(:language_card, correct_streak: 3, view_count: 1)
+      card = create(:language_card, correct_streak: 4, view_count: 1)
 
       card.record_correct!
 
-      expect(counters).to eq([[1, 3, 2]])
+      expect(counters).to eq([[1, 4, 2]])
     end
 
     it "advances its own streak" do

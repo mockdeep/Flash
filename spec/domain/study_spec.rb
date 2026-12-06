@@ -187,9 +187,17 @@ RSpec.describe Study do
         .to eq(:multiple_choice)
     end
 
-    it "returns :fuzzy_reading at level 3 for a card with a reading" do
-      expect(study_of(2, reading: "liǎng").presentation_mode)
+    it "returns :reading at level 3 for a card with a reading" do
+      expect(study_of(2, reading: "liǎng").presentation_mode).to eq(:reading)
+    end
+
+    it "returns :fuzzy_reading at level 4 for a card with a reading" do
+      expect(study_of(3, reading: "liǎng").presentation_mode)
         .to eq(:fuzzy_reading)
+    end
+
+    it "returns :fuzzy_find at level 4 once the reading is confirmed" do
+      expect(pinned(3, reading: "liǎng").presentation_mode).to eq(:fuzzy_find)
     end
 
     it "returns :fuzzy_find at level 3 for a card without a reading" do

@@ -35,21 +35,21 @@ RSpec.describe Heat do
       expect(heat_of(deck).known).to eq(0)
     end
 
-    it "knows a third of a word at a streak of 1" do
+    it "knows a quarter of a word at a streak of 1" do
       deck = create(:reading_deck)
       create(:language_card, deck:, correct_streak: 1)
 
-      expect(heat_of(deck).known).to eq(1.fdiv(3))
+      expect(heat_of(deck).known).to eq(1.fdiv(4))
     end
 
-    it "knows a whole word at a streak of 3" do
+    it "knows a whole word at a streak of 4" do
       deck = create(:reading_deck)
-      create(:language_card, deck:, correct_streak: 3)
+      create(:language_card, deck:, correct_streak: 4)
 
       expect(heat_of(deck).known).to eq(1)
     end
 
-    it "knows no more than a whole word past a streak of 3" do
+    it "knows no more than a whole word past a streak of 4" do
       deck = create(:reading_deck)
       create(:language_card, deck:, correct_streak: 5)
 
@@ -59,27 +59,27 @@ RSpec.describe Heat do
     it "takes the weakest streak among an entry's senses" do
       deck = create(:reading_deck)
       card = create(:language_card, deck:, back: "flower; to spend")
-      create(:skill_score, sense_id: card.sense_ids.first, correct_streak: 3)
+      create(:skill_score, sense_id: card.sense_ids.first, correct_streak: 4)
 
       expect(heat_of(deck).known).to eq(0)
     end
 
     it "counts a word learned in another deck" do
-      card = create(:language_card, correct_streak: 3)
+      card = create(:language_card, correct_streak: 4)
 
       expect(heat_of(deck_sharing(card)).known).to eq(1)
     end
 
     it "leaves out a sense the list doesn't hold" do
       card = create(:language_card, back: "flower; to spend")
-      create(:skill_score, sense_id: card.sense_ids.first, correct_streak: 3)
+      create(:skill_score, sense_id: card.sense_ids.first, correct_streak: 4)
 
       expect(heat_of(deck_sharing(card)).known).to eq(1)
     end
 
     it "leaves out another learner's scores" do
       deck = create(:reading_deck)
-      create(:language_card, deck:, correct_streak: 3)
+      create(:language_card, deck:, correct_streak: 4)
 
       expect(heat_of(deck, user: create(:user)).known).to eq(0)
     end
@@ -105,7 +105,7 @@ RSpec.describe Heat do
 
     it "matches the list's heat from its own query" do
       deck = create(:reading_deck)
-      [5, 3, 2, 1, 0].each { create(:language_card, deck:, correct_streak: it) }
+      (0..5).each { create(:language_card, deck:, correct_streak: it) }
       create(:language_card, deck:, view_count: 1)
 
       expect(described_class.of(with_progress(deck))).to eq(heat_of(deck))
@@ -121,7 +121,7 @@ RSpec.describe Heat do
   describe "#new_words" do
     it "counts the words not yet known in full" do
       deck = create(:reading_deck)
-      [3, 2, 0].each { create(:language_card, deck:, correct_streak: it) }
+      [4, 3, 0].each { create(:language_card, deck:, correct_streak: it) }
 
       expect(heat_of(deck).new_words).to eq(2)
     end
@@ -136,11 +136,11 @@ RSpec.describe Heat do
 
   describe "#percent" do
     it "gives the share known as a whole number" do
-      expect(described_class.new(total: 2, steps: 3).percent).to eq(50)
+      expect(described_class.new(total: 2, steps: 4).percent).to eq(50)
     end
 
     it "rounds down" do
-      expect(described_class.new(total: 3, steps: 8).percent).to eq(88)
+      expect(described_class.new(total: 3, steps: 8).percent).to eq(66)
     end
   end
 end

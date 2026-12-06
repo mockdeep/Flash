@@ -194,8 +194,8 @@ RSpec.describe "studying a deck" do
     visit(deck_study_path(deck))
   end
 
-  context "when a card has a reading at level 3" do
-    def visit_fuzzy_reading_deck = visit_reading_card(correct_streak: 2)
+  context "when a card has a reading at level 4" do
+    def visit_fuzzy_reading_deck = visit_reading_card(correct_streak: 3)
 
     def type_and_pick(text, answer)
       fuzzy_input.fill_in(with: text)

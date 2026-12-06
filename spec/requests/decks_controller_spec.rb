@@ -169,7 +169,7 @@ RSpec.describe DecksController do
     end
 
     it "shows how much of a language deck's list is known" do
-      create(:language_card, correct_streak: 3)
+      create(:language_card, correct_streak: 4)
       login_as(default_user)
 
       get(decks_path)
