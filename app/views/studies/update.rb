@@ -132,7 +132,17 @@ module Views
       def render_flag
         card = result.card
         flag = Flag.open_for_card(deck.user, card)
-        render(Components::CardFlag.new(deck:, card:, flag:))
+        render(Components::CardFlag.new(deck:, card:, flag:, answers:))
+      end
+
+      # What the card showed, for a flag to keep.
+      def answers
+        {
+          options: result.possible_answers,
+          correct: result.correct_answer,
+          chosen: result.selected_answer,
+          typed: result.typed,
+        }.compact_blank
       end
 
       def next_card_path

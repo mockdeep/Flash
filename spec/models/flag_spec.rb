@@ -23,6 +23,36 @@ RSpec.describe Flag do
     expect(build(:flag, note: "  Off  ").note).to eq("Off")
   end
 
+  it "keeps no answers when the card sent none" do
+    answers = { options: [], typed: "" }
+
+    expect(build(:flag, answers:).answers).to be_nil
+  end
+
+  it "keeps its answers' keys as written" do
+    flag = build(:flag, answers: { correct: "flower" })
+
+    expect(flag.answers).to eq("correct" => "flower")
+  end
+
+  it "takes the options a card shows" do
+    answers = { options: ["a"] * 10, correct: "a" }
+
+    expect(build(:flag, answers:)).to be_valid
+  end
+
+  it "refuses more options than a card shows" do
+    answers = { options: ["a"] * 11 }
+
+    expect(build(:flag, answers:)).not_to be_valid
+  end
+
+  it "refuses an answer longer than a card shows" do
+    answers = { typed: "a" * 201 }
+
+    expect(build(:flag, answers:)).not_to be_valid
+  end
+
   it "copies its entry's term as it was flagged" do
     entry = create(:entry, language: "pt", headword: "casa", article: "a")
 

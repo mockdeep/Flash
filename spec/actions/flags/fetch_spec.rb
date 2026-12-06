@@ -41,6 +41,13 @@ RSpec.describe Flags::Fetch do
     expect(words(fetch).sole["flags"].size).to eq(2)
   end
 
+  it "keeps the answers a card showed" do
+    flower_flag(answers: { correct: "flower" })
+
+    flag = words(fetch).sole["flags"].sole
+    expect(flag["answers"]).to eq("correct" => "flower")
+  end
+
   it "gives a Read-tab flag its sentence" do
     sense = create(:sense)
     tokens = [{ "text" => "花", "sense_id" => sense.id }]

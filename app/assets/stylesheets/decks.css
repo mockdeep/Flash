@@ -859,6 +859,38 @@
   font-size: 13px;
 }
 
+.flag__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-xs) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flag__answer {
+  padding: 2px var(--spacing-xs);
+  border: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.flag__answer--correct {
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+  font-weight: 700;
+}
+
+.flag__answer--chosen {
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+  text-decoration: line-through;
+}
+
+.flag__typed {
+  margin: var(--spacing-xs) 0;
+  font-family: var(--font-mono);
+}
+
 .flag__note,
 .flag__resolution {
   margin: var(--spacing-xs) 0;

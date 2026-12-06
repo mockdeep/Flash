@@ -44,14 +44,21 @@ class FlagsController < ApplicationController
   # A blank note reaches the model, which says why it won't do.
   def note = params[:note].to_s
 
+  # What the card showed when it was flagged, which its flag form carries.
+  def answers
+    return {} unless params.key?(:answers)
+
+    params.expect(answers: [:correct, :chosen, :typed, { options: [] }]).to_h
+  end
+
   def flag_card
-    flag = Flag.for_card(card, user: current_user, note:)
+    flag = Flag.for_card(card, user: current_user, note:, answers:)
     render_card_flag(status: flag.save ? :ok : :unprocessable_content)
   end
 
   def render_card_flag(status: :ok)
     flag = Flag.open_for_card(current_user, card)
-    view = Components::CardFlag.new(deck:, card:, flag:)
+    view = Components::CardFlag.new(deck:, card:, flag:, answers:)
     render(
       turbo_stream: turbo_stream.replace(Components::CardFlag::ID, view),
       status:,

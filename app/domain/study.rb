@@ -11,7 +11,8 @@ class Study
   FUZZY_READING_LEVEL = 4
   # A right answer counts toward the day's goal (`counted`), outside
   # practice. Only Music completes rounds. `level` is the level the card was
-  # asked at, before the answer moved it; Music has none.
+  # asked at, before the answer moved it; Music has none. `typed` is what was
+  # typed at the typed levels, before a match was picked.
   Result =
     Data.define(
       :card,
@@ -25,6 +26,7 @@ class Study
       :reading_passed,
       :practice,
       :level,
+      :typed,
     ) do
       def initialize(
         counted: false,
@@ -33,7 +35,7 @@ class Study
         practice: false,
         **rest
       )
-        rest.with_defaults!(level: nil)
+        rest.with_defaults!(level: nil, typed: nil)
         super
       end
 
@@ -110,7 +112,9 @@ class Study
   def record_answer(params)
     permitted =
       params
-        .expect(answer: [:card_id, :answer, :stage, { possible_answers: [] }])
+        .expect(
+          answer: [:card_id, :answer, :stage, :typed, { possible_answers: [] }],
+        )
     answer = permitted.to_h.symbolize_keys
     stage = answer.delete(:stage)
     stage == "reading" ? answer_reading(**answer) : answer_card(**answer)
@@ -138,7 +142,7 @@ class Study
   # The reading stage gates the translation question but never scores it: a
   # pass writes nothing (answer_card does the bookkeeping), a miss resets the
   # streak without recording a translation distractor.
-  def answer_reading(card_id:, answer:, possible_answers: [])
+  def answer_reading(card_id:, answer:, possible_answers: [], typed: nil)
     card = deck.card(card_id)
     level = card.correct_streak + 1
     correct = card.reading == answer
@@ -153,10 +157,11 @@ class Study
       reading_passed: correct,
       practice: practice?,
       level:,
+      typed:,
     )
   end
 
-  def answer_card(card_id:, answer:, possible_answers: [])
+  def answer_card(card_id:, answer:, possible_answers: [], typed: nil)
     card = deck.card(card_id)
     level = card.correct_streak + 1
     result_answers = [*possible_answers, card.back].uniq
@@ -172,6 +177,7 @@ class Study
         counted: !practice?,
         practice: practice?,
         level:,
+        typed:,
       )
     else
       card.record_miss!(answer)
@@ -184,6 +190,7 @@ class Study
         possible_answers: result_answers,
         practice: practice?,
         level:,
+        typed:,
       )
     end
   end

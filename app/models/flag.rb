@@ -3,10 +3,15 @@
 # A learner's report that a word looks wrong, with their note, for review.
 # From a card it points at the whole entry; from the Read tab at the sense
 # one word in one sentence was given. It keeps a copy of the word as it was
-# flagged, since the fix may change or delete it. Production-only user
+# flagged, since the fix may change or delete it. A card's flag also keeps
+# the `answers` the card showed: its `options`, the `correct` one, the one
+# `chosen`, and at the typed levels what was `typed`. Production-only user
 # data, like stars.
 class Flag < ApplicationRecord
   NOTE_LENGTH = 280
+  # The browser sends the answers, so a flag keeps only what a card shows.
+  MOST_OPTIONS = 10
+  ANSWER_LENGTH = 200
 
   belongs_to :user
   belongs_to :entry
@@ -18,10 +23,12 @@ class Flag < ApplicationRecord
   validates :language, inclusion: { in: WordList::LANGUAGES.keys }
   validates :entry, presence: true, on: :create
   validate(:one_open_flag, on: :create, if: :user)
+  validate(:answers_fit, if: :answers)
 
   before_validation(:copy_entry, on: :create, if: :entry)
 
   normalizes :note, with: ->(note) { note.strip }
+  normalizes :answers, with: ->(shown) { shown.as_json.compact_blank.presence }
 
   scope :unresolved, -> { where(resolved_at: nil) }
 
@@ -58,6 +65,14 @@ class Flag < ApplicationRecord
     self.language = entry.language
     self.term = entry.term
     self.reading = entry.reading
+  end
+
+  def answers_fit
+    options = Array(answers["options"])
+    texts = [*options, *answers.values_at("correct", "chosen", "typed")]
+    fits = options.size <= MOST_OPTIONS &&
+      texts.compact.all? { it.to_s.size <= ANSWER_LENGTH }
+    errors.add(:answers, "are longer than a card shows") unless fits
   end
 
   def one_open_flag
