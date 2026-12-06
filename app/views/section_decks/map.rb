@@ -19,13 +19,17 @@ module Views
 
         div(class: "reading-map__header") do
           render(Components::SectionSelector.new(sections:, current: section))
-          render_starred_link
-          render_flagged_link
+          render_member_links if current_user.member?
         end
         render(Components::MapChart.new(chart:))
       end
 
       private
+
+      def render_member_links
+        render_starred_link
+        render_flagged_link
+      end
 
       def render_starred_link
         link_to(

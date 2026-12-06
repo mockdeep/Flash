@@ -14,11 +14,13 @@ class DeckSection
   end
 
   # Every section a user can open: each language they can see a list in,
-  # A-Z, then Basic and Music, whether or not they hold decks there.
+  # A-Z, then for a member Basic and Music, whether or not they hold decks
+  # there.
   def self.open_to(user)
     decks = user.decks
     languages = WordList.visible_to(user).distinct.pluck(:language)
     sections = languages.map { language_section(it, decks, Source.none) }
+    return sections.sort_by(&:name) unless user.member?
 
     sections.sort_by(&:name) +
       FAMILIES.map { |type, name| new(name:, decks: decks.where(type:)) }

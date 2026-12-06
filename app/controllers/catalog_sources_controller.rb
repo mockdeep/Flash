@@ -18,7 +18,10 @@ class CatalogSourcesController < ApplicationController
   end
 
   def try
-    result = Demo::CreateGuestUser.call(source:, time_zone: params[:time_zone])
+    result = Demo::CreateGuestUser.call(
+      word_list: source.word_list,
+      time_zone: params[:time_zone],
+    )
     save_demo_session(result)
     redirect_to(deck_study_path(result.deck))
   end

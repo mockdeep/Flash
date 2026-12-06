@@ -53,6 +53,22 @@ RSpec.describe CatalogController do
       create(:reading_deck, user: create(:user), visibility: "public", name:)
     end
 
+    it "links a language's rail to its map" do
+      public_reading_deck("Story")
+
+      get(catalog_index_path)
+
+      expect(rendered).to have_link("Map", href: section_decks_path("mandarin"))
+    end
+
+    it "gives the Basic rail no map" do
+      public_deck(name: "Basic Deck")
+
+      get(catalog_index_path)
+
+      expect(rendered).to have_no_link("Map")
+    end
+
     it "sorts listed sources among a language's public decks by name" do
       ["Zebra", "Apple"].each { public_reading_deck(it) }
       listed_source.word_list.update!(name: "Mango")

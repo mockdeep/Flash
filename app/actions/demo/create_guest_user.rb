@@ -3,13 +3,14 @@
 module Demo
   module CreateGuestUser
     class << self
-      # A source starts the guest at its first section.
-      def call(time_zone:, deck: nil, source: nil)
+      # A word list (a source's, or one started from the reading map) gets
+      # a deck over it; any other deck is copied.
+      def call(time_zone:, deck: nil, word_list: nil)
         guest = build_guest(time_zone)
 
         ActiveRecord::Base.transaction do
           guest.save!
-          Result.new(user: guest, deck: deck_for(guest, deck:, source:))
+          Result.new(user: guest, deck: deck_for(guest, deck:, word_list:))
         end
       end
 
@@ -26,8 +27,8 @@ module Demo
         )
       end
 
-      def deck_for(guest, deck:, source:)
-        return guest.reading_deck_over(source.word_list) if source
+      def deck_for(guest, deck:, word_list:)
+        return guest.reading_deck_over(word_list) if word_list
 
         Catalog::CopyDeck.call(user: guest, deck:).record
       end

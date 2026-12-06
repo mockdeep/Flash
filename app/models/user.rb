@@ -54,6 +54,8 @@ class User < ApplicationRecord
     role == "guest"
   end
 
+  def member? = !guest?
+
   # The deck Next Deck opens: the pick of the section the deck just
   # studied is in, then of each section after it in turn, round to the
   # start.

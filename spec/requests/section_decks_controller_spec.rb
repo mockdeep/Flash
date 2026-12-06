@@ -59,17 +59,82 @@ RSpec.describe SectionDecksController do
       expect(rendered).to have_button("Story")
     end
 
-    it "sends a visitor to log in" do
+    it "shows a visitor the map" do
+      list_on_map(name: "Story")
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered).to have_button("Story")
+    end
+
+    it "shows a guest the map" do
+      login_as(create(:user, role: "guest"))
+      list_on_map(name: "Story")
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered).to have_button("Story")
+    end
+
+    it "leaves a private list off a visitor's map" do
+      list_on_map(name: "Story", visibility: "private")
       list_on_map
 
       get(section_decks_path("mandarin"))
 
+      expect(rendered).to have_no_button("Story")
+    end
+
+    it "sends a visitor to log in for the Basic page" do
+      get(section_decks_path("basic"))
+
       expect(response).to redirect_to(new_session_path)
     end
 
-    it "sends a guest to log in" do
+    it "sends a guest to log in for the Basic page" do
       login_as(create(:user, role: "guest"))
+
+      get(section_decks_path("basic"))
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "leaves Basic and Music out of a visitor's sections" do
       list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered).to have_no_link("Basic")
+    end
+
+    it "links a visitor's All decks to the catalog" do
+      list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered).to have_link("All decks", href: catalog_index_path)
+    end
+
+    it "leaves the starred words link off a visitor's map" do
+      list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered).to have_no_link("★ Starred words")
+    end
+
+    it "doesn't remember a guest's section" do
+      guest = create(:user, role: "guest")
+      login_as(guest)
+      list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(guest.reload.decks_section).to be_nil
+    end
+
+    it "sends a visitor to log in for a language with no public list" do
+      list_on_map(visibility: "private")
 
       get(section_decks_path("mandarin"))
 
@@ -400,6 +465,15 @@ RSpec.describe SectionDecksController do
 
       expect(rendered.find("form:has(button)", text: "Start")[:action])
         .to eq(word_list_deck_path(list))
+    end
+
+    it "sends the browser's time zone with Start" do
+      list_on_map
+
+      get(section_decks_path("mandarin"))
+
+      expect(rendered.find("form", text: "Start"))
+        .to have_field("time_zone", type: :hidden)
     end
 
     it "offers to continue a list the learner has a deck for" do

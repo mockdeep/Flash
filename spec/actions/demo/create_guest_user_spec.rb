@@ -9,11 +9,10 @@ RSpec.describe Demo::CreateGuestUser do
       deck
     end
 
-    it "starts a guest trying a source on the whole source" do
-      snippet = create(:snippet, :finished)
-      result = described_class.call(source: snippet.source, time_zone: "UTC")
+    it "starts a guest on a deck over a word list" do
+      word_list = create(:snippet, :finished).word_list
+      result = described_class.call(word_list:, time_zone: "UTC")
 
-      word_list = snippet.word_list
       expect(result.deck).to have_attributes(user: result.user, word_list:)
     end
 
