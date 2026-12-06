@@ -25,10 +25,15 @@ class Card < ApplicationRecord
   scope :done, ->(round) { where(correct_streak: round..) }
   scope :not_done, ->(round) { where(correct_streak: ...round) }
   scope :ordered, -> { order(:id) }
-  scope :correct_today,
-        -> { where(last_correct_at: Date.current.beginning_of_day..) }
-  scope :not_correct_today,
-        -> { where(last_correct_at: [nil, ...Date.current.beginning_of_day]) }
+  scope :waiting,
+        ->(on) { where(arel_table[:last_correct_at].gteq(due_before(on))) }
+  scope :due,
+        lambda { |on|
+          where(last_correct_at: nil)
+            .or(where(arel_table[:last_correct_at].lt(due_before(on))))
+        }
+
+  def self.due_before(on) = Deck.due_before(arel_table[:correct_streak], on:)
 
   # Each card's back with the reading of its front.
   def self.answer_options = pluck(:back, :reading)

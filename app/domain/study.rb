@@ -54,8 +54,8 @@ class Study
   end
 
   # A card_id pins the study to that card's translation question - the render
-  # that follows a passed reading stage. Practice studies the cards answered
-  # correctly today, and a right answer there scores nothing.
+  # that follows a passed reading stage. Practice studies the cards waiting
+  # after a right answer, and a right answer there scores nothing.
   def initialize(deck:, exclude_card_id: nil, card_id: nil, practice: false)
     self.deck = deck
     self.reading_confirmed = !card_id.nil?

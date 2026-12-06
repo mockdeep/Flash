@@ -406,11 +406,19 @@ RSpec.describe StudiesController do
       end
     end
 
-    context "when every card left was answered correctly today" do
-      it "asks to come back tomorrow" do
+    context "when every card left is waiting" do
+      it "says the next card is due tomorrow" do
         get(deck_study_path(waiting_deck))
 
-        expect(rendered).to have_text("That's all for today")
+        expect(rendered).to have_text("Next card due tomorrow.")
+      end
+
+      it "names the day a later card is due" do
+        travel_to(Time.zone.local(2026, 12, 6, 12))
+        card = create(:basic_card, :correct_today, correct_streak: 3)
+        get(deck_study_path(card.deck))
+
+        expect(rendered).to have_text("Next card due Sunday, December 13.")
       end
 
       it "links to the next deck under its goal" do

@@ -92,7 +92,7 @@ module Views
         if deck.all_done?
           render(Components::DeckFinished.new(deck:, demo:))
         else
-          render(Components::ComeBackTomorrow.new(deck:, demo:))
+          render(Components::ComeBackLater.new(deck:, demo:))
         end
       end
 

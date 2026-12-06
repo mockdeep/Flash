@@ -119,6 +119,22 @@ RSpec.describe LanguageDeck do
       expect(deck.study_pool(limit: 5).map(&:id)).to eq([card.id])
     end
 
+    it "leaves out an entry still waiting at its level" do
+      deck = create(:reading_deck, round: 2)
+      card = create(:language_card, deck:, correct_streak: 1)
+      travel_to(2.days.ago) { card.record_correct! }
+
+      expect(deck.study_pool(limit: 5)).to be_empty
+    end
+
+    it "studies an entry once its level's wait is over" do
+      deck = create(:reading_deck, round: 2)
+      card = create(:language_card, deck:, correct_streak: 1)
+      travel_to(3.days.ago) { card.record_correct! }
+
+      expect(deck.study_pool(limit: 5).map(&:id)).to eq([card.id])
+    end
+
     it "counts an entry's views from its scores" do
       deck = create(:reading_deck, round: 1)
       create(:language_card, deck:, view_count: 2)
