@@ -14,8 +14,8 @@ class AccountsController < ApplicationController
   end
 
   def create
-    user = User.new(user_params.merge(role: "user"))
-    if user.save
+    user = signing_up
+    if user.update(user_params.merge(role: "user"))
       flash[:success] = t(".success")
       log_in(user)
       redirect_to(root_path)
@@ -47,6 +47,12 @@ class AccountsController < ApplicationController
   end
 
   private
+
+  # A guest becomes the account, keeping their decks and progress. A copy,
+  # so a failed save leaves the page's current user a guest.
+  def signing_up
+    current_user.guest? ? User.find(current_user.id) : User.new
+  end
 
   def user_params
     params.expect(

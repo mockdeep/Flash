@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
   end
 
   def log_in(user)
-    cleanup_demo_guest unless user.guest?
+    cleanup_demo_guest(user) unless user.guest?
     session[:user_id] = user.id
     @current_user = user
   end
@@ -44,9 +44,12 @@ class ApplicationController < ActionController::Base
     redirect_to(new_session_path) unless current_user.logged_in?
   end
 
-  def cleanup_demo_guest
+  # A guest who signed up is the user logging in, so stays.
+  def cleanup_demo_guest(user)
     guest_id = session.delete(:demo_user_id)
     session.delete(:demo)
-    User.find_by(id: guest_id).destroy! if guest_id
+    return if guest_id == user.id
+
+    User.find_by(id: guest_id).destroy!
   end
 end

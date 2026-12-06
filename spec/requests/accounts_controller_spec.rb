@@ -61,6 +61,79 @@ RSpec.describe AccountsController do
       end
     end
 
+    context "when a guest signs up" do
+      def try_a_deck
+        deck = create(:deck, visibility: "public")
+        create(:basic_card, deck:)
+        post(try_catalog_path(deck), params: { time_zone: "UTC" })
+        User.last
+      end
+
+      it "makes no new user" do
+        try_a_deck
+
+        expect { post(account_path, params: valid_create_params) }
+          .not_to change(User, :count)
+      end
+
+      it "makes the guest a user" do
+        guest = try_a_deck
+
+        post(account_path, params: valid_create_params)
+
+        expect(guest.reload.role).to eq("user")
+      end
+
+      it "gives the guest the account's details" do
+        guest = try_a_deck
+
+        post(account_path, params: valid_create_params)
+
+        expect(guest.reload.email).to eq("demo@exampoo.com")
+      end
+
+      it "keeps the guest's decks" do
+        guest = try_a_deck
+        deck = guest.decks.sole
+
+        post(account_path, params: valid_create_params)
+
+        expect(guest.reload.decks).to eq([deck])
+      end
+
+      it "logs in as the account" do
+        guest = try_a_deck
+
+        post(account_path, params: valid_create_params)
+
+        expect(session[:user_id]).to eq(guest.id)
+      end
+
+      it "ends demo mode" do
+        try_a_deck
+
+        post(account_path, params: valid_create_params)
+
+        expect(session[:demo]).to be_nil
+      end
+
+      it "leaves the guest a guest when the account doesn't save" do
+        guest = try_a_deck
+
+        post(account_path, params: invalid_create_params)
+
+        expect(guest.reload.role).to eq("guest")
+      end
+
+      it "keeps demo mode when the account doesn't save" do
+        try_a_deck
+
+        post(account_path, params: invalid_create_params)
+
+        expect(session[:demo]).to be(true)
+      end
+    end
+
     context "when the user does not successfully save" do
       it "flashes an error message" do
         post(account_path, params: invalid_create_params)
