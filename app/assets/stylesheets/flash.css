@@ -854,6 +854,12 @@ body {
   display: none;
 }
 
+.study-page[data-size="s"]  .card-reading { font-size: 13px; }
+.study-page[data-size="l"]  .card-reading { font-size: 17px; }
+.study-page[data-size="xl"] .card-reading { font-size: 21px; }
+.study-page[data-size="l"]  .card-front-wrapper { padding-bottom: calc(var(--spacing-lg) + 4px); }
+.study-page[data-size="xl"] .card-front-wrapper { padding-bottom: calc(var(--spacing-lg) + 10px); }
+
 .study-tabs {
   display: flex;
   justify-content: center;
