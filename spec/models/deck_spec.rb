@@ -240,8 +240,8 @@ RSpec.describe Deck do
   # A card at each level, one finished and one never seen.
   def level_deck
     deck = create(:deck)
-    create(:basic_card, deck:, correct_streak: 3, view_count: 3)
-    [2, 1].each do |streak|
+    create(:basic_card, deck:, correct_streak: 4, view_count: 4)
+    [3, 2, 1].each do |streak|
       create(:basic_card, deck:, correct_streak: streak, view_count: streak)
     end
     create(:basic_card, deck:, view_count: 1)
@@ -264,13 +264,13 @@ RSpec.describe Deck do
 
     it "selects each deck's card and done counts alongside its columns" do
       expect(progress_of(level_deck))
-        .to include("cards_count" => 5, "done_count" => 1)
+        .to include("cards_count" => 6, "done_count" => 1)
     end
 
     it "counts a deck's cards at each level" do
-      expect(progress_of(level_deck)).to include(
-        "level1_count" => 1, "level2_count" => 1, "level3_count" => 1,
-      )
+      counts = (1..Deck::LEVELS).to_h { ["level#{it}_count", 1] }
+
+      expect(progress_of(level_deck)).to include(counts)
     end
 
     it "counts a language deck's entries and those finished" do
@@ -312,7 +312,7 @@ RSpec.describe Deck do
     end
 
     it "counts a flat deck's cards" do
-      expect(entry_count_of(level_deck)).to include("cards_count" => 5)
+      expect(entry_count_of(level_deck)).to include("cards_count" => 6)
     end
 
     it "counts a language deck's entries" do
@@ -334,7 +334,7 @@ RSpec.describe Deck do
 
   describe "#cards_count" do
     it "counts the cards when none were selected" do
-      expect(level_deck.cards_count).to eq(5)
+      expect(level_deck.cards_count).to eq(6)
     end
   end
 
@@ -389,7 +389,7 @@ RSpec.describe Deck do
     it "is the cards not finished" do
       loaded = described_class.with_progress.find(level_deck.id)
 
-      expect(loaded.remaining_count).to eq(4)
+      expect(loaded.remaining_count).to eq(5)
     end
   end
 
@@ -530,7 +530,7 @@ RSpec.describe Deck do
     it "puts the highest level first" do
       deck = create(:deck)
       low = create(:basic_card, deck:)
-      high = create(:basic_card, deck:, correct_streak: 2)
+      high = create(:basic_card, deck:, correct_streak: 3)
 
       expect(deck.study_pool(limit: 5)).to eq([high, low])
     end
@@ -600,7 +600,7 @@ RSpec.describe Deck do
 
     it "is false while a card is unfinished" do
       deck = create(:deck)
-      create(:basic_card, deck:, correct_streak: 2)
+      create(:basic_card, deck:, correct_streak: 3)
 
       expect(deck.all_done?).to be(false)
     end
@@ -628,7 +628,7 @@ RSpec.describe Deck do
       create(:basic_card, deck:, correct_streak: 1)
       create(:basic_card, deck:, correct_streak: Deck::LEVELS)
 
-      expect(deck.target_work_left).to eq(2)
+      expect(deck.target_work_left).to eq(3)
     end
 
     it "is nothing for a deck without cards" do
@@ -750,7 +750,7 @@ RSpec.describe Deck do
     def target_deck(target_date:)
       deck = create(:deck, :with_target, target_date:)
       create_list(:basic_card, 2, deck:, correct_streak: 0)
-      create(:basic_card, deck:, correct_streak: 2)
+      create(:basic_card, deck:, correct_streak: 3)
       deck
     end
 
@@ -759,23 +759,23 @@ RSpec.describe Deck do
     end
 
     it "spreads the work left over the days left, including today" do
-      # 3 steps for each card at level 1, plus 1 at level 3, over 2 days.
+      # 4 steps for each card at level 1, plus 1 at level 4, over 2 days.
       deck = target_deck(target_date: Date.tomorrow)
 
-      expect(deck.target_goal).to eq(4)
+      expect(deck.target_goal).to eq(5)
     end
 
     it "puts all the work left on the target date itself" do
       deck = target_deck(target_date: Date.current)
 
-      expect(deck.target_goal).to eq(7)
+      expect(deck.target_goal).to eq(9)
     end
 
     it "puts all the work left on today once the date has passed" do
       deck = target_deck(target_date: Date.current)
       travel_to(3.days.from_now)
 
-      expect(deck.target_goal).to eq(7)
+      expect(deck.target_goal).to eq(9)
     end
   end
 
@@ -783,7 +783,7 @@ RSpec.describe Deck do
     def target_deck(target_date:)
       deck = create(:deck, :with_target, target_date:)
       create_list(:basic_card, 2, deck:, correct_streak: 0)
-      create(:basic_card, deck:, correct_streak: 2)
+      create(:basic_card, deck:, correct_streak: 3)
       deck
     end
 
@@ -792,10 +792,10 @@ RSpec.describe Deck do
     end
 
     it "spreads the work left over the days after today" do
-      # 3 steps for each card at level 1, plus 1 at level 3, over 2 days.
+      # 4 steps for each card at level 1, plus 1 at level 4, over 2 days.
       deck = target_deck(target_date: 2.days.from_now.to_date)
 
-      expect(deck.next_target_goal).to eq(4)
+      expect(deck.next_target_goal).to eq(5)
     end
 
     it "is nil on the target date itself" do
@@ -816,7 +816,7 @@ RSpec.describe Deck do
     def target_deck(target_date:)
       deck = create(:deck, :with_target, target_date:)
       create_list(:basic_card, 2, deck:, correct_streak: 0)
-      create(:basic_card, deck:, correct_streak: 2)
+      create(:basic_card, deck:, correct_streak: 3)
       deck
     end
 
@@ -825,7 +825,7 @@ RSpec.describe Deck do
     end
 
     it "is a card for each day after today" do
-      # 7 steps left over 4 days is 2 a day; 4 more brings it to 1 a day.
+      # 9 steps left over 4 days is 3 a day; 4 more brings it to 2 a day.
       deck = target_deck(target_date: 4.days.from_now.to_date)
 
       expect(deck.cards_to_lower_goal).to eq(4)
@@ -834,13 +834,13 @@ RSpec.describe Deck do
     it "is all the work left once tomorrow's goal is one card" do
       deck = target_deck(target_date: 10.days.from_now.to_date)
 
-      expect(deck.cards_to_lower_goal).to eq(7)
+      expect(deck.cards_to_lower_goal).to eq(9)
     end
 
     it "is all the work left on the target date itself" do
       deck = target_deck(target_date: Date.current)
 
-      expect(deck.cards_to_lower_goal).to eq(7)
+      expect(deck.cards_to_lower_goal).to eq(9)
     end
   end
 

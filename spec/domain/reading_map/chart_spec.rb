@@ -199,7 +199,7 @@ RSpec.describe ReadingMap::Chart do
 
     it "carries the learner's heat" do
       deck = create(:reading_deck, word_list: placed_list)
-      create(:language_card, deck:, correct_streak: 3)
+      create(:language_card, deck:, correct_streak: 4)
 
       expect(chart.nodes.sole.heat.percent).to eq(50)
     end

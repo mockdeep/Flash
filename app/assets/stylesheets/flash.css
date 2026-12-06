@@ -1306,16 +1306,20 @@ body {
   background: var(--color-success-border);
 }
 
-.level-bar__level3 {
+.level-bar__level4 {
   background: var(--color-accent);
 }
 
+.level-bar__level3 {
+  background: color-mix(in srgb, var(--color-accent) 70%, var(--color-background-subtle));
+}
+
 .level-bar__level2 {
-  background: color-mix(in srgb, var(--color-accent) 60%, var(--color-background-subtle));
+  background: color-mix(in srgb, var(--color-accent) 45%, var(--color-background-subtle));
 }
 
 .level-bar__level1 {
-  background: color-mix(in srgb, var(--color-accent) 30%, var(--color-background-subtle));
+  background: color-mix(in srgb, var(--color-accent) 25%, var(--color-background-subtle));
 }
 
 .study-level {

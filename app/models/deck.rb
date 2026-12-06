@@ -7,7 +7,7 @@ class Deck < ApplicationRecord
   NAME_SOURCE = Arel.sql("COALESCE(decks.name, word_lists.name)")
   # A word climbs a level with each day it is answered right and is
   # finished at this streak. Music decks go by rounds instead.
-  LEVELS = 3
+  LEVELS = 4
   # Mirrors StudyDay#study_goal.
   GOAL_UNMET = <<~SQL.squish
     study_days.completed_count <
@@ -23,7 +23,7 @@ class Deck < ApplicationRecord
     true => "MAX(skill_scores.last_correct_at) >= ?",
     false => "COALESCE(MAX(skill_scores.last_correct_at) < ?, TRUE)",
   }.freeze
-  Progress = Data.define(:total, :done, :level1, :level2, :level3)
+  Progress = Data.define(:total, :done, :level1, :level2, :level3, :level4)
   # The steps rows have left to finish: a word at level 2 has two.
   STEPS_LEFT = Arel.sql("SUM(GREATEST(#{LEVELS} - rows.correct_streak, 0))")
   # Mirrors #finish_streak.
@@ -39,6 +39,7 @@ class Deck < ApplicationRecord
     "level1" => "rows.correct_streak = 0 AND rows.view_count > 0",
     "level2" => "rows.correct_streak = 1",
     "level3" => "rows.correct_streak = 2",
+    "level4" => "rows.correct_streak = 3",
   }.freeze
   # One count's SQL, given the streak a row is finished at.
   PROGRESS_COUNT =
@@ -90,7 +91,8 @@ class Deck < ApplicationRecord
     flat_progress.done + language_progress.done AS done_count,
     flat_progress.level1 + language_progress.level1 AS level1_count,
     flat_progress.level2 + language_progress.level2 AS level2_count,
-    flat_progress.level3 + language_progress.level3 AS level3_count
+    flat_progress.level3 + language_progress.level3 AS level3_count,
+    flat_progress.level4 + language_progress.level4 AS level4_count
   SQL
   # A list's entries, counted without anyone's progress, for the catalog.
   ENTRY_COUNT_FROM = <<~SQL.squish

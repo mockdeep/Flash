@@ -16,7 +16,7 @@ RSpec.describe ReadingMap::Gains do
     described_class.for(user, [[from.id, to.id]])[[from.id, to.id]]
   end
 
-  def learn(headword, correct_streak: 3)
+  def learn(headword, correct_streak: Deck::LEVELS)
     sense = Entry.find_by!(headword:).senses.sole
     create(:skill_score, sense:, correct_streak:)
   end

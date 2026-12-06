@@ -1038,7 +1038,7 @@ RSpec.describe StudiesController do
         create(:basic_card, deck: card.deck)
         submit_answer(card:, answer: "Paris")
 
-        expect(rendered).to have_css(".answer-streak", text: "1/3")
+        expect(rendered).to have_css(".answer-streak", text: "1/4")
       end
 
       it "fills one pip per correct answer in a row" do
@@ -1052,11 +1052,11 @@ RSpec.describe StudiesController do
 
       it "shows all pips filled when the card is finished" do
         deck = create(:deck)
-        card = create(:basic_card, deck:, back: "Paris", correct_streak: 2)
+        card = create(:basic_card, deck:, back: "Paris", correct_streak: 3)
         create(:basic_card, deck:, correct_streak: 0)
         submit_answer(card:, answer: "Paris")
 
-        expect(rendered).to have_css(".streak-pip--filled", count: 3)
+        expect(rendered).to have_css(".streak-pip--filled", count: 4)
       end
     end
 
@@ -1294,15 +1294,15 @@ RSpec.describe StudiesController do
       expect(rendered).to have_css(".answer-button", text: "liǎng")
     end
 
-    it "asks for the reading by typing at level 3" do
-      card = reading_card(correct_streak: Study::FUZZY_FIND_LEVEL - 1)
+    it "asks for the reading by typing at level 4" do
+      card = reading_card(correct_streak: Study::FUZZY_READING_LEVEL - 1)
       get(deck_study_path(card.deck))
 
       expect(rendered).to have_text("Type the reading")
     end
 
     it "submits the typed reading as the reading stage" do
-      card = reading_card(correct_streak: Study::FUZZY_FIND_LEVEL - 1)
+      card = reading_card(correct_streak: Study::FUZZY_READING_LEVEL - 1)
       get(deck_study_path(card.deck))
 
       expect(rendered)

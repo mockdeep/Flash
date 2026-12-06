@@ -2,15 +2,33 @@
 
 module Components
   class GuideLevels < Components::Base
+    # One card, the guide's flower, as each level asks it.
+    EXAMPLES = {
+      "Level 1: pick the meaning" => {
+        hint: "Press 1-5 to answer",
+        choices: ["tree", "flower", "grass", "to eat", "red"],
+      },
+      "Level 2: pick the reading, then the meaning" => {
+        hint: "Pick the reading",
+        choices: ["huà", "hǎo", "huā", "huǒ", "hē"],
+      },
+      "Level 3: pick the reading, then type the meaning" => {
+        hint: "Type the meaning",
+        typed: "flo",
+        choices: ["flower", "floor"],
+      },
+      "Level 4: type the reading, then the meaning" => {
+        hint: "Type the reading",
+        typed: "hua",
+        choices: ["huā", "huà"],
+      },
+    }.freeze
+
     def view_template
       section(id: "levels", class: "guide__section") do
         h2 { "Levels: from recognizing to remembering" }
         render_intro
-        div(class: "guide__examples") do
-          level_one
-          level_two
-          level_three
-        end
+        render_examples
         render_notes
       end
     end
@@ -20,37 +38,18 @@ module Components
     def render_intro
       p do
         <<~TEXT
-          Each card climbs three levels. A right answer moves it up one level,
+          Each card climbs four levels. A right answer moves it up one level,
           once a day, and a wrong answer sends it back to level 1. Once you've
-          answered it right at level 3, the card is finished.
+          answered it right at level 4, the card is finished.
         TEXT
       end
       p { "Here's one card, 花 (flower), as it changes from level to level." }
     end
 
-    def level_one
-      example(
-        "Level 1: pick the meaning",
-        hint: "Press 1-5 to answer",
-        choices: ["tree", "flower", "grass", "to eat", "red"],
-      )
-    end
-
-    def level_two
-      example(
-        "Level 2: pick the reading, then the meaning",
-        hint: "Pick the reading",
-        choices: ["huà", "hǎo", "huā", "huǒ", "hē"],
-      )
-    end
-
-    def level_three
-      example(
-        "Level 3: type the reading, then the meaning",
-        hint: "Type the reading",
-        typed: "hua",
-        choices: ["huā", "huà"],
-      )
+    def render_examples
+      div(class: "guide__examples") do
+        EXAMPLES.each { |caption, card| example(caption, **card) }
+      end
     end
 
     def example(caption, **)
@@ -71,9 +70,9 @@ module Components
     def order_note
       li do
         <<~TEXT
-          Each day starts with the cards closest to finished: level 3 first,
-          then level 2, then level 1 and new cards. In a deck made from a
-          text, cards come in the order the text uses their words.
+          Each day starts with the cards closest to finished: level 4 first,
+          then level 3, and so on down to level 1 and new cards. In a deck
+          made from a text, cards come in the order the text uses their words.
         TEXT
       end
     end

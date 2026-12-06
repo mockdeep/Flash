@@ -270,13 +270,13 @@ RSpec.describe Components::SnippetReading, type: :view do
   end
 
   it "marks a finished word as done" do
-    page = render_scored(view_count: 3, correct_streak: 3)
+    page = render_scored(view_count: 4, correct_streak: 4)
 
     expect(page).to have_css(".reading-snippet__word--done")
   end
 
   it "marks a done word's popover done" do
-    page = render_scored(view_count: 3, correct_streak: 3)
+    page = render_scored(view_count: 4, correct_streak: 4)
 
     expect(page).to have_css("[popover].reading-snippet__lookup--done")
   end

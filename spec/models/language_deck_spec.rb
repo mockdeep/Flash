@@ -184,14 +184,14 @@ RSpec.describe LanguageDeck do
     it "counts the steps every entry has left" do
       deck, = chapter_deck(0, 0)
 
-      expect(deck.target_work_left).to eq(6)
+      expect(deck.target_work_left).to eq(8)
     end
 
     it "counts only the words up to a target chapter" do
       deck, chapters = chapter_deck(0, 0)
       deck.target_snippet = chapters.first
 
-      expect(deck.target_work_left).to eq(3)
+      expect(deck.target_work_left).to eq(4)
     end
   end
 

@@ -94,7 +94,7 @@ RSpec.describe SkillScore do
     end
 
     it "is done once the word is finished" do
-      expect(state(view_count: 3, correct_streak: 3)).to eq("done")
+      expect(state(view_count: 4, correct_streak: 4)).to eq("done")
     end
 
     it "is nothing while the word is short of finished" do
