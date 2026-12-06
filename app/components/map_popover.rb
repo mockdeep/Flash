@@ -55,8 +55,12 @@ module Components
       link_to("Continue", deck_study_path(node.deck), class: look)
     end
 
+    # A visitor's start makes them a guest, who needs a time zone.
     def render_start(look)
-      button_to("Start", word_list_deck_path(node.word_list), class: look)
+      form_with(url: word_list_deck_path(node.word_list)) do |form|
+        timezone_field(form)
+        form.button("Start", class: look)
+      end
     end
   end
 end

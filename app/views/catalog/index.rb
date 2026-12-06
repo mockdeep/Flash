@@ -52,12 +52,19 @@ module Views
 
       def render_deck_sections
         deck_sections.each do |deck_section|
-          render(Components::DeckRail.new(deck_section:)) do
+          map_path = map_path(deck_section)
+          render(Components::DeckRail.new(deck_section:, map_path:)) do
             rail_entries(deck_section).each do |deck, source|
               render(Components::CatalogRailCard.new(deck:, source:))
             end
           end
         end
+      end
+
+      def map_path(deck_section)
+        return unless deck_section.language
+
+        section_decks_path(deck_section.anchor)
       end
 
       # Public decks and listed sources, by name; a source shows through its

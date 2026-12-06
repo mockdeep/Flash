@@ -1,7 +1,15 @@
 # frozen_string_literal: true
 
 class NullUser
+  def id = nil
+
   def username = nil
+
+  def decks = Deck.none
+
+  def word_lists = WordList.none
+
+  def source_readers = SourceReader.none
 
   def time_zone = "UTC"
 
@@ -20,6 +28,10 @@ class NullUser
   end
 
   def guest?
+    false
+  end
+
+  def member?
     false
   end
 
