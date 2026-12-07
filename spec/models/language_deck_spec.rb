@@ -211,6 +211,22 @@ RSpec.describe LanguageDeck do
     end
   end
 
+  describe "#soonest_finish_on" do
+    it "counts an entry from its latest right answer" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, correct_streak: 2).record_correct!
+
+      expect(deck.soonest_finish_on).to eq(Date.current + 7)
+    end
+
+    it "goes only by the words up to a target chapter" do
+      deck, chapters = chapter_deck(3, 0)
+      deck.target_snippet = chapters.first
+
+      expect(deck.soonest_finish_on).to eq(Date.current)
+    end
+  end
+
   describe "#answer_options" do
     it "rejoins every entry's glosses with its reading" do
       deck = create(:reading_deck)

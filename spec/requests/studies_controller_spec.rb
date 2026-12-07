@@ -240,6 +240,22 @@ RSpec.describe StudiesController do
 
         expect(rendered).to have_button("Set next target")
       end
+
+      it "lets the date picker go as early as today" do
+        get(deck_study_path(chapter_target_deck))
+
+        selector = "input[name='deck[target_date]'][min='#{Date.current}']"
+        expect(rendered).to have_css(selector, visible: :all)
+      end
+    end
+
+    it "starts the date picker at the soonest the deck can be finished" do
+      deck = create(:basic_card).deck
+      get(deck_study_path(deck))
+
+      soonest = Date.current + 11
+      selector = "input[name='deck[target_date]'][min='#{soonest}']"
+      expect(rendered).to have_css(selector, visible: :all)
     end
 
     context "when the deck has a target date" do

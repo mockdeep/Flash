@@ -3,8 +3,11 @@
 class MilestonesController < ApplicationController
   def update
     deck = current_user.decks.find(params.expect(:deck_id))
-    deck.update!(milestone_params)
-    deck.study_days.today.recalculate! if recalculate?(deck)
+    if deck.update(milestone_params)
+      recalculate(deck)
+    else
+      flash[:error] = deck.errors.full_messages.to_sentence
+    end
     redirect_to(deck_study_path(deck))
   end
 
@@ -14,6 +17,12 @@ class MilestonesController < ApplicationController
     params.expect(
       deck: [:goal_mode, :study_goal, :target_date, :target_snippet_id],
     )
+  end
+
+  def recalculate(deck)
+    return unless recalculate?(deck)
+
+    deck.study_days.today.recalculate!
   end
 
   def recalculate?(deck)

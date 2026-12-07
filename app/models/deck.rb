@@ -165,12 +165,9 @@ class Deck < ApplicationRecord
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :goal_mode, inclusion: { in: GOAL_MODES }
   validates :target_date, presence: true, if: :target_mode?
-  # Checked only when set, so a deck that outlives its date can still be
-  # saved.
-  validates :target_date,
-            comparison: { greater_than_or_equal_to: -> { Date.current } },
-            allow_nil: true,
-            if: :will_save_change_to_target_date?
+  # Checked only when the target changes, so a deck that outlives its date
+  # can still be saved.
+  validate(:target_date_reachable, if: :target_changing?)
   validates :name,
             presence: true,
             uniqueness: { scope: :user_id },
@@ -285,6 +282,13 @@ class Deck < ApplicationRecord
       Deck.unscoped.from(target_rows, :rows).pick(STEPS_LEFT) || 0
   end
 
+  # The first day the target can be finished, given the waits its cards
+  # have left (see WAITS).
+  def soonest_finish_on
+    target_waits.map { |streak, at| finish_on(streak, at) }.max ||
+      Date.current
+  end
+
   # What a target date aims to finish: the deck, or its text up to a
   # chapter.
   def target_label = target_snippet&.label || "the deck"
@@ -378,6 +382,43 @@ class Deck < ApplicationRecord
 
   # The rows a target date covers; LanguageDeck narrows them to a chapter.
   def target_rows = progress_rows
+
+  def target_changing?
+    target_date.present? &&
+      (will_save_change_to_target_date? ||
+        will_save_change_to_target_snippet_id?)
+  end
+
+  def target_date_reachable
+    soonest = soonest_finish_on
+    return if target_date >= soonest
+
+    errors.add(
+      :target_date,
+      "can't be before #{soonest.strftime("%A, %B %-d")}, the soonest " \
+      "#{target_label} can be finished",
+    )
+  end
+
+  # The latest right answer at each streak the target's unfinished cards
+  # sit at.
+  def target_waits
+    Deck.unscoped.from(target_rows, :rows)
+      .where(rows: { correct_streak: ...LEVELS })
+      .group("rows.correct_streak")
+      .pluck("rows.correct_streak", Arel.sql("MAX(rows.last_correct_at)"))
+  end
+
+  # The first day a card can be finished: it can next be asked once its wait
+  # is over, then waits after each level it has left but the last.
+  def finish_on(streak, last_correct_at)
+    next_on = [Date.current, due_on(streak, last_correct_at)].compact.max
+    next_on + ((streak + 1)...LEVELS).sum { WAITS[it] }
+  end
+
+  def due_on(streak, last_correct_at)
+    last_correct_at && (last_correct_at.in_time_zone.to_date + WAITS[streak])
+  end
 
   def target_snippet_of_source
     return if target_snippet.nil? || target_snippet.source == source
