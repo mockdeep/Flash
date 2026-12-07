@@ -4,12 +4,23 @@
 # processed: whether a sense has a `reading` and a `traditional` form, the
 # `articles` a noun's entry takes in place of writing one into its
 # headword, the `categories` its lists file words under, and the rules the
-# compendium refiner adds to its own (`refine`). A language without a
+# compendium refiner adds to its own (`refine`). A language with
+# `script_readings` shows an entry's `script_reading` over its words where
+# a text is read, rather than its romanized reading. A language without a
 # lexicon of its own gets a plain one: readings as its entries have them,
 # no articles, no categories and no rules.
-Lexicon = Data.define(
-  :code, :readings, :articles, :traditional, :categories, :refine
-)
+Lexicon =
+  Data.define(
+    :code,
+    :readings,
+    :articles,
+    :traditional,
+    :categories,
+    :refine,
+    :script_readings,
+  ) do
+    def initialize(script_readings: false, **) = super
+  end
 
 class Lexicon
   MANDARIN = new(
@@ -68,6 +79,16 @@ class Lexicon
     categories: Italian::CATEGORIES,
     refine: Italian::RULES,
   )
+  # Its readings are romaji, and its words show kana furigana.
+  JAPANESE = new(
+    code: "ja",
+    readings: true,
+    articles: [],
+    traditional: false,
+    categories: [],
+    refine: nil,
+    script_readings: true,
+  )
   ALL = [
     MANDARIN,
     PORTUGUESE,
@@ -75,6 +96,7 @@ class Lexicon
     GERMAN,
     SPANISH,
     ITALIAN,
+    JAPANESE,
   ].index_by(&:code).freeze
 
   def self.for(code)

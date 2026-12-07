@@ -78,7 +78,7 @@ module Components
       text = written(piece.token, sense)
       state = word_state(sense)
       lookup = lookups.for(text:, sense:, skip:, state:)
-      ReadingWord.new(text:, lookup:, piece:, readings: language.readings)
+      ReadingWord.new(text:, lookup:, piece:, language:)
     end
 
     def lookups = @lookups ||= ReadingLookups.new(deck:)

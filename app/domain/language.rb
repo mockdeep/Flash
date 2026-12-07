@@ -122,7 +122,7 @@ class Language
         "script_reading", "script_reading", Snippets::Japanese::READING_FITS
       ),
     ],
-    lexicon: Lexicon.for("ja"),
+    lexicon: Lexicon::JAPANESE,
     skips: [],
     spaces: false,
     respells: false,
@@ -137,7 +137,12 @@ class Language
   def self.for(code) = SEGMENTED.fetch(code)
   def self.supported?(code) = ALL.key?(code)
 
-  delegate :readings, :articles, :articles?, :traditional, to: :lexicon
+  delegate :readings,
+           :articles,
+           :articles?,
+           :traditional,
+           :script_readings,
+           to: :lexicon
 
   def word?(text) = text.to_s.match?(word_char)
   def word_chars(text) = text.scan(word_char).join

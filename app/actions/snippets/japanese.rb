@@ -61,14 +61,7 @@ module Snippets
 
     # A word's reading keeps the word's own kana as written and gives each
     # run of kanji a reading in hiragana.
-    READING_FITS =
-      lambda do |text, reading|
-        pattern =
-          text.scan(/\p{Han}+|./).map do |piece|
-            piece.match?(/\p{Han}/) ? "\\p{Hiragana}+" : Regexp.escape(piece)
-          end
-        reading.match?(/\A#{pattern.join}\z/)
-      end
+    READING_FITS = ->(text, reading) { Furigana.fits?(text, reading) }
 
     PROMPTS = Prompts.new(
       segment: [SEGMENT_INSTRUCTIONS, SEGMENTATION].join("\n").freeze,
