@@ -138,6 +138,64 @@ RSpec.describe Deck do
 
       expect(deck.update(study_goal: 10)).to be(true)
     end
+
+    it "must leave time for every card's waits" do
+      deck = create(:basic_card).deck
+
+      expect(deck.update(**target_attributes, target_date: Date.current + 10))
+        .to be(false)
+    end
+
+    it "may be the soonest the cards can be finished" do
+      deck = create(:basic_card).deck
+
+      expect(deck.update(**target_attributes, target_date: Date.current + 11))
+        .to be(true)
+    end
+
+    it "names the soonest date in its error" do
+      travel_to(Time.zone.local(2026, 12, 6, 12))
+      deck = create(:basic_card).deck
+      message = /before Thursday, December 17, the soonest the deck can be/
+
+      expect { deck.update!(**target_attributes) }
+        .to raise_error(ActiveRecord::RecordInvalid, message)
+    end
+  end
+
+  describe "#soonest_finish_on" do
+    it "is today with nothing left to finish" do
+      deck = create(:basic_card, :done).deck
+
+      expect(deck.soonest_finish_on).to eq(Date.current)
+    end
+
+    it "leaves a new card its three waits" do
+      deck = create(:basic_card).deck
+
+      expect(deck.soonest_finish_on).to eq(Date.current + 11)
+    end
+
+    it "counts a waiting card from the day it is due" do
+      deck = create(:basic_card, :correct_today, correct_streak: 2).deck
+
+      expect(deck.soonest_finish_on).to eq(Date.current + 10)
+    end
+
+    it "counts a card due already from today" do
+      card = create(:basic_card, correct_streak: 3)
+      card.update!(last_correct_at: 30.days.ago)
+
+      expect(card.deck.soonest_finish_on).to eq(Date.current)
+    end
+
+    it "goes by the card that takes longest" do
+      deck = create(:deck)
+      create(:basic_card, deck:, correct_streak: 3)
+      create(:basic_card, deck:, correct_streak: 1)
+
+      expect(deck.soonest_finish_on).to eq(Date.current + 10)
+    end
   end
 
   describe ".ordered" do

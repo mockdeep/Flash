@@ -16,13 +16,17 @@ RSpec.describe MilestonesController do
     { deck: { goal_mode: "target", target_date: Date.current } }
   end
 
+  def chapter_params(snippet)
+    target_date = 30.days.from_now.to_date
+    { goal_mode: "target", target_date:, target_snippet_id: snippet.id }
+  end
+
   describe "#update" do
     it "sets a chapter to get up to" do
       login_as(default_user)
       deck, (snippet,) = chapter_deck(0, 0)
-      chapter = { **target_params[:deck], target_snippet_id: snippet.id }
 
-      expect { update_milestone(deck, deck: chapter) }
+      expect { update_milestone(deck, deck: chapter_params(snippet)) }
         .to change_record(deck, :target_snippet_id).to(snippet.id)
     end
 
@@ -49,6 +53,23 @@ RSpec.describe MilestonesController do
 
       expect { update_milestone(deck, **target_params) }
         .to change_record(deck, :target_date).to(Date.current)
+    end
+
+    it "leaves a target that can't be reached unset" do
+      login_as(default_user)
+      deck = create(:basic_card).deck
+
+      expect { update_milestone(deck, **target_params) }
+        .not_to change_record(deck, :goal_mode)
+    end
+
+    it "says why a target can't be reached" do
+      login_as(default_user)
+      deck = create(:basic_card).deck
+
+      update_milestone(deck, **target_params)
+
+      expect(flash[:error]).to start_with("Target date can't be before")
     end
 
     it "saves today's goal from a new target" do

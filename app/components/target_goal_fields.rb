@@ -36,11 +36,17 @@ module Components
         @form.label(:target_date, "By", class: "form-label")
         @form.date_field(
           :target_date,
-          min: Date.current,
+          min: soonest_date,
           required: true,
           class: "form-input",
         )
       end
+    end
+
+    # With chapters to pick from, the soonest date depends on the pick, so
+    # only saving can check it.
+    def soonest_date
+      chapters.many? ? Date.current : @deck.soonest_finish_on
     end
 
     def todays_goal
