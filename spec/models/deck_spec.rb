@@ -543,12 +543,51 @@ RSpec.describe Deck do
       expect(deck.study_pool(limit: 5)).to eq([card])
     end
 
-    it "practices only the cards answered correctly today" do
+    it "practices only the waiting cards" do
       deck = create(:deck, round: 2)
       card = create(:basic_card, :correct_today, deck:)
       create(:basic_card, deck:)
 
       expect(deck.study_pool(limit: 5, practice: true)).to eq([card])
+    end
+
+    it "practices a card waiting from an earlier day" do
+      deck = create(:deck)
+      card = create(:basic_card, deck:, correct_streak: 2)
+      card.update!(last_correct_at: 1.day.ago)
+
+      expect(deck.study_pool(limit: 5, practice: true)).to eq([card])
+    end
+
+    def pool_after(days, streak:)
+      deck = create(:deck)
+      last_correct_at = days.days.ago
+      create(:basic_card, deck:, correct_streak: streak, last_correct_at:)
+      deck.study_pool(limit: 5)
+    end
+
+    it "keeps a card back for three days after level 2" do
+      expect(pool_after(2, streak: 2)).to be_empty
+    end
+
+    it "studies a card three days after level 2" do
+      expect(pool_after(3, streak: 2).size).to eq(1)
+    end
+
+    it "keeps a card back for a week after level 3" do
+      expect(pool_after(6, streak: 3)).to be_empty
+    end
+
+    it "studies a card a week after level 3" do
+      expect(pool_after(7, streak: 3).size).to eq(1)
+    end
+
+    it "keeps back a card missed on the day of a right answer" do
+      expect(pool_after(0, streak: 0)).to be_empty
+    end
+
+    it "studies a card missed since a right answer on an earlier day" do
+      expect(pool_after(1, streak: 0).size).to eq(1)
     end
 
     # Late on the 29th in Honolulu, but already the 30th in UTC.
@@ -567,26 +606,43 @@ RSpec.describe Deck do
     end
   end
 
-  describe "#waiting_for_tomorrow?" do
-    it "is true when every card left was answered correctly today" do
+  describe "#waiting?" do
+    it "is true when every card left is waiting" do
       deck = create(:deck, round: 2)
       create(:basic_card, :correct_today, deck:)
 
-      expect(deck.waiting_for_tomorrow?).to be(true)
+      expect(deck.waiting?).to be(true)
     end
 
     it "is false while a card is left to study today" do
       deck = create(:deck, round: 2)
       create(:basic_card, deck:, correct_streak: 1)
 
-      expect(deck.waiting_for_tomorrow?).to be(false)
+      expect(deck.waiting?).to be(false)
     end
 
     it "is false when every card is finished" do
       deck = create(:deck)
       create(:basic_card, :done, deck:, last_correct_at: Time.current)
 
-      expect(deck.waiting_for_tomorrow?).to be(false)
+      expect(deck.waiting?).to be(false)
+    end
+  end
+
+  describe "#next_due_on" do
+    it "is the day the soonest waiting card is due" do
+      deck = create(:deck)
+      create(:basic_card, deck:, correct_streak: 3, last_correct_at: 1.day.ago)
+      create(:basic_card, deck:, correct_streak: 2, last_correct_at: 1.day.ago)
+
+      expect(deck.next_due_on).to eq(Date.current + 2)
+    end
+
+    it "is tomorrow for a card answered right at level 1 today" do
+      deck = create(:deck)
+      create(:basic_card, :correct_today, deck:)
+
+      expect(deck.next_due_on).to eq(Date.tomorrow)
     end
   end
 

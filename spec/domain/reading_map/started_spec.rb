@@ -20,7 +20,7 @@ RSpec.describe ReadingMap::Started do
   end
 
   # Its words all answered right today.
-  def waiting_for_tomorrow(deck)
+  def waiting(deck)
     user = deck.user
     deck.word_list.senses.each do |sense|
       SkillScore.find_or_initialize_by(user:, sense:, skill: "reading")
@@ -56,7 +56,7 @@ RSpec.describe ReadingMap::Started do
 
     it "is false for a deck waiting for tomorrow" do
       deck = deck_over
-      waiting_for_tomorrow(deck)
+      waiting(deck)
 
       expect(started.unmet?(deck.word_list_id)).to be(false)
     end
@@ -101,7 +101,7 @@ RSpec.describe ReadingMap::Started do
     it "passes over a list whose deck waits for tomorrow" do
       level_lists(1, 2)
       decks = [1, 2].map { deck_over(level: it) }
-      waiting_for_tomorrow(decks.first)
+      waiting(decks.first)
 
       expect(started.next_deck).to eq(decks.last)
     end

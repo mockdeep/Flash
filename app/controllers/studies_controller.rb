@@ -29,10 +29,10 @@ class StudiesController < ApplicationController
 
   def find_deck = current_user.decks.find(params.expect(:deck_id))
 
-  # Practice is only for a deck whose cards left have all had their turn
-  # today; past midnight, a practice link studies as usual.
+  # Practice is only for a deck whose cards left are all waiting; once one
+  # is due, a practice link studies as usual.
   def practice?(deck)
-    params[:practice].present? && deck.waiting_for_tomorrow?
+    params[:practice].present? && deck.waiting?
   end
 
   # A passed reading stage re-renders the question view pinned to the same

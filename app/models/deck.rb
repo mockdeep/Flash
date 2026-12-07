@@ -5,9 +5,13 @@ class Deck < ApplicationRecord
   DISTRACTOR_POOLS = ["category", "preset", "none"].freeze
   GOAL_MODES = ["none", "session", "target"].freeze
   NAME_SOURCE = Arel.sql("COALESCE(decks.name, word_lists.name)")
-  # A word climbs a level with each day it is answered right and is
-  # finished at this streak. Music decks go by rounds instead.
+  # A word climbs a level with each right answer and is finished at this
+  # streak. Music decks go by rounds instead.
   LEVELS = 4
+  # The days a card waits after a right answer, by the streak it left: a day
+  # after level 1, three after level 2, a week after level 3. A card missed
+  # since waits out the day of its last right answer.
+  WAITS = Hash.new(1).merge(2 => 3, 3 => 7).freeze
   # Mirrors StudyDay#study_goal.
   GOAL_UNMET = <<~SQL.squish
     study_days.completed_count <
@@ -17,12 +21,6 @@ class Deck < ApplicationRecord
       END
   SQL
   GUEST_CARD_LIMIT = 100
-  # Whether a language card had a sense answered correctly today (true) or
-  # none did (false), keyed by `practice` in `LanguageDeck#study_pool`.
-  SENSES_CORRECT_TODAY = {
-    true => "MAX(skill_scores.last_correct_at) >= ?",
-    false => "COALESCE(MAX(skill_scores.last_correct_at) < ?, TRUE)",
-  }.freeze
   Progress = Data.define(:total, :done, :level1, :level2, :level3, :level4)
   # The steps rows have left to finish: a word at level 2 has two.
   STEPS_LEFT = Arel.sql("SUM(GREATEST(#{LEVELS} - rows.correct_streak, 0))")
@@ -133,6 +131,20 @@ class Deck < ApplicationRecord
     with_goal.where(study_days: { id: nil }).or(with_goal.where(GOAL_UNMET))
   end
 
+  # The time a card on the streak (an Arel node) must have last been
+  # answered right before to be asked on the date: the start of the day its
+  # wait began, in the current time zone.
+  def self.due_before(streak, on:)
+    start =
+      lambda do |days|
+        time = Arel::Nodes.build_quoted((on - (days - 1)).beginning_of_day)
+        Arel::Nodes::NamedFunction.new("CAST", [time.as("timestamp")])
+      end
+    cases = Arel::Nodes::Case.new(streak)
+    WAITS.each { |level, days| cases.when(level).then(start.call(days)) }
+    cases.else(start.call(WAITS.default))
+  end
+
   def self.progress_joins
     sanitize_sql_array([PROGRESS, { card_limit: GUEST_CARD_LIMIT }])
   end
@@ -234,19 +246,26 @@ class Deck < ApplicationRecord
     source.present? && source.shareable? && source.studyable?
   end
 
-  # A streak climbs once a day, so a card answered correctly today waits for
-  # tomorrow; practice studies just those cards. The highest level comes
-  # first, each level in the deck's order.
-  def study_pool(limit:, practice: false)
+  # The cards to study on the date (today unless given), leaving out those
+  # still waiting after a right answer (see WAITS); practice studies just
+  # those. The highest level comes first, each level in the deck's order.
+  def study_pool(limit:, practice: false, on: Date.current)
     pool = cards.not_done(finish_streak)
-    pool = practice ? pool.correct_today : pool.not_correct_today
+    pool = practice ? pool.waiting(on) : pool.due(on)
     pool.order(correct_streak: :desc).ordered.limit(limit).to_a
   end
 
-  # Cards left to finish, but every one answered correctly today.
-  def waiting_for_tomorrow? = !all_done? && nothing_to_study?
+  # Cards left to finish, but every one waiting after a right answer.
+  def waiting? = !all_done? && nothing_to_study?
 
   def nothing_to_study? = study_pool(limit: 1).empty?
+
+  # The first day a waiting card can be studied again.
+  def next_due_on
+    (Date.tomorrow..(Date.current + WAITS.values.max)).find do |day|
+      study_pool(limit: 1, on: day).any?
+    end
+  end
 
   def all_done? = progress.done == progress.total
 

@@ -38,9 +38,10 @@ module Components
     def render_intro
       p do
         <<~TEXT
-          Each card climbs four levels. A right answer moves it up one level,
-          once a day, and a wrong answer sends it back to level 1. Once you've
-          answered it right at level 4, the card is finished.
+          Each card climbs four levels, and is finished once you've answered
+          it right at level 4. A wrong answer sends it back to level 1. A right
+          answer moves it up and makes it wait before it comes back: a day
+          after level 1, three after level 2 and a week after level 3.
         TEXT
       end
       p { "Here's one card, 花 (flower), as it changes from level to level." }
