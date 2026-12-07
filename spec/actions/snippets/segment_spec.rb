@@ -350,6 +350,42 @@ RSpec.describe Snippets::Segment do
     end
   end
 
+  describe ".call in Japanese" do
+    def reading_answer(*words)
+      words = words.map { |text, script_reading| { text:, script_reading: } }
+
+      { sentences: [{ id: 0, words: }] }
+    end
+
+    def japanese_tokens(body)
+      sentence = Segments::Sentence.new(body, Language::JAPANESE)
+      described_class.call([sentence])
+      sentence.tokens
+    end
+
+    it "keeps a word's kana reading" do
+      llm.answer(reading_answer(["食べた", "たべた"]))
+
+      expect(japanese_tokens("食べた").sole)
+        .to eq("text" => "食べた", "script_reading" => "たべた")
+    end
+
+    it "keeps no reading for a word written in kana" do
+      llm.answer(reading_answer(["パン", "パン"]))
+
+      expect(japanese_tokens("パン").sole).to eq("text" => "パン")
+    end
+
+    it "asks again when a reading changes the word's kana" do
+      llm.answer(
+        reading_answer(["食べた", "たべて"]),
+        reading_answer(["食べた", "たべた"]),
+      )
+
+      expect(japanese_tokens("食べた").sole["script_reading"]).to eq("たべた")
+    end
+  end
+
   describe ".call with feedback" do
     it "keeps the sense of a token the new cut leaves alone" do
       tokens = [{ text: "我", sense_id: 7 }, { text: "花了", sense_id: 8 }]

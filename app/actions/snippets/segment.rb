@@ -3,8 +3,9 @@
 module Snippets
   # Segments a batch of sentences into words, each with the form it studies
   # under (a simplified form, or a lower-cased one), kept on the token as
-  # `headword` only where it differs, and in Mandarin its traditional form,
-  # kept as `traditional` the same way. The model sees the sentence, so it
+  # `headword` only where it differs, in Mandarin its traditional form,
+  # kept as `traditional` the same way, and in Japanese its kana reading,
+  # kept as `script_reading`. The model sees the sentence, so it
   # can pick by meaning where a character converts more than one way. The
   # answer is checked mechanically: the words must rejoin to the sentence's
   # word characters, and each form must fit its word as the language says.
@@ -69,16 +70,14 @@ module Snippets
       sentence.body.scan(sentence.language.piece).map { { "text" => it } }
     end
 
-    # The headword and traditional form are kept only where they differ
-    # from the text.
+    # Each form is kept only where it differs from the text.
     def self.token(word, language)
-      text, headword, traditional, skip =
-        word.values_at("text", language.form, "traditional", "skip")
+      text = word["text"]
       forms =
-        { "headword" => headword, "traditional" => traditional }
+        language.forms.to_h { [it.token, word[it.answer]] }
           .reject { |_, form| form == text }
 
-      { "text" => text, **forms, "skip" => skip }.compact
+      { "text" => text, **forms, "skip" => word["skip"] }.compact
     end
 
     def self.ask(sentences, feedback)
@@ -99,10 +98,9 @@ module Snippets
       end
     end
 
-    # Each word comes with the form it studies under, named as the language
-    # names it.
+    # Each word comes with the language's forms, named as it names them.
     def self.schema(language)
-      forms = forms(language)
+      forms = language.forms.map(&:answer)
       properties = forms.to_h { [it.to_sym, { type: "string" }] }
       if language.skips.any?
         properties[:skip] = { type: "string", enum: language.skips }
@@ -132,14 +130,10 @@ module Snippets
       language = sentence.language
       words if language.partitioned?(sentence.body, words.pluck("text")) &&
         words.all? do |word|
-          forms(language).all? do |form|
-            language.form_fits.call(word["text"], word[form].to_s)
+          language.forms.all? do |form|
+            form.fits.call(word["text"], word[form.answer].to_s)
           end
         end
-    end
-
-    def self.forms(language)
-      [language.form, ("traditional" if language.traditional)].compact
     end
   end
 end

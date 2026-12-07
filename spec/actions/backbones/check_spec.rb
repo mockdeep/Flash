@@ -244,9 +244,13 @@ RSpec.describe Backbones::Check do
 
       sentences =
         JSON.parse(call.prompt).map do |row|
-          { id: row["id"], words: cuts[row["sentence"]].map { { text: it } } }
+          { id: row["id"], words: cut_words(row["sentence"]) }
         end
       { sentences: }
+    end
+
+    def cut_words(sentence)
+      cuts[sentence].map { { text: it, script_reading: kana_reading(it) } }
     end
 
     def japanese_list(*headwords)

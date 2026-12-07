@@ -13,6 +13,12 @@ module Snippets
       tokens or left out. Each word is studied as it is written, so a
       learner's card shows exactly what the text shows.
 
+      Give each word's `script_reading` too: how it is read here, in
+      hiragana, with the word's own kana kept exactly as written (食べました
+      → たべました; ドイツ人 → ドイツじん). Choose by meaning where a word
+      reads more than one way (今日 → きょう "today", こんにち "these
+      days"). A word with no kanji reads as written.
+
       A sentence may carry `feedback`: what a reviewer found wrong with an
       earlier segmentation of it, and `previous`: that segmentation's words.
       Segment it again so that every complaint is fixed, and keep every
@@ -52,6 +58,17 @@ module Snippets
         name is a word of its own (さん, 様, 君). So is a plural
         suffix: 鬼ども → 鬼 + ども, 子どもたち → 子ども + たち.
     TEXT
+
+    # A word's reading keeps the word's own kana as written and gives each
+    # run of kanji a reading in hiragana.
+    READING_FITS =
+      lambda do |text, reading|
+        pattern =
+          text.scan(/\p{Han}+|./).map do |piece|
+            piece.match?(/\p{Han}/) ? "\\p{Hiragana}+" : Regexp.escape(piece)
+          end
+        reading.match?(/\A#{pattern.join}\z/)
+      end
 
     PROMPTS = Prompts.new(
       segment: [SEGMENT_INSTRUCTIONS, SEGMENTATION].join("\n").freeze,

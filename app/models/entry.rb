@@ -3,7 +3,9 @@
 # One word in one language: a headword plus its reading and, for a noun in
 # a language whose lexicon has articles, its article, so two readings of
 # the same written form (hai2 / huan2 for the same character) or two
-# genders of one noun (o capital / a capital) are two entries. The
+# genders of one noun (o capital / a capital) are two entries. Where the
+# reading is romanized, `script_reading` may hold it in the language's own
+# script (Japanese kana), a reading aid over the text. The
 # compendium's canonical record; word_lists select over it through its
 # senses' memberships.
 class Entry < ApplicationRecord
@@ -17,7 +19,10 @@ class Entry < ApplicationRecord
             inclusion: { in: ->(entry) { entry.lexicon.articles } },
             allow_nil: true
 
-  normalizes :reading, :article, with: ->(value) { value.presence }
+  normalizes :reading,
+             :article,
+             :script_reading,
+             with: ->(value) { value.presence }
 
   # Longest unreviewed first, never-reviewed before all. Among ties, entries
   # a list or snippet uses go ahead, so the first pass reaches studied words
