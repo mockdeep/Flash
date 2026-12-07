@@ -4,12 +4,13 @@
 # in: where its sentences end, which characters make a token a word to give
 # a sense, and what to ask a model about it. The segmenter gives each word
 # the form it studies under as `form`, which `form_fits` checks against the
-# word; `piece` cuts a sentence the segmenter fails on twice. How its
-# entries are stored is its `lexicon`'s: a language without `readings`
-# takes new senses with a gloss alone, a noun in a language with
-# `articles` takes the definite article that fits its form, and a language
-# with `traditional` forms gets each word's traditional form from the
-# segmenter too, which `form_fits` checks the same way. `skips` are the
+# word, or none where every word studies as written; `piece` cuts a
+# sentence the segmenter fails on twice. How its entries are stored is its
+# `lexicon`'s: a language without `readings` takes new senses with a gloss
+# alone, a noun in a language with `articles` takes the definite article
+# that fits its form, and a language with `traditional` forms gets each
+# word's traditional form from the segmenter too, which `form_fits` checks
+# the same way. `skips` are the
 # reasons the segmenter may give for a word to get no card. A language
 # written with `spaces` between its words breaks lines at them. A language
 # that `respells` lets a word study under another spelling than the text's,
@@ -127,14 +128,16 @@ class Language
     pronouns: Snippets::Filipino::PRONOUNS,
     prompts: Snippets::Filipino::PROMPTS,
   )
-  # Only segmenting so far, for the backbone check, so it is not in ALL.
+  # A word studies as it is written, with no other form, as a verb with all
+  # its endings. Only segmenting so far, for the backbone check, so it is
+  # not in ALL.
   JAPANESE = new(
     code: "ja",
     sentence: /[^。！？\n]+[。！？]*[」』）]*/,
     word_char: /[\p{Han}\p{Hiragana}\p{Katakana}ー]/,
     piece: /\p{Han}+|\p{Hiragana}+|[\p{Katakana}ー]+|./,
-    form: "headword",
-    form_fits: Snippets::Japanese::KEEPS_KANJI,
+    form: nil,
+    form_fits: nil,
     lexicon: Lexicon.for("ja"),
     skips: [],
     spaces: false,

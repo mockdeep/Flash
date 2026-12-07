@@ -65,21 +65,39 @@ class Lemmas
         none.
     TEXT
 
-    # The segmenter has already given each word its dictionary form, so
-    # this mostly sorts names, numbers and interjections from words.
+    # A Japanese word is a verb or adjective with all its endings, so its
+    # base forms are the word's own and those of the endings the lists hold
+    # as words.
     JAPANESE = <<~TEXT
-      You classify Japanese words for a learner's vocabulary check. For each
-      item you get a word in its dictionary form, as a segmenter cut it from
-      the sentence it appears in, and that sentence. Answer with:
+      You give the dictionary base forms of Japanese words, as a learner's
+      dictionary lists them. For each item you get a word as written, cut
+      whole from the sentence it appears in (a verb or adjective with all
+      its endings), and that sentence. Answer with:
       - kind: "word"; "name" for a person's or place's name or other proper
         noun (杜子春, 洛陽, 東京, 夏目); "numeral" for a number written in
         digits or kanji numerals (三, 二十, 1906); "interjection" for an
         exclamation that is only a sound of feeling (ああ, おや, まあ), not
         a word used as one.
-      - lemmas: the word's dictionary form, spelled exactly as given: never
-        swap kana for kanji or kanji for kana. Where the segmenter left a
-        word in a conjugated form, give its dictionary form in the same
-        spelling (食べた → 食べる; たべた → たべる).
+      - lemmas: the word's dictionary form, spelled as the text spells it
+        (食べた → 食べる; たべた → たべる; 高かった → 高い), followed by the
+        dictionary form of each ending on it that is a word of its own in a
+        dictionary, also spelled as the text spells it (飛んで行った → 飛ぶ,
+        行く; 飛んでいった → 飛ぶ, いく): させる or せる, られる or れる, たい, がる, そう
+        (seems), すぎる, やすい, にくい, and a verb after a て form (いる,
+        ある, しまう, おく, みる, くる, いく, あげる, くれる, もらう) or
+        after a stem (出す, 始める, 続ける, 終わる). 食べさせられました →
+        食べる, させる, られる; 食べています → 食べる, いる; 歩き出した →
+        歩く, 出す; 連れて来い → 連れる, 来る. Polite, tense, negative, conditional and volitional
+        endings (ます, た, ない, ば, よう) give nothing of their own. A
+        verb's "can do" form with no ending to cut off gives its plain verb
+        (行ける → 行く; なれる → なる). ください and なさい after a て form
+        or a stem give ください and なさい (教えてください → 教える,
+        ください). A noun or adverb with らしい or に joined to it gives
+        each (人間らしく → 人間, らしい; あまりに → あまり). A compound with
+        a meaning of its own stays whole (思い出す, 見つける, いなくなる). A
+        word that doesn't change is its own lemma. A form of the copula
+        gives だ, or です where it is polite (ではありません → です;
+        じゃなかった → だ), but だろう and でしょう give themselves.
       - alternatives: empty.
     TEXT
 

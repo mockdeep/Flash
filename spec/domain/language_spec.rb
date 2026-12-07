@@ -35,30 +35,6 @@ RSpec.describe Language do
     end
   end
 
-  describe "Japanese's form check" do
-    def fits?(text, form) = Language::JAPANESE.form_fits.call(text, form)
-
-    it "accepts a dictionary form keeping the text's kanji" do
-      expect(fits?("食べました", "食べる")).to be(true)
-    end
-
-    it "accepts a kana form for a word written in kana" do
-      expect(fits?("たべた", "たべる")).to be(true)
-    end
-
-    it "refuses kanji the text writes in kana" do
-      expect(fits?("たべた", "食べる")).to be(false)
-    end
-
-    it "refuses a form that drops the text's kanji" do
-      expect(fits?("食べた", "たべる")).to be(false)
-    end
-
-    it "refuses a blank form" do
-      expect(fits?("は", "")).to be(false)
-    end
-  end
-
   describe "Japanese's word characters" do
     it "counts kanji, kana and the long vowel mark" do
       chars = Language::JAPANESE.word_chars("「コーヒーを飲む。」")

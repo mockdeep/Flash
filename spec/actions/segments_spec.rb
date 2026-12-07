@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe Segments do
-  # Each sentence answered as one word studied under itself, but for its
-  # closing full stop, unless `words` gives its words as [text, headword] pairs.
+  # Each sentence answered as one word, but for its closing full stop,
+  # unless `words` gives its words.
   def answer(**words)
     llm.respond do |call|
       sentences =
@@ -14,8 +14,8 @@ RSpec.describe Segments do
   end
 
   def words_for(sentence, words)
-    pairs = words.fetch(sentence.to_sym) { [sentence.delete("。"), "。"] }
-    pairs.map { |text, headword = text| { text:, headword: } }
+    texts = words.fetch(sentence.to_sym) { [sentence.delete("。"), "。"] }
+    texts.map { { text: it } }
   end
 
   def occurrences(text) = described_class.in("ja").occurrences(text)
@@ -38,10 +38,10 @@ RSpec.describe Segments do
       expect(occurrences("パン。ご飯。")).to eq([["パン", "パン。"], ["ご飯", "ご飯。"]])
     end
 
-    it "gives a word under the form it studies under" do
-      answer("食べた。": [["食べた", "食べる"], ["。"]])
+    it "gives a verb with its endings as written" do
+      answer("食べさせられた。": ["食べさせられた", "。"])
 
-      expect(occurrences("食べた。")).to eq([["食べる", "食べた。"]])
+      expect(occurrences("食べさせられた。")).to eq([["食べさせられた", "食べさせられた。"]])
     end
 
     it "asks about every new sentence in one request" do
@@ -87,8 +87,8 @@ RSpec.describe Segments do
       expect(llm.calls).to be_empty
     end
 
-    it "falls back to runs of one script when a form drops the kanji" do
-      answer("パンを食べた": [["パン"], ["を"], ["食べた", "たべる"]])
+    it "falls back to runs of one script when the words don't rejoin" do
+      answer("パンを食べた": ["パン", "を", "食べる"])
 
       expect(occurrences("パンを食べた").map(&:first)).to eq(["パン", "を", "食", "べた"])
     end

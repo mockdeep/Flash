@@ -7,16 +7,11 @@ module Snippets
     SEGMENT_INSTRUCTIONS = <<~TEXT
       You segment Japanese sentences into words for a vocabulary builder,
       under the segmentation rules below. For each sentence, return its
-      words in order. Every character of the sentence must appear in
-      exactly one word, unchanged: do not drop, add, convert or correct
-      characters. Punctuation may be returned as tokens or left out.
-
-      Return each word as `text`, exactly as written, and `headword`, the
-      dictionary form it studies under. The headword keeps the text's
-      spelling: the same kanji, and kana where the text writes kana
-      (たべた → たべる, never 食べる; 眼鏡 stays 眼鏡, めがね stays めがね),
-      even for an old or unusual spelling. A word that doesn't conjugate
-      is its own headword.
+      words in order, each as `text`, exactly as written. Every character of
+      the sentence must appear in exactly one word, unchanged: do not drop,
+      add, convert or correct characters. Punctuation may be returned as
+      tokens or left out. Each word is studied as it is written, so a
+      learner's card shows exactly what the text shows.
 
       A sentence may carry `feedback`: what a reviewer found wrong with an
       earlier segmentation of it, and `previous`: that segmentation's words.
@@ -30,35 +25,19 @@ module Snippets
 
     SEGMENTATION = <<~TEXT
       Segmentation rules (each word becomes a vocabulary card):
-      - A verb or adjective keeps its polite, tense, negative and
-        conditional endings in one word, studied under its dictionary form:
-        食べました, 食べなかった, 食べません, 食べれば, 食べよう → 食べる;
-        高かった, 高くない → 高い.
-      - Endings that change what happens are words of their own, each
-        studied under its dictionary form, carrying the endings after it:
-        the causative (させる, せる), the passive or potential (られる,
-        れる), wanting (たい), and the endings our lists hold as words:
-        がる, そう (seems), すぎる, やすい, にくい. 食べさせられませんでした
-        → 食べ (食べる) + させ (させる) + られませんでした (られる);
-        行きたかった → 行き (行く) + たかった (たい); 好さそう → 好さ
-        (好い) + そう; 食べすぎた → 食べ (食べる) + すぎた (すぎる).
-      - A verb's "can do" form with no ending to cut off (行ける, 読める,
-        なれる) stays one word, studied under its plain verb: 行けなかった
-        → 行く; なれる → なる. A verb that is a word of its own keeps its
-        form (見える, 聞こえる, 分かる).
-      - A verb's て form stays with the verb, and a verb that follows it is
-        a word of its own: いる, ある, しまう, おく, みる, くる, いく,
-        あげる, くれる, もらう. 食べている → 食べて (食べる) + いる;
-        忘れてしまった → 忘れて (忘れる) + しまった (しまう).
+      - A verb or adjective is one word with every ending it carries, as a
+        reader meets it: 食べました, 食べなかった, 食べています,
+        食べてしまった, 食べたい, 食べさせられませんでした, 歩き出した,
+        行ける, 高かった, 高くない, 好さそう.
       - A noun used with する is the noun and a form of する: 結婚した →
-        結婚 + した (する). Keep a verb whole only where する is fused to a
-        single kanji or the noun isn't used alone (愛する, 感じる).
+        結婚 + した. Keep a verb whole where する is fused to a single kanji
+        or the noun isn't used alone (愛する, 感じる).
       - A な adjective is the word without な, and な or に is a word of its
         own: 静かな → 静か + な. です, だ and their forms are words of
-        their own: 学生でした → 学生 + でした (です); 静かだった → 静か +
-        だった (だ).
+        their own: 学生でした → 学生 + でした; 静かだった → 静か + だった.
       - Particles are words of their own (は, が, を, に, で, と, の, も,
-        から, まで, より, へ, か, よ, ね).
+        から, まで, より, へ, か, よ, ね), and so is a quoting という or
+        って.
       - お and ご are words of their own before a word that is used without
         them (お + 名前, ご + 家族), but stay inside a word they are fused to
         (ご飯, お茶, お金, お父さん). A set phrase stays whole (お願いします,
@@ -68,17 +47,11 @@ module Snippets
         the counter are words of their own, even where the sound changes:
         三 + 枚, 一 + 匹 (ippiki), 一 + 本 (ippon), 二 + 度, 一 + 軒.
       - Compound nouns a dictionary lists whole stay whole (図書館,
-        日本語); a name stays whole (杜子春, 東京), and a title or suffix
-        after a name is a word of its own (さん, 様, 君). So is a plural
+        日本語); a name stays whole, with any title that is part of it
+        (杜子春, 東京, 閻魔大王, 西王母), and a title or suffix added after a
+        name is a word of its own (さん, 様, 君). So is a plural
         suffix: 鬼ども → 鬼 + ども, 子どもたち → 子ども + たち.
     TEXT
-
-    # A word studies under its dictionary form, which keeps the text's
-    # kanji, so the segmenter can't swap kana for kanji or the other way.
-    KEEPS_KANJI =
-      lambda do |text, form|
-        form.present? && form.scan(/\p{Han}/) == text.scan(/\p{Han}/)
-      end
 
     PROMPTS = Prompts.new(
       segment: [SEGMENT_INSTRUCTIONS, SEGMENTATION].join("\n").freeze,
