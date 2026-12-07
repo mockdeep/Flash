@@ -3,18 +3,6 @@
 require "rails_helper"
 
 RSpec.describe Language do
-  describe ".for" do
-    it "finds a language whose texts can only be segmented" do
-      expect(described_class.for("ja")).to be(Language::JAPANESE)
-    end
-  end
-
-  describe ".supported?" do
-    it "is false for a language whose texts can only be segmented" do
-      expect(described_class.supported?("ja")).to be(false)
-    end
-  end
-
   describe "#partitioned?" do
     def partitioned?(words) = Language::MANDARIN.partitioned?("我爱你。", words)
 

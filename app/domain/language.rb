@@ -110,8 +110,7 @@ class Language
     prompts: Snippets::Filipino::PROMPTS,
   )
   # A word studies as it is written, a verb with all its endings, and comes
-  # with its kana reading. Only segmenting so far, for the backbone check,
-  # so it is not in ALL.
+  # with its kana reading.
   JAPANESE = new(
     code: "ja",
     sentence: /[^。！？\n]+[。！？]*[」』）]*/,
@@ -129,12 +128,9 @@ class Language
     pronouns: nil,
     prompts: Snippets::Japanese::PROMPTS,
   )
-  # The languages whose texts can be processed.
-  ALL = [MANDARIN, PORTUGUESE, FILIPINO].index_by(&:code).freeze
-  # The languages whose texts can be segmented.
-  SEGMENTED = ALL.merge(JAPANESE.code => JAPANESE).freeze
+  ALL = [MANDARIN, PORTUGUESE, FILIPINO, JAPANESE].index_by(&:code).freeze
 
-  def self.for(code) = SEGMENTED.fetch(code)
+  def self.for(code) = ALL.fetch(code)
   def self.supported?(code) = ALL.key?(code)
 
   delegate :readings,

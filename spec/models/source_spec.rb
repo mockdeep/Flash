@@ -64,7 +64,7 @@ RSpec.describe Source do
   end
 
   it "rejects a list in another language" do
-    source = build(:source, word_list: build(:word_list, language: "ja"))
+    source = build(:source, word_list: build(:word_list, language: "ko"))
 
     expect(source).not_to be_valid
   end

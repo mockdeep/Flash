@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Compendium::RefinePrompts do
   describe ".flag" do
     it "is the general prompt for a language with no lexicon of its own" do
-      expect(described_class.flag("ja")).to eq(described_class::FLAG)
+      expect(described_class.flag("ko")).to eq(described_class::FLAG)
     end
 
     it "adds a language's own rules" do
