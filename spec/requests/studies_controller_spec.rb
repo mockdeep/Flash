@@ -1098,6 +1098,14 @@ RSpec.describe StudiesController do
         expect(rendered).to have_css(".answer-streak", text: "1/4")
       end
 
+      it "shows no gloss beside the translation" do
+        card = create(:basic_card, back: "Paris")
+        create(:basic_card, deck: card.deck)
+        submit_answer(card:, answer: "Paris")
+
+        expect(rendered).to have_no_css(".answer-gloss")
+      end
+
       it "fills one pip per correct answer in a row" do
         deck = create(:deck)
         card = create(:basic_card, deck:, back: "Paris", correct_streak: 0)
@@ -1423,6 +1431,14 @@ RSpec.describe StudiesController do
         submit_reading(card:, answer: "sān")
 
         expect(rendered).to have_css(".answer-incorrect", text: "sān")
+      end
+
+      it "shows the translation on the correct reading" do
+        card = reading_card(back: "two")
+        submit_reading(card:, answer: "sān")
+
+        expect(rendered)
+          .to have_css(".answer-correct .answer-gloss", text: "two")
       end
 
       it "resets the correct streak" do

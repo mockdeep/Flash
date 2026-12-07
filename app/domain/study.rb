@@ -12,7 +12,8 @@ class Study
   # A right answer counts toward the day's goal (`counted`), outside
   # practice. Only Music completes rounds. `level` is the level the card was
   # asked at, before the answer moved it; Music has none. `typed` is what was
-  # typed at the typed levels, before a match was picked.
+  # typed at the typed levels, before a match was picked. `gloss` is the
+  # card's translation, shown beside the right reading after a reading miss.
   Result =
     Data.define(
       :card,
@@ -27,6 +28,7 @@ class Study
       :practice,
       :level,
       :typed,
+      :gloss,
     ) do
       def initialize(
         counted: false,
@@ -35,7 +37,7 @@ class Study
         practice: false,
         **rest
       )
-        rest.with_defaults!(level: nil, typed: nil)
+        rest.with_defaults!(level: nil, typed: nil, gloss: nil)
         super
       end
 
@@ -158,6 +160,7 @@ class Study
       practice: practice?,
       level:,
       typed:,
+      gloss: card.back,
     )
   end
 
