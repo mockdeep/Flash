@@ -66,17 +66,7 @@ module Views
           end
 
           ol(class: "study-answers-grid") do
-            result.possible_answers.each do |answer|
-              li do
-                div(class: "answer-row #{answer_row_class(answer)}") do
-                  span(class: "answer-number") { answer_badge(answer) }
-                  answer_id =
-                    ("correct-answer-text" if answer == result.correct_answer)
-                  span(class: "answer-text", id: answer_id) { answer }
-                  render_streak_pips if show_streak_pips?(answer)
-                end
-              end
-            end
+            result.possible_answers.each { |answer| render_answer_row(answer) }
           end
 
           if editable?
@@ -156,6 +146,24 @@ module Views
 
       def show_streak_pips?(answer)
         answer == result.correct_answer && result.correct?
+      end
+
+      def render_answer_row(answer)
+        correct = answer == result.correct_answer
+        li do
+          div(class: "answer-row #{answer_row_class(answer)}") do
+            span(class: "answer-number") { answer_badge(answer) }
+            answer_id = ("correct-answer-text" if correct)
+            span(class: "answer-text", id: answer_id) { answer }
+            render_gloss if correct
+            render_streak_pips if show_streak_pips?(answer)
+          end
+        end
+      end
+
+      def render_gloss
+        gloss = result.gloss
+        span(class: "answer-gloss") { gloss } if gloss.present?
       end
 
       # How far the word now is toward finished.

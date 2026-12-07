@@ -804,6 +804,14 @@ RSpec.describe Study do
 
         expect(result.possible_answers).to include("liǎng")
       end
+
+      it "returns the translation as the gloss" do
+        card = reading_card(back: "two")
+
+        result = answer_reading(card:, answer: "sān")
+
+        expect(result.gloss).to eq("two")
+      end
     end
   end
 
