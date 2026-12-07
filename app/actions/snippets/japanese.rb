@@ -38,10 +38,14 @@ module Snippets
         studied under its dictionary form, carrying the endings after it:
         the causative (させる, せる), the passive or potential (られる,
         れる), wanting (たい), and the endings our lists hold as words:
-        がる, そう (seems), すぎる, やすい, にくい. 好さそう → 好さ (好い) +
-        そう; 食べすぎた → 食べ (食べる) + すぎた (すぎる). 食べさせられませんでした → 食べ
-        (食べる) + させ (させる) + られませんでした (られる); 行きたかった
-        → 行き (行く) + たかった (たい).
+        がる, そう (seems), すぎる, やすい, にくい. 食べさせられませんでした
+        → 食べ (食べる) + させ (させる) + られませんでした (られる);
+        行きたかった → 行き (行く) + たかった (たい); 好さそう → 好さ
+        (好い) + そう; 食べすぎた → 食べ (食べる) + すぎた (すぎる).
+      - A verb's "can do" form with no ending to cut off (行ける, 読める,
+        なれる) stays one word, studied under its plain verb: 行けなかった
+        → 行く; なれる → なる. A verb that is a word of its own keeps its
+        form (見える, 聞こえる, 分かる).
       - A verb's て form stays with the verb, and a verb that follows it is
         a word of its own: いる, ある, しまう, おく, みる, くる, いく,
         あげる, くれる, もらう. 食べている → 食べて (食べる) + いる;
