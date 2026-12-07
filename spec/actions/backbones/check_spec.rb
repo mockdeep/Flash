@@ -223,25 +223,28 @@ RSpec.describe Backbones::Check do
   end
 
   describe ".call in Japanese" do
-    # Each sentence's words as [text, headword] pairs.
     def cuts
       {
-        "パンを食べました。" =>
-          [["パン"], ["を"], ["食べました", "食べる"], ["。"]],
-        "肉を食べた。" => [["肉"], ["を"], ["食べた", "食べる"], ["。"]],
+        "パンを食べさせました。" => ["パン", "を", "食べさせました", "。"],
+        "肉を食べた。" => ["肉", "を", "食べた", "。"],
+      }
+    end
+
+    def lemmas_given
+      {
+        食べさせました: { lemmas: ["食べる", "させる"] },
+        食べた: { lemmas: ["食べる"] },
       }
     end
 
     def answer_japanese(call)
-      return lemma_answer(call) unless call.system.start_with?("You segment")
+      unless call.system.start_with?("You segment")
+        return lemma_answer(call, **lemmas_given)
+      end
 
       sentences =
         JSON.parse(call.prompt).map do |row|
-          words =
-            cuts[row["sentence"]].map do |text, headword = text|
-              { text:, headword: }
-            end
-          { id: row["id"], words: }
+          { id: row["id"], words: cuts[row["sentence"]].map { { text: it } } }
         end
       { sentences: }
     end
@@ -254,8 +257,8 @@ RSpec.describe Backbones::Check do
       end
     end
 
-    def japanese_check(text)
-      japanese_list("パン", "を", "食べる")
+    def japanese_check(text, *listed)
+      japanese_list("を", "食べる", *listed)
       llm.respond { answer_japanese(it) }
       level = { "code" => "N5", "list" => "Tale N5", "strict" => true }
       config = { "language" => "ja", "levels" => [level] }
@@ -265,16 +268,22 @@ RSpec.describe Backbones::Check do
       described_class.call(tale, tale.level("N5"), text, lemmas:)
     end
 
-    it "passes a conjugated word under its dictionary form" do
-      expect(japanese_check("パンを食べました。").flags).to eq([])
+    def flagged_in_japanese(...) = japanese_check(...).flags.map(&:base)
+
+    it "passes a verb whose base forms the lists hold" do
+      expect(flagged_in_japanese("パンを食べさせました。", "パン", "させる")).to eq([])
+    end
+
+    it "flags an ending the lists don't hold" do
+      expect(flagged_in_japanese("パンを食べさせました。", "パン")).to eq(["させる"])
     end
 
     it "flags a word above the level" do
-      expect(japanese_check("肉を食べた。").flags.map(&:base)).to eq(["肉"])
+      expect(flagged_in_japanese("肉を食べた。")).to eq(["肉"])
     end
 
     it "counts the words of each sentence" do
-      expect(japanese_check("パンを食べました。\n肉を食べた。").words).to eq(6)
+      expect(japanese_check("パンを食べさせました。\n肉を食べた。").words).to eq(6)
     end
   end
 end
