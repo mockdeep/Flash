@@ -40,6 +40,9 @@ module Helpers
       { words: }
     end
 
+    # A kana reading any Japanese word passes the segmenter's check with.
+    def kana_reading(text) = text.gsub(/\p{Han}/, "か")
+
     def lemma_call?(call) = call.model == Llm::SONNET
     def review_call?(call) = call.system.start_with?("You review")
   end

@@ -35,6 +35,28 @@ RSpec.describe Language do
     end
   end
 
+  describe "Japanese's reading check" do
+    def fits?(text, reading)
+      Snippets::Japanese::READING_FITS.call(text, reading)
+    end
+
+    it "accepts a reading that keeps the word's kana" do
+      expect(fits?("食べました", "たべました")).to be(true)
+    end
+
+    it "accepts a word's katakana kept as written" do
+      expect(fits?("ドイツ人", "ドイツじん")).to be(true)
+    end
+
+    it "refuses a reading that changes the word's kana" do
+      expect(fits?("食べました", "たべまして")).to be(false)
+    end
+
+    it "refuses a reading that leaves a kanji unread" do
+      expect(fits?("食べた", "べた")).to be(false)
+    end
+  end
+
   describe "Japanese's word characters" do
     it "counts kanji, kana and the long vowel mark" do
       chars = Language::JAPANESE.word_chars("「コーヒーを飲む。」")

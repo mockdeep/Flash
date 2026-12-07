@@ -2,7 +2,7 @@
 
 RSpec.describe Segments do
   # Each sentence answered as one word, but for its closing full stop,
-  # unless `words` gives its words.
+  # unless `words` gives its words, each with a reading that fits.
   def answer(**words)
     llm.respond do |call|
       sentences =
@@ -15,7 +15,7 @@ RSpec.describe Segments do
 
   def words_for(sentence, words)
     texts = words.fetch(sentence.to_sym) { [sentence.delete("。"), "。"] }
-    texts.map { { text: it } }
+    texts.map { { text: it, script_reading: kana_reading(it) } }
   end
 
   def occurrences(text) = described_class.in("ja").occurrences(text)
