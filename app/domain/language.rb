@@ -127,13 +127,36 @@ class Language
     pronouns: Snippets::Filipino::PRONOUNS,
     prompts: Snippets::Filipino::PROMPTS,
   )
+  # Only segmenting so far, for the backbone check, so it is not in ALL.
+  JAPANESE = new(
+    code: "ja",
+    sentence: /[^。！？\n]+[。！？]*[」』）]*/,
+    word_char: /[\p{Han}\p{Hiragana}\p{Katakana}ー]/,
+    piece: /\p{Han}+|\p{Hiragana}+|[\p{Katakana}ー]+|./,
+    form: "headword",
+    form_fits: Snippets::Japanese::KEEPS_KANJI,
+    lexicon: Lexicon.for("ja"),
+    skips: [],
+    spaces: false,
+    respells: false,
+    pronouns: nil,
+    prompts: Snippets::Japanese::PROMPTS,
+  )
+  # The languages whose texts can be processed.
   ALL = [MANDARIN, PORTUGUESE, FILIPINO].index_by(&:code).freeze
+  # The languages whose texts can be segmented.
+  SEGMENTED = ALL.merge(JAPANESE.code => JAPANESE).freeze
 
-  def self.for(code) = ALL.fetch(code)
+  def self.for(code) = SEGMENTED.fetch(code)
   def self.supported?(code) = ALL.key?(code)
 
   delegate :readings, :articles, :articles?, :traditional, to: :lexicon
 
   def word?(text) = text.to_s.match?(word_char)
   def word_chars(text) = text.scan(word_char).join
+
+  # Whether the words rejoin to exactly the text's word characters: nothing
+  # dropped, invented or substituted. Says nothing about where the
+  # boundaries fall.
+  def partitioned?(text, words) = word_chars(words.join) == word_chars(text)
 end

@@ -65,6 +65,28 @@ class Lemmas
         none.
     TEXT
 
-    BY_LANGUAGE = { "pt" => PORTUGUESE, "fil" => FILIPINO }.freeze
+    # The segmenter has already given each word its dictionary form, so
+    # this mostly sorts names, numbers and interjections from words.
+    JAPANESE = <<~TEXT
+      You classify Japanese words for a learner's vocabulary check. For each
+      item you get a word in its dictionary form, as a segmenter cut it from
+      the sentence it appears in, and that sentence. Answer with:
+      - kind: "word"; "name" for a person's or place's name or other proper
+        noun (杜子春, 洛陽, 東京, 夏目); "numeral" for a number written in
+        digits or kanji numerals (三, 二十, 1906); "interjection" for an
+        exclamation that is only a sound of feeling (ああ, おや, まあ), not
+        a word used as one.
+      - lemmas: the word's dictionary form, spelled exactly as given: never
+        swap kana for kanji or kanji for kana. Where the segmenter left a
+        word in a conjugated form, give its dictionary form in the same
+        spelling (食べた → 食べる; たべた → たべる).
+      - alternatives: empty.
+    TEXT
+
+    BY_LANGUAGE = {
+      "pt" => PORTUGUESE,
+      "fil" => FILIPINO,
+      "ja" => JAPANESE,
+    }.freeze
   end
 end

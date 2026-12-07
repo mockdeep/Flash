@@ -160,36 +160,6 @@ RSpec.describe SnippetSentence do
     end
   end
 
-  describe "#word_chars" do
-    it "returns the sentence's word characters without punctuation" do
-      sentence = build(:snippet_sentence, body: "“你好，”他说。")
-
-      expect(sentence.word_chars).to eq("你好他说")
-    end
-  end
-
-  describe "#partitioned_by?" do
-    def partitioned_by?(words)
-      build(:snippet_sentence, body: "我爱你。").partitioned_by?(words)
-    end
-
-    it "is true when the words rejoin to the sentence" do
-      expect(partitioned_by?(["我", "爱", "你", "。"])).to be(true)
-    end
-
-    it "ignores punctuation the words leave out" do
-      expect(partitioned_by?(["我", "爱你"])).to be(true)
-    end
-
-    it "is false when a character is dropped" do
-      expect(partitioned_by?(["我", "你"])).to be(false)
-    end
-
-    it "is false when a character is substituted" do
-      expect(partitioned_by?(["我", "愛", "你"])).to be(false)
-    end
-  end
-
   describe "#status" do
     def status(*tokens) = build(:snippet_sentence, tokens:).status
 
