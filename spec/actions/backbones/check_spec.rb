@@ -221,4 +221,60 @@ RSpec.describe Backbones::Check do
       expect(check("O cão.", level: "B1")).to be_clean
     end
   end
+
+  describe ".call in Japanese" do
+    # Each sentence's words as [text, headword] pairs.
+    def cuts
+      {
+        "パンを食べました。" =>
+          [["パン"], ["を"], ["食べました", "食べる"], ["。"]],
+        "肉を食べた。" => [["肉"], ["を"], ["食べた", "食べる"], ["。"]],
+      }
+    end
+
+    def answer_japanese(call)
+      return lemma_answer(call) unless call.system.start_with?("You segment")
+
+      sentences =
+        JSON.parse(call.prompt).map do |row|
+          words =
+            cuts[row["sentence"]].map do |text, headword = text|
+              { text:, headword: }
+            end
+          { id: row["id"], words: }
+        end
+      { sentences: }
+    end
+
+    def japanese_list(*headwords)
+      list = create(:word_list, name: "Tale N5", language: "ja")
+      headwords.each do |headword|
+        sense = create(:sense, entry: create(:entry, language: "ja", headword:))
+        create(:sense_membership, word_list: list, sense:)
+      end
+    end
+
+    def japanese_check(text)
+      japanese_list("パン", "を", "食べる")
+      llm.respond { answer_japanese(it) }
+      level = { "code" => "N5", "list" => "Tale N5", "strict" => true }
+      config = { "language" => "ja", "levels" => [level] }
+      tale = Backbone.new("tale", config, dir: nil)
+      lemmas = Lemmas.new(cache_dir.join("lemmas.json"), language: "ja")
+
+      described_class.call(tale, tale.level("N5"), text, lemmas:)
+    end
+
+    it "passes a conjugated word under its dictionary form" do
+      expect(japanese_check("パンを食べました。").flags).to eq([])
+    end
+
+    it "flags a word above the level" do
+      expect(japanese_check("肉を食べた。").flags.map(&:base)).to eq(["肉"])
+    end
+
+    it "counts the words of each sentence" do
+      expect(japanese_check("パンを食べました。\n肉を食べた。").words).to eq(6)
+    end
+  end
 end

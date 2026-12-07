@@ -130,7 +130,7 @@ module Snippets
       return if words.blank?
 
       language = sentence.language
-      words if sentence.partitioned_by?(words.pluck("text")) &&
+      words if language.partitioned?(sentence.body, words.pluck("text")) &&
         words.all? do |word|
           forms(language).all? do |form|
             language.form_fits.call(word["text"], word[form].to_s)

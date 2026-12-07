@@ -24,7 +24,7 @@ module Backbones
     end
 
     def self.call(backbone, level, text, lemmas:)
-      words = lemmas.for(occurrences(text))
+      words = lemmas.for(occurrences(text, Language.for(backbone.language)))
       listed = listed(backbone, lemmas)
       forms = above_level(backbone, level, words, listed)
 
@@ -36,7 +36,12 @@ module Backbones
       )
     end
 
-    def self.occurrences(text)
+    # Each word with the sentence it is in: as written in a language with
+    # spaces, and in one without as the segmenter cuts it, under the form it
+    # studies under.
+    def self.occurrences(text, language)
+      return Segments.in(language.code).occurrences(text) unless language.spaces
+
       text.split(SENTENCE_END).flat_map do |sentence|
         sentence.scan(WORD).map { [it, sentence] }
       end

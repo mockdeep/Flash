@@ -38,12 +38,6 @@ class SnippetSentence < ApplicationRecord
   def author? = role == "author"
   def heading? = role == "heading"
   def front_matter? = FRONT_MATTER.include?(role)
-  def word_chars = language.word_chars(body)
-
-  # Whether the words rejoin to exactly this sentence's word characters:
-  # nothing dropped, invented or substituted. Says nothing about where the
-  # boundaries fall.
-  def partitioned_by?(words) = language.word_chars(words.join) == word_chars
 
   # New until segmented. Finished once every word has a sense and
   # nothing else is left on the tokens: what a sentence must be before it
