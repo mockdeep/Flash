@@ -241,7 +241,7 @@ RSpec.describe SourcesController do
 
       get(new_source_path)
 
-      languages = ["Filipino", "Mandarin", "Portuguese"]
+      languages = ["Filipino", "Japanese", "Mandarin", "Portuguese"]
 
       expect(rendered).to have_select("Language", options: languages)
     end

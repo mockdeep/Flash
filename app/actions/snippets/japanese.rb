@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Snippets
-  # The prompts for processing Japanese text. Only segmenting so far, which
-  # the backbone check uses; the steps that give words senses come later.
+  # The prompts for processing Japanese snippets. A word studies as it is
+  # written, a verb with all its endings, with a romaji reading and a gloss
+  # that renders that form.
   module Japanese
     SEGMENT_INSTRUCTIONS = <<~TEXT
       You segment Japanese sentences into words for a vocabulary builder,
@@ -59,15 +60,176 @@ module Snippets
         suffix: 鬼ども → 鬼 + ども, 子どもたち → 子ども + たち.
     TEXT
 
+    READINGS = <<~TEXT
+      Reading and gloss rules:
+      - A reading is the word as written here, in romaji: Hepburn with
+        macrons for long vowels (Tōkyō, arigatō, daijōbu, おおきい ōkii),
+        but ii and ei as written (oishii, sensei), n' before a vowel
+        or y (kin'en), the particles は, を and へ read wa, o and e, a set
+        phrase joined (onegaishimasu) but a particle phrase spaced (to iu).
+        Lower case except a name (Rakuyō). A conjugated word reads as
+        written (tabemashita). A sense pronounced like a listed one copies
+        its reading exactly.
+      - Gloss what is written, as it is used in this sentence. A gloss is
+        what a reader needs in place of this form: one to four English words
+        that carry what the form adds. Give no subject, since Japanese
+        doesn't say who: 食べる "to eat", 食べます "eat (polite)", 食べた
+        "ate", 食べました "ate (polite)", 食べない "don't eat", 食べて
+        "eating, and…", 食べている "is eating", 食べたい "want to eat",
+        食べろ "eat! (rough)", 食べなさい "eat! (firm)", 食べさせられた "was
+        made to eat", 高かった "was expensive". Mark a ます or です form
+        "(polite)", and an honorific or humble verb "(honorific)" or
+        "(humble)".
+      - Gloss a particle or other function word by its job here in
+        parentheses where English has no word for it (は "(topic particle)",
+        を "(object particle)"), and by the English word doing the same job
+        where it has one (から "from" or "because").
+      - Gloss a loanword by what it means in Japanese (マンション "apartment
+        building"), and a counter by what it counts (枚 "counter for flat
+        things").
+      - A name is glossed by its usual English name (洛陽 "Luoyang", 杜子春
+        "Du Zichun", 閻魔大王 "King Enma"), with no note on what it is.
+      - Leave out kana, romaji, other meanings, grammar labels beyond those
+        above, and explanations of use.
+    TEXT
+
+    PROPOSE_INSTRUCTIONS = <<~TEXT
+      You build vocabulary cards from Japanese texts. The input has three
+      lists. `sentences` gives each sentence once. `words` gives each
+      distinct word once: the `headword` it studies under, as written, and
+      the senses our compendium already holds for it (`senses`).
+      `occurrences` are the questions: each is one occurrence of a `word`
+      (listed under `wid`) in a sentence (`sid`), and `marked` shows it
+      between 【 and 】 among its neighbours. A word may have several
+      occurrences, even twice in one sentence; decide each on its own,
+      because the same word can be used in different senses. Answer every
+      occurrence, deciding how the marked word is used:
+
+      - "existing": one of the listed senses covers this occurrence. Return
+        its id as sense_id. Prefer this whenever a listed sense fits: a sense
+        fits when its gloss could stand in for the word in an English
+        rendering of this sentence.
+      - "new": no listed sense covers this occurrence. Return a reading and
+        a gloss under the reading and gloss rules below. When two
+        occurrences are the same word in the same new meaning, give them the
+        identical reading and gloss.
+      - "missegmented": the token breaks the segmentation rules below: two
+        words joined, a piece cut from a word, or a whole the rules split.
+        Say in note how it should have been split or joined. The sentence is
+        segmented again.
+
+      An occurrence may carry `rejection`: a reviewer's reason for turning
+      down an earlier proposal for it. Take it into account.
+
+      A sentence may carry `resegmented`: the complaint it was already
+      segmented again over, which settles how it is cut. Never call a token
+      missegmented to undo what the complaint asked for; do so only when the
+      new segmentation breaks the rules some other way.
+
+      Every token gets a sense: there is no skipping, even for a lone
+      particle or a stray character. Return only the fields a decision
+      uses: sense_id for "existing"; reading and gloss for "new"; note for
+      "missegmented".
+    TEXT
+
+    JUDGE_INSTRUCTIONS = <<~TEXT
+      You review proposed new senses for a Japanese vocabulary compendium.
+      Another model proposed each one, claiming that none of the listed
+      existing senses covers the word as it is used in the sentence. The
+      input has three lists. `sentences` gives each sentence once. `words`
+      gives each distinct word once: the `headword` it studies under, as
+      written, and the senses the compendium already holds (`senses`).
+      `occurrences` are the proposals: each is one occurrence of a `word`
+      (listed under `wid`) in a sentence (`sid`), shown between 【 and 】
+      among its neighbours in `marked`, with the proposed reading and gloss.
+      Nothing enters the compendium unless you accept it, and a wrong entry
+      reaches every learner, so reject whenever you have a concrete
+      objection:
+
+      - a listed existing sense already covers this occurrence (say which):
+        one covers it only if its gloss could stand in for the word in an
+        English rendering of the sentence
+      - the reading is not how this form is read here, or breaks the reading
+        rules below
+      - the gloss is not what this form means in this sentence, or loses
+        what the form adds (a past glossed as present, a polite form without
+        "(polite)", a negative as positive)
+      - another occurrence proposes the same word in the same meaning under a
+        different reading or gloss: accept the better wording and reject
+        the other
+      - the "word" is not a word, but a fragment of bad segmentation, or a
+        whole the segmentation rules below would split
+      - the gloss holds Japanese, a dictionary form, several unrelated
+        meanings, or explanation beyond a short gloss
+      - the gloss breaks the gloss rules below
+
+      A sentence may carry `resegmented`: the complaint it was already
+      segmented again over. A word the complaint asked for is not bad
+      segmentation on that ground alone.
+
+      Accept when the reading and gloss are right for the sentence and the
+      sense is distinct from the listed ones. Give a verdict for every
+      occurrence, and a one-sentence reason only when you reject: the
+      reason goes to the next proposer, or to the person who reviews the
+      text.
+    TEXT
+
+    CATEGORIZE = <<~TEXT
+      You file Japanese vocabulary for a word list. Each item gives a
+      headword, in the form a text used it, its reading and one English
+      gloss. File a verb, in any form, under "actions", an adjective under
+      "descriptors" and an adverb under "adverbs"; a particle, ending,
+      pronoun or other grammar word under "function-words"; a greeting or
+      set phrase under "expressions"; a number under "numbers", a counter
+      under "counters" and a question word under "question-words"; names of
+      people, places and works under "proper noun". File a noun under the
+      topic that fits it in that meaning, and "objects" only when no topic
+      does.
+    TEXT
+
+    CATEGORIES = [
+      "actions",
+      "adverbs",
+      "arts-literature",
+      "body-health",
+      "clothing",
+      "communication-media",
+      "counters",
+      "customs",
+      "descriptors",
+      "expressions",
+      "feelings",
+      "food-drink",
+      "function-words",
+      "history",
+      "home",
+      "ideas",
+      "leisure-sport",
+      "nature-weather",
+      "numbers",
+      "objects",
+      "people-family",
+      "places-travel",
+      "politics-law",
+      "proper noun",
+      "question-words",
+      "science",
+      "shopping-money",
+      "society",
+      "time-calendar",
+      "work-school",
+    ].freeze
+
     # A word's reading keeps the word's own kana as written and gives each
     # run of kanji a reading in hiragana.
     READING_FITS = ->(text, reading) { Furigana.fits?(text, reading) }
 
     PROMPTS = Prompts.new(
       segment: [SEGMENT_INSTRUCTIONS, SEGMENTATION].join("\n").freeze,
-      propose: nil,
-      judge: nil,
-      categorize: nil,
+      propose: [PROPOSE_INSTRUCTIONS, READINGS, SEGMENTATION]
+        .join("\n").freeze,
+      judge: [JUDGE_INSTRUCTIONS, READINGS, SEGMENTATION].join("\n").freeze,
+      categorize: CATEGORIZE,
     )
   end
 end

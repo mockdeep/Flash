@@ -79,14 +79,15 @@ class Lexicon
     categories: Italian::CATEGORIES,
     refine: Italian::RULES,
   )
-  # Its readings are romaji, and its words show kana furigana.
+  # Its readings are romaji, and its words show kana furigana. Its lists
+  # file nouns by topic and other words by part of speech.
   JAPANESE = new(
     code: "ja",
     readings: true,
     articles: [],
     traditional: false,
-    categories: [],
-    refine: nil,
+    categories: Snippets::Japanese::CATEGORIES,
+    refine: Snippets::Japanese::READINGS,
     script_readings: true,
   )
   ALL = [

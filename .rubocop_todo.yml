@@ -57,6 +57,7 @@ I18n/RailsI18n/DecorateString:
     - 'app/actions/backbones/lemmas.rb'
     - 'app/actions/backbones/review.rb'
     - 'app/actions/snippets/filipino.rb'
+    - 'app/actions/snippets/japanese.rb'
     - 'app/actions/snippets/portuguese.rb'
     - 'app/components/flag_form.rb'
     - 'app/views/catalog/index.rb'
@@ -190,6 +191,7 @@ Metrics/ModuleLength:
   Exclude:
     - 'app/actions/data_sets/projection.rb'
     - 'app/actions/snippets/filipino.rb'
+    - 'app/actions/snippets/japanese.rb'
     - 'app/actions/snippets/mandarin.rb'
     - 'app/actions/snippets/mandarin/policy.rb'
     - 'app/actions/snippets/portuguese.rb'
