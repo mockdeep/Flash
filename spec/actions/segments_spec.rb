@@ -51,6 +51,13 @@ RSpec.describe Segments do
       expect(prompted).to eq([["パン。", "ご飯。"]])
     end
 
+    it "asks about new sentences in batches" do
+      answer
+      occurrences((1..11).map { "文#{it}。" }.join)
+
+      expect(prompted.map(&:size)).to eq([10, 1])
+    end
+
     it "asks once about a sentence written twice" do
       answer
       occurrences("パン。パン。")

@@ -33,13 +33,15 @@ class Segments
 
   private
 
+  # In batches the size the pipeline sends, each kept as it finishes, so a
+  # run that stops loses only the batch in hand.
   def cut(bodies)
-    return if bodies.empty?
-
-    sentences = bodies.map { Sentence.new(it, @language) }
-    Snippets::Segment.call(sentences)
-    sentences.each { @known[it.body] = it.tokens }
-    write
+    bodies.each_slice(Snippets::Process::SEGMENT_BATCH) do |batch|
+      sentences = batch.map { Sentence.new(it, @language) }
+      Snippets::Segment.call(sentences)
+      sentences.each { @known[it.body] = it.tokens }
+      write
+    end
   end
 
   def words(sentence)

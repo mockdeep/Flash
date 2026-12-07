@@ -37,7 +37,9 @@ module Snippets
       - Endings that change what happens are words of their own, each
         studied under its dictionary form, carrying the endings after it:
         the causative (させる, せる), the passive or potential (られる,
-        れる), wanting (たい), and がる. 食べさせられませんでした → 食べ
+        れる), wanting (たい), and the endings our lists hold as words:
+        がる, そう (seems), すぎる, やすい, にくい. 好さそう → 好さ (好い) +
+        そう; 食べすぎた → 食べ (食べる) + すぎた (すぎる). 食べさせられませんでした → 食べ
         (食べる) + させ (させる) + られませんでした (られる); 行きたかった
         → 行き (行く) + たかった (たい).
       - A verb's て form stays with the verb, and a verb that follows it is
@@ -57,12 +59,14 @@ module Snippets
         them (お + 名前, ご + 家族), but stay inside a word they are fused to
         (ご飯, お茶, お金, お父さん). A set phrase stays whole (お願いします,
         ありがとう, いただきます).
-      - A counter stays with its number where the pair is read irregularly
-        (一人, 二人, 一日, 二十歳, 一つ); otherwise the number and the counter
-        are words of their own (三 + 枚).
+      - A counter stays with its number only where the pair has a reading
+        of its own (一人, 二人, 一日, 二十歳, 一つ). Otherwise the number and
+        the counter are words of their own, even where the sound changes:
+        三 + 枚, 一 + 匹 (ippiki), 一 + 本 (ippon), 二 + 度, 一 + 軒.
       - Compound nouns a dictionary lists whole stay whole (図書館,
         日本語); a name stays whole (杜子春, 東京), and a title or suffix
-        after a name is a word of its own (さん, 様, 君).
+        after a name is a word of its own (さん, 様, 君). So is a plural
+        suffix: 鬼ども → 鬼 + ども, 子どもたち → 子ども + たち.
     TEXT
 
     # A word studies under its dictionary form, which keeps the text's
