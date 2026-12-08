@@ -1536,6 +1536,11 @@ body {
   text-align: center;
 }
 
+.fuzzy-find .fuzzy-find__unknown {
+  display: flex;
+  margin: var(--spacing-md) auto 0;
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *,

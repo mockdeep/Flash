@@ -3,6 +3,7 @@
 module Components
   class FuzzyFindAnswers < Components::Base
     INPUT_ID = "fuzzy-find-input"
+    FORM_ID = "fuzzy-find-form"
     NO_AUTO = {
       autocomplete: "off",
       autocapitalize: "off",
@@ -34,6 +35,7 @@ module Components
         render_input
         render_results_container
         render_no_matches
+        render(UnknownAnswerButton.new(form: FORM_ID))
         render_match_template
       end
     end
@@ -77,6 +79,7 @@ module Components
       form_with(
         url: deck_study_path(deck),
         method: :patch,
+        id: FORM_ID,
         data: { fuzzy_find_target: "form", turbo_frame: "study" },
       ) do |form|
         render_form_fields(form)

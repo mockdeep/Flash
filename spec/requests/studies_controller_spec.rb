@@ -1172,6 +1172,47 @@ RSpec.describe StudiesController do
       end
     end
 
+    context "when the learner doesn't know" do
+      # What the typed-answer form sends with nothing picked.
+      def submit_unknown(card)
+        answer = {
+          card_id: card.id,
+          answer: "",
+          possible_answers: [""],
+          typed: "",
+        }
+        patch(deck_study_path(card.deck), params: { answer: })
+      end
+
+      it "resets correct streak" do
+        card = create(:basic_card, back: "Paris", correct_streak: 2)
+
+        expect { submit_unknown(card) }
+          .to change_record(card, :correct_streak).to(0)
+      end
+
+      it "adds no wrong answer to the card" do
+        card = create(:basic_card, back: "Paris", correct_streak: 2)
+        submit_unknown(card)
+
+        expect(card.reload.distractors).to be_empty
+      end
+
+      it "shows only the correct answer" do
+        card = create(:basic_card, back: "Paris", correct_streak: 2)
+        submit_unknown(card)
+
+        expect(rendered).to have_css(".answer-row", count: 1)
+      end
+
+      it "misses a language card's word" do
+        card = create(:language_card, back: "flower", correct_streak: 2)
+
+        expect { submit_unknown(card) }
+          .to change { card.deck.card(card.id).correct_streak }.to(0)
+      end
+    end
+
     it "prevents updating another user's deck" do
       other_deck = create(:deck, user: create(:user))
 

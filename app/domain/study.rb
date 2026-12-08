@@ -119,6 +119,9 @@ class Study
         )
     answer = permitted.to_h.symbolize_keys
     stage = answer.delete(:stage)
+    # "I don't know" sends the typed-answer form with nothing picked.
+    answer[:answer] = answer[:answer].presence
+    answer[:possible_answers] = Array(answer[:possible_answers]).compact_blank
     stage == "reading" ? answer_reading(**answer) : answer_card(**answer)
   end
 

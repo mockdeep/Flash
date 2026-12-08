@@ -182,6 +182,20 @@ RSpec.describe "studying a deck" do
 
       expect(page).to have_text("No matches")
     end
+
+    it "reveals the answer when the user doesn't know" do
+      visit_fuzzy_deck(back: "Paris")
+      click_on("I don't know")
+
+      expect(page).to have_css("#correct-answer-text", text: "Paris")
+    end
+
+    it "reveals the answer when the user presses Escape" do
+      visit_fuzzy_deck(back: "Paris")
+      fuzzy_input.send_keys(:escape)
+
+      expect(page).to have_css("#correct-answer-text", text: "Paris")
+    end
   end
 
   # A card with a reading at the given streak, beside a finished one.

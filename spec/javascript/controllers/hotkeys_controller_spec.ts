@@ -250,6 +250,20 @@ it("ctrl-modified hotkeys work from form fields", async () => {
   expect(clickSpy).toHaveBeenCalledWith();
 });
 
+it("escape works from form fields", async () => {
+  await setupController();
+  setHotkey("Escape");
+  const clickSpy = vi.spyOn(button(), "click");
+  const field = document.createElement("input");
+  element().appendChild(field);
+  const event = new KeyboardEvent("keydown", {key: "Escape"});
+  Object.defineProperty(event, "target", {value: field});
+
+  controller().handleKeydown(event);
+
+  expect(clickSpy).toHaveBeenCalledWith();
+});
+
 it("does not fire regular hotkeys when ctrl is held", async () => {
   await setupController();
   const clickSpy = vi.spyOn(button(), "click");
