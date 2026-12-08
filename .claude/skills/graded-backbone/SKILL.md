@@ -177,5 +177,29 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   it adds only the next ones. Once a chapter is loaded the database owns its
   text, so fix it there, not in the drafts.
 
+## Japanese
+
+杜子春 was the first Japanese backbone (JLPT N5–N3 and the original).
+
+- **Chapter numbers:** set `chapter_numbers: kanji` in `backbone.yml`, so
+  headings read 一　Title, and an original that numbers its parts without
+  titles is headed by the number alone.
+- **The check splits the text first**, through the Japanese segmenter, and
+  keeps each sentence's cut and each word's base forms in `tmp/segments/`
+  and `tmp/lemmas/`. After any change to the splitting or base-form rules,
+  delete both files for the language, or the check keeps the old answers.
+- **Run the vocabulary pass on the original before writing.** It surfaces
+  list gaps the level lists never carded (grammar endings, words like
+  よい, だろう, いなくなる), which belong on the lists, not in story words.
+- **The lowest level stops often.** N5 lacks many words a retelling reaches
+  for (考える, 門, 光, 見える), so expect to finish drafts by hand and to
+  settle a few more story words for the plot's key actions.
+- **Spell as the lists do.** Writers slip into kana for words the lists
+  write in kanji (わかる for 分かる), and idioms the check reads as unlisted
+  words (目にあう); both read as above the level.
+- **Reviewers suggest words above the level**, ones they take to be basic
+  (門 or 誰も at N5). Check each suggestion against the list before
+  applying it.
+
 Still to build: Mandarin for the checker (a title with a meaning should be
 glossed by its meaning, which `Snippets::Mandarin::Policy` doesn't yet say).
