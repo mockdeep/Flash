@@ -180,6 +180,29 @@ RSpec.describe Backbone do
     end
   end
 
+  describe "#snippet_heading" do
+    def kanji_tale
+      config = YAML.load_file(file_fixture("backbones/tale/backbone.yml"))
+      dir = file_fixture("backbones/tale")
+
+      described_class.new(
+        "tale",
+        config.merge("chapter_numbers" => "kanji"),
+        dir:,
+      )
+    end
+
+    it "numbers a chapter by its Roman numeral" do
+      expect(tale.snippet_heading("original", "II"))
+        .to eq(heading: "II — Dois", heading_translation: "II — Two")
+    end
+
+    it "numbers a chapter in kanji where the backbone says" do
+      expect(kanji_tale.snippet_heading("original", "II")[:heading])
+        .to eq("二\u3000Dois")
+    end
+  end
+
   describe "#save_heading" do
     def saved
       backbone = tale_backbone

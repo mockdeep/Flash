@@ -2,8 +2,8 @@
 
 module Backbones
   # Puts a backbone's written chapters into the app: a source per version,
-  # owned by the user named, and a snippet per chapter, headed by its Roman
-  # numeral and its title, as the original prints it. A source's snippets
+  # owned by the user named, and a snippet per chapter, headed by its
+  # number and its title (Backbone#snippet_heading). A source's snippets
   # are in the order they were added, so a version's chapters go in strictly
   # in reading order: after the ones it already holds, and only while each
   # next one is written with its heading. It can run again as more chapters
@@ -59,11 +59,9 @@ module Backbones
     end
 
     def self.add(backbone, source, version, chapter)
-      heading = backbone.heading(version, chapter)
       result = Snippets::Create.call(
         source:,
-        heading: "#{chapter} — #{heading["title"]}",
-        heading_translation: "#{chapter} — #{heading["translation"]}",
+        **backbone.snippet_heading(version, chapter),
         body: backbone.path(version, chapter).read.strip,
       )
       saved(result)

@@ -121,6 +121,17 @@ class Backbone
     heading(version, chapter)&.fetch("title")
   end
 
+  # A chapter's heading as its snippet carries it, numbered as the backbone
+  # says.
+  def snippet_heading(version, chapter)
+    ChapterHeading.call(
+      numeral: chapter,
+      position: chapters.index(chapter) + 1,
+      kanji: @config["chapter_numbers"] == "kanji",
+      **heading(version, chapter).symbolize_keys,
+    )
+  end
+
   def save_heading(level, chapter, title:, translation:)
     all = headings
     (all[chapter] ||= {})[level.code] =
