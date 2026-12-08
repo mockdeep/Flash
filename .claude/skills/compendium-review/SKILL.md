@@ -175,7 +175,7 @@ text, so run it in the background and report when it finishes. Lines starting
        "ate (polite)", 食べろ "eat! (rough)". A te-form ends in "…" (食べて
        "eating…"), and a helping verb is glossed by what it adds (います
        "(ongoing) (polite)", しまった "(completely / regrettably)", くれる
-       "(as a favor to me)"; いる is "(resulting state)" in 知っている,
+       "(as a favor to me)"; いる is "(in a state)" in 知っている,
        結婚している). A ます or です form is marked "(polite)". The plain
        dictionary form takes the list's sense (食べる "to eat").
      - The reading is romaji as written, as the level lists write it:
