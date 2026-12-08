@@ -33,6 +33,11 @@ function isFormField(target: EventTarget | null): boolean {
   );
 }
 
+// Keys that type nothing, so they still work from a text field.
+function worksInFields(key: string): boolean {
+  return key.startsWith(CTRL_PREFIX) || key === "Escape";
+}
+
 function isBehindDialog(element: HTMLElement): boolean {
   const dialog = document.querySelector("dialog[open]");
 
@@ -77,7 +82,7 @@ export default class extends Controller {
     const clickable = this.indexedClickTargets.get(key);
 
     if (!clickable) { return; }
-    if (!key.startsWith(CTRL_PREFIX) && isFormField(event.target)) { return; }
+    if (!worksInFields(key) && isFormField(event.target)) { return; }
     if (isOutOfView(clickable)) { return; }
 
     event.preventDefault();
