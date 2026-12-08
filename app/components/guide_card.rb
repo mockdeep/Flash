@@ -4,12 +4,13 @@ module Components
   # A still picture of a study card for the guide: the card front and its
   # answer choices, styled like the real thing but not clickable.
   class GuideCard < Components::Base
-    def initialize(front:, hint:, choices:, typed: nil)
+    def initialize(front:, hint:, choices:, typed: nil, readings: {})
       super()
       @front = front
       @hint = hint
       @choices = choices
       @typed = typed
+      @readings = readings
     end
 
     def view_template
@@ -40,6 +41,8 @@ module Components
     def render_choice(choice, index)
       div(class: "answer-row") do
         span(class: "answer-number") { (index + 1).to_s } unless @typed
+        reading = @readings[choice]
+        span(class: "answer-reading") { "(#{reading})" } if reading
         span(class: "answer-text") { choice }
       end
     end

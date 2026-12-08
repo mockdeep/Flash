@@ -7,6 +7,13 @@ module Components
       "Level 1: pick the meaning" => {
         hint: "Press 1-5 to answer",
         choices: ["tree", "flower", "grass", "to eat", "red"],
+        readings: {
+          "tree" => "shù",
+          "flower" => "huā",
+          "grass" => "cǎo",
+          "to eat" => "chī",
+          "red" => "hóng",
+        },
       },
       "Level 2: pick the reading, then the meaning" => {
         hint: "Pick the reading",
@@ -29,7 +36,7 @@ module Components
         h2 { "Levels: from recognizing to remembering" }
         render_intro
         render_examples
-        render_notes
+        render(GuideLevelNotes.new)
       end
     end
 
@@ -56,54 +63,6 @@ module Components
     def example(caption, **)
       render(GuideExample.new(caption:)) do
         render(GuideCard.new(front: "花", **))
-      end
-    end
-
-    def render_notes
-      ul do
-        order_note
-        typing_note
-        readings_note
-        bar_note
-      end
-    end
-
-    def order_note
-      li do
-        <<~TEXT
-          Each day starts with the cards closest to finished: level 4 first,
-          then level 3, and so on down to level 1 and new cards. In a deck
-          made from a text, cards come in the order the text uses their words.
-        TEXT
-      end
-    end
-
-    def typing_note
-      li do
-        <<~TEXT
-          Multiple choice gets you started. Typing the answer shows you really
-          remember it, not just recognize it. As you type, Flash lists the
-          answers that start with what you've typed, and you pick one. Tone
-          marks can be left out, so "hua" finds both huā and huà.
-        TEXT
-      end
-    end
-
-    def readings_note
-      li do
-        <<~TEXT
-          Readings, like pinyin, are only asked for on cards that have
-          them. Other cards skip straight to the meaning.
-        TEXT
-      end
-    end
-
-    def bar_note
-      li do
-        <<~TEXT
-          The bar at the top of the study page shows how many of the deck's
-          cards are finished and how many sit at each level.
-        TEXT
       end
     end
   end
