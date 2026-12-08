@@ -1,6 +1,6 @@
 ---
 name: compendium-review
-description: Review Chinese, Portuguese or Filipino vocabulary in Flash's compendium with the user — walk a processed snippet (unresolved words, new senses, wrong picks), look into and fix any word or sense, finish a snippet, and push the results to production. Use when the user wants to process, review or finish a snippet, check or fix a gloss, reading or sense, split a merged sense, or push compendium changes.
+description: Review Chinese, Portuguese, Filipino or Japanese vocabulary in Flash's compendium with the user — walk a processed snippet (unresolved words, new senses, wrong picks), look into and fix any word or sense, finish a snippet, and push the results to production. Use when the user wants to process, review or finish a snippet, check or fix a gloss, reading or sense, split a merged sense, or push compendium changes.
 ---
 
 # Compendium review
@@ -13,14 +13,14 @@ what the user agrees to. AGENTS.md ("Snippet Processing", "Compendium Review",
 
 ## Working with the user
 
-- **The user does not read Mandarin, and is learning Portuguese.** Explain
-  every finding in English: the word (with its pinyin, for Mandarin), the
-  gloss, and why it is wrong or right *in this sentence*.
+- **The user does not read Mandarin or Japanese, and is learning
+  Portuguese.** Explain every finding in English: the word (with its pinyin
+  or romaji, for Mandarin and Japanese), the gloss, and why it is wrong or right *in this sentence*.
 - **Back each judgment with a reference**, not your own say-so. Mandarin:
   CC-CEDICT (look the word up on mdbg.net) or Wiktionary. Portuguese:
   Wiktionary, Priberam or Michaelis (Michaelis for Brazilian usage).
   Filipino: Wiktionary or tagalog.com, and the UP Diksiyonaryong Filipino
-  for accents. Where
+  for accents. Japanese: jisho.org or Wiktionary. Where
   references disagree or the call is a policy question, say so and let the
   user decide.
 - **Judge against the language's card rules**, and read them at the start of
@@ -28,7 +28,8 @@ what the user agrees to. AGENTS.md ("Snippet Processing", "Compendium Review",
   (segmentation, readings, function words), the prompts in
   `app/actions/snippets/portuguese.rb` for Portuguese and
   `app/actions/snippets/filipino.rb` for Filipino (segmentation, glosses,
-  skips).
+  skips) and `app/actions/snippets/japanese.rb` for Japanese (segmentation,
+  readings, glosses).
 - **Propose fixes in batches and wait for approval** before running any edit.
   Reading commands (`snippets:review`, `compendium:lookup`) need no approval.
 - Keep it brief: a short table of findings beats paragraphs.
@@ -162,6 +163,25 @@ text, so run it in the background and report when it finishes. Lines starting
      - Scan pronouns after a noun, which should be possessive (*bayad mo*
        "your", *teacher namin* "our"), and verbs after *para*, *sanay*,
        *kaya* or *gusto*, which should read "to ..." (*para tumakas*).
+   - **Japanese**, like Portuguese in keeping the text's form:
+     - A word is studied as written: a verb or adjective with every ending
+       it carries is one word (食べました, 食べています, 歩き出した), never
+       its dictionary form. Particles, です and だ are words of their own,
+       and a name keeps a title that is part of it (閻魔大王).
+     - The gloss renders the form with no subject: 食べた "ate", 食べました
+       "ate (polite)", 食べて "eating, and…", 食べている "is eating",
+       食べろ "eat! (rough)". A ます or です form is marked "(polite)". The
+       plain dictionary form takes the list's sense (食べる "to eat").
+     - The reading is romaji as written, as the level lists write it:
+       macrons for long vowels (Tōkyō, ōkii), ii and ei as written (oishii,
+       sensei), n' before a vowel (kon'ya), particles wa, o and e, a set
+       phrase joined (onegaishimasu), a particle phrase spaced (to iu).
+     - Each word also has a kana reading, shown as furigana over its kanji
+       on the Read tab. Processing checks it fits the word; still read it
+       where a word has more than one reading (今日 きょう or こんにち).
+     - Prefer a list word's sense over a near-twin (の "(possessive
+       particle)", not a new "of"), and check picks against the story's
+       setting (車 is a cart in old China, not a car).
 3. Propose the fixes; apply the approved ones (see Edits); run the report again.
 4. When nothing is unresolved, finish it:
    `bin/rails runner 'Snippets::Finish.call(Snippet.find(<id>))'`. It strips
