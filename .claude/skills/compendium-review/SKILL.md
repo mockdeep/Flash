@@ -168,8 +168,11 @@ text, so run it in the background and report when it finishes. Lines starting
        it carries is one word (食べました, 食べなかった, 歩き出した), never
        its dictionary form. A helping verb after a te-form is a word of its
        own (食べて + います, 走って + 行きました, 入れて + くれる), but a
-       set phrase stays whole (行ったり来たり). Particles, です and だ are
-       words of their own, and a name keeps a title that is part of it
+       set phrase stays whole (行ったり来たり, かどうか), and so does an
+       expression whose meaning isn't the sum of its words (気がついて).
+       ても is an ending, so なっても and あっても are one word. Particles,
+       です and だ are words of their own, except a sentence-opening
+       ですから or だから "so", and a name keeps a title that is part of it
        (閻魔大王).
      - The gloss renders the form with no subject: 食べた "ate", 食べました
        "ate (polite)", 食べろ "eat! (rough)". A te-form ends in "…" (食べて
@@ -177,7 +180,10 @@ text, so run it in the background and report when it finishes. Lines starting
        "(ongoing) (polite)", しまった "(completely / regrettably)", くれる
        "(as a favor to me)"; いる is "(in a state)" in 知っている,
        結婚している). A ます or です form is marked "(polite)". The plain
-       dictionary form takes the list's sense (食べる "to eat").
+       dictionary form takes the list's sense (食べる "to eat"). A
+       conditional stays active (使えば "if spending", not "if spent"), a
+       causative says who acts (作らせた "had (them) make"), and a たり
+       form ends in ", etc." (切られたり "being cut, etc.").
      - The reading is romaji as written, as the level lists write it:
        macrons for long vowels (Tōkyō, ōkii), ii and ei as written (oishii,
        sensei), n' before a vowel (kon'ya), particles wa, o and e, a set
@@ -185,9 +191,11 @@ text, so run it in the background and report when it finishes. Lines starting
      - Each word also has a kana reading, shown as furigana over its kanji
        on the Read tab. Processing checks it fits the word; still read it
        where a word has more than one reading (今日 きょう or こんにち).
-     - Prefer a list word's sense over a near-twin (の "(possessive
-       particle)", not a new "of"), and check picks against the story's
-       setting (車 is a cart in old China, not a car).
+     - Prefer a list word's sense over a near-twin (の "'s, of" for every
+       noun-linking の, not a new "of" or "(links number to noun)"), keep
+       one sense for one phrase across a text (一番の "number one"), and
+       check picks against the story's setting (車 is a cart in old China,
+       not a car; 金 is gold, *kin*, where it was dug up).
 3. Propose the fixes; apply the approved ones (see Edits); run the report again.
 4. When nothing is unresolved, finish it:
    `bin/rails runner 'Snippets::Finish.call(Snippet.find(<id>))'`. It strips

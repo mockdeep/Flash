@@ -34,13 +34,16 @@ module Snippets
       Segmentation rules (each word becomes a vocabulary card):
       - A verb or adjective is one word with every ending it carries, as a
         reader meets it: 食べました, 食べなかった, 食べたい, 食べて,
-        食べさせられませんでした, 食べなければ, 歩き出した, 行ける,
-        高かった, 高くない, 好さそう.
+        食べても, 食べさせられませんでした, 食べなければ, 歩き出した,
+        行ける, 高かった, 高くない, 好さそう. ても is an ending, never a te-form
+        and the particle も: なっても, あっても, 言われても.
       - A helping verb after a te-form is a word of its own, as written:
         食べています → 食べて + います, 食べてしまった → 食べて +
         しまった, 走って行きました → 走って + 行きました, 入れてくれる →
         入れて + くれる, 言わないでいなさい → 言わないで + いなさい. A set
-        phrase stays whole (行ったり来たり).
+        phrase stays whole (行ったり来たり), and so does an expression whose
+        meaning isn't the sum of its words, even with a particle inside
+        (気がつく "to notice", 気がついて "noticing…").
       - A noun used with する is the noun and a form of する: 結婚した →
         結婚 + した. Keep a verb whole where する is fused to a single kanji
         or the noun isn't used alone (愛する, 感じる).
@@ -49,7 +52,9 @@ module Snippets
         their own: 学生でした → 学生 + でした; 静かだった → 静か + だった.
       - Particles are words of their own (は, が, を, に, で, と, の, も,
         から, まで, より, へ, か, よ, ね), and so is a quoting という or
-        って.
+        って. But だから and ですから that open a sentence or a quote are
+        one word, "so": 。ですから、… is ですから, not です + から. かどうか
+        "whether (or not)" is one word too.
       - お and ご are words of their own before a word that is used without
         them (お + 名前, ご + 家族), but stay inside a word they are fused to
         (ご飯, お茶, お金, お父さん). A set phrase stays whole (お願いします,
@@ -84,6 +89,11 @@ module Snippets
         "eat! (firm)", 食べさせられた "was made to eat", 高かった "was
         expensive". Mark a ます or です form "(polite)", and an honorific or
         humble verb "(honorific)" or "(humble)".
+      - A conditional or concession stays active: 使えば "if spending",
+        書いたら "if writing", 使っても "even if spending" (not "if spent").
+        A causative says who is made to act: 作らせた "had (them) make",
+        死なせる "to let die". A たり form ends in ", etc.": 切られたり
+        "being cut, etc.".
       - A te-form is glossed with a trailing "…", whether it joins two
         actions or comes before a helping verb: 走って "running…",
         言わないで "not saying…".
