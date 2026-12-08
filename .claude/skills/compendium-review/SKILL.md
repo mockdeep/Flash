@@ -165,13 +165,19 @@ text, so run it in the background and report when it finishes. Lines starting
        *kaya* or *gusto*, which should read "to ..." (*para tumakas*).
    - **Japanese**, like Portuguese in keeping the text's form:
      - A word is studied as written: a verb or adjective with every ending
-       it carries is one word (食べました, 食べています, 歩き出した), never
-       its dictionary form. Particles, です and だ are words of their own,
-       and a name keeps a title that is part of it (閻魔大王).
+       it carries is one word (食べました, 食べなかった, 歩き出した), never
+       its dictionary form. A helping verb after a te-form is a word of its
+       own (食べて + います, 走って + 行きました, 入れて + くれる), but a
+       set phrase stays whole (行ったり来たり). Particles, です and だ are
+       words of their own, and a name keeps a title that is part of it
+       (閻魔大王).
      - The gloss renders the form with no subject: 食べた "ate", 食べました
-       "ate (polite)", 食べて "eating, and…", 食べている "is eating",
-       食べろ "eat! (rough)". A ます or です form is marked "(polite)". The
-       plain dictionary form takes the list's sense (食べる "to eat").
+       "ate (polite)", 食べろ "eat! (rough)". A te-form ends in "…" (食べて
+       "eating…"), and a helping verb is glossed by what it adds (います
+       "(ongoing) (polite)", しまった "(completely / regrettably)", くれる
+       "(as a favor to me)"; いる is "(resulting state)" in 知っている,
+       結婚している). A ます or です form is marked "(polite)". The plain
+       dictionary form takes the list's sense (食べる "to eat").
      - The reading is romaji as written, as the level lists write it:
        macrons for long vowels (Tōkyō, ōkii), ii and ei as written (oishii,
        sensei), n' before a vowel (kon'ya), particles wa, o and e, a set

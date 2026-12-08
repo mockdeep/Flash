@@ -394,7 +394,7 @@ app/
 │   │   ├── filipino.rb           # Filipino's prompts (`Snippets::Filipino::PROMPTS`): words kept in their form, accents and affixes included, no readings, markers glossed by their job
 │   │   ├── finish.rb             # Closes a reviewed snippet: strip working keys, attach, categorize
 │   │   ├── judge.rb              # Opus accepts or rejects proposed new senses
-│   │   ├── japanese.rb           # Japanese's prompts (`Snippets::Japanese::PROMPTS`): words kept as written (a verb with all its endings) with a kana reading, romaji readings, glosses for the form ("ate (polite)"), the lists' categories; `READING_FITS` checks the kana
+│   │   ├── japanese.rb           # Japanese's prompts (`Snippets::Japanese::PROMPTS`): words kept as written (a verb with all its endings, a helping verb after a te-form apart) with a kana reading, romaji readings, glosses for the form ("ate (polite)"), the lists' categories; `READING_FITS` checks the kana
 │   │   ├── mandarin.rb           # Mandarin's prompts (`Snippets::Mandarin::PROMPTS`) for each step, and its categories
 │   │   ├── mandarin/
 │   │   │   └── policy.rb         # Card rules shared by Mandarin's prompts (segmentation, reading, function words)
