@@ -53,8 +53,11 @@ module Components
       ul do
         li { "Green words are finished" }
         li { "Grey words are ones you haven't studied yet" }
+        li { "Dark words are ones you're still learning" }
         li { "A word shows its reading above it until you get it right" }
         lookup_note
+        star_note
+        pages_note
       end
     end
 
@@ -63,6 +66,26 @@ module Components
         <<~TEXT
           Tap a word to see what it means. If it's a green word you've
           forgotten, press Restudy to bring it back when you study.
+        TEXT
+      end
+    end
+
+    def star_note
+      li do
+        <<~TEXT
+          A word's popover, like its card after you answer, lets you star it
+          to look into later, or flag it if its meaning or reading looks
+          wrong. Your starred and flagged words each have a page, linked from
+          the language's map and its row on your decks page.
+        TEXT
+      end
+    end
+
+    def pages_note
+      li do
+        <<~TEXT
+          Turn the page with Back and Next, or the arrow keys. Flash remembers
+          the page you were on.
         TEXT
       end
     end

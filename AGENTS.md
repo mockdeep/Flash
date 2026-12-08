@@ -458,8 +458,9 @@ app/
 │   ├── guide_card.rb             # Still, unclickable study card for the guide page (front, choices or typed answer)
 │   ├── guide_example.rb          # Captioned figure around a guide picture
 │   ├── guide_goals.rb            # Guide #goals section: the three goal modes, milestone buttons
-│   ├── guide_reading.rb          # Guide #reading section: sample Read-tab words in each state
-│   ├── guide_levels.rb           # Guide #levels section: one card (花) through levels 1–4, the daily order and the level bar
+│   ├── guide_reading.rb          # Guide #reading section: sample Read-tab words in each state, stars and flags, turning pages
+│   ├── guide_levels.rb           # Guide #levels section: one card (花) through levels 1–4
+│   ├── guide_level_notes.rb      # Notes under the levels: daily order, waits and Keep Practicing, typing and I don't know, readings, the level bar
 │   ├── card_reading.rb           # Pronunciation/pinyin gloss (rendered inside CardFront on reveal)
 │   ├── catalog_rail_card.rb      # A catalog rail card: a public deck, or a listed source through its preview deck
 │   ├── catalog_toggle_button.rb  # Add / remove a deck or source to the catalog, given its listing path
