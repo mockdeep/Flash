@@ -89,7 +89,7 @@ module Snippets
         言わないで "not saying…".
       - A helping verb after a te-form is glossed by what it adds, in
         parentheses, with its own tense and politeness: いる "(ongoing)",
-        いました "(was ongoing) (polite)", but "(resulting state)" where the
+        いました "(was ongoing) (polite)", but "(in a state)" where the
         action is done and its result stays (知っている, 結婚している);
         しまった "(completely / regrettably)"; くれる "(as a favor to me)";
         あげる "(as a favor)"; 行きました "(going away) (polite)"; 来る
