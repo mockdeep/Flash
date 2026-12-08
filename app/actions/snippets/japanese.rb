@@ -33,9 +33,14 @@ module Snippets
     SEGMENTATION = <<~TEXT
       Segmentation rules (each word becomes a vocabulary card):
       - A verb or adjective is one word with every ending it carries, as a
-        reader meets it: 食べました, 食べなかった, 食べています,
-        食べてしまった, 食べたい, 食べさせられませんでした, 歩き出した,
-        行ける, 高かった, 高くない, 好さそう.
+        reader meets it: 食べました, 食べなかった, 食べたい, 食べて,
+        食べさせられませんでした, 食べなければ, 歩き出した, 行ける,
+        高かった, 高くない, 好さそう.
+      - A helping verb after a te-form is a word of its own, as written:
+        食べています → 食べて + います, 食べてしまった → 食べて +
+        しまった, 走って行きました → 走って + 行きました, 入れてくれる →
+        入れて + くれる, 言わないでいなさい → 言わないで + いなさい. A set
+        phrase stays whole (行ったり来たり).
       - A noun used with する is the noun and a form of する: 結婚した →
         結婚 + した. Keep a verb whole where する is fused to a single kanji
         or the noun isn't used alone (愛する, 感じる).
@@ -75,11 +80,20 @@ module Snippets
         that carry what the form adds. Give no subject, since Japanese
         doesn't say who: 食べる "to eat", 食べます "eat (polite)", 食べた
         "ate", 食べました "ate (polite)", 食べない "don't eat", 食べて
-        "eating, and…", 食べている "is eating", 食べたい "want to eat",
-        食べろ "eat! (rough)", 食べなさい "eat! (firm)", 食べさせられた "was
-        made to eat", 高かった "was expensive". Mark a ます or です form
-        "(polite)", and an honorific or humble verb "(honorific)" or
-        "(humble)".
+        "eating…", 食べたい "want to eat", 食べろ "eat! (rough)", 食べなさい
+        "eat! (firm)", 食べさせられた "was made to eat", 高かった "was
+        expensive". Mark a ます or です form "(polite)", and an honorific or
+        humble verb "(honorific)" or "(humble)".
+      - A te-form is glossed with a trailing "…", whether it joins two
+        actions or comes before a helping verb: 走って "running…",
+        言わないで "not saying…".
+      - A helping verb after a te-form is glossed by what it adds, in
+        parentheses, with its own tense and politeness: いる "(ongoing)",
+        いました "(was ongoing) (polite)", but "(resulting state)" where the
+        action is done and its result stays (知っている, 結婚している);
+        しまった "(completely / regrettably)"; くれる "(as a favor to me)";
+        あげる "(as a favor)"; 行きました "(going away) (polite)"; 来る
+        "(coming toward)".
       - Gloss a particle or other function word by its job here in
         parentheses where English has no word for it (は "(topic particle)",
         を "(object particle)"), and by the English word doing the same job
