@@ -328,7 +328,7 @@ body {
   font-family: 'DM Serif Display', var(--hanzi-font), Georgia, serif;
 }
 
-.study-page[data-font] :is(.answer-text, .study-example__front, .study-example__back, .fuzzy-find__input, .reading-snippets :is(p, h2, h3)) {
+.study-page[data-font] :is(.answer-text, .card-front__example-word, .study-example__front, .study-example__back, .fuzzy-find__input, .reading-snippets :is(p, h2, h3)) {
   font-family: Manrope, var(--hanzi-font), system-ui, sans-serif;
 }
 
@@ -863,6 +863,16 @@ body {
 
 .card-reading:empty {
   display: none;
+}
+
+.card-front__example-word {
+  margin-top: var(--spacing-xs);
+  color: var(--color-text-secondary);
+  font-size: 18px;
+}
+
+.card-front-wrapper:has(.card-reading:not(:empty)) .card-front__example-word {
+  margin-bottom: var(--spacing-sm);
 }
 
 .study-page[data-size="s"]  .card-reading { font-size: 13px; }
