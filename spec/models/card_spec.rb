@@ -97,6 +97,14 @@ RSpec.describe Card do
     end
   end
 
+  describe "#example_word" do
+    it "is nil for a flat card" do
+      card = create(:basic_card)
+
+      expect(card.example_word).to be_nil
+    end
+  end
+
   describe "content from the card's own columns" do
     it "reads the front" do
       card = create(:basic_card, front: "明白")

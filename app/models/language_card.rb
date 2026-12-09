@@ -34,6 +34,7 @@ class LanguageCard
   end
 
   delegate :headword, :reading, :back, :category, :view_count, :form, to: :entry
+  delegate :example_word, to: :entry
 
   def id = entry.card_id
 

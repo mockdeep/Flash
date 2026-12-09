@@ -8,16 +8,14 @@
 # query over the list's memberships.
 class LanguageDeck < Deck
   SCRIPTS = ["simplified", "traditional"].freeze
+  IN_LIST = "ORDER BY sense_memberships.position"
   ENTRY_COLUMNS = <<~SQL.squish
     entries.*,
-    STRING_AGG(senses.gloss, '; ' ORDER BY sense_memberships.position)
-      AS back,
-    ARRAY_AGG(senses.id ORDER BY sense_memberships.position) AS sense_ids,
-    ARRAY_TO_STRING(
-      ARRAY_AGG(senses.id ORDER BY sense_memberships.position), '-'
-    ) AS card_id,
-    (ARRAY_AGG(sense_memberships.category
-      ORDER BY sense_memberships.position))[1] AS category,
+    STRING_AGG(senses.gloss, '; ' #{IN_LIST}) AS back,
+    ARRAY_AGG(senses.id #{IN_LIST}) AS sense_ids,
+    ARRAY_TO_STRING(ARRAY_AGG(senses.id #{IN_LIST}), '-') AS card_id,
+    (ARRAY_AGG(sense_memberships.category #{IN_LIST}))[1] AS category,
+    (ARRAY_AGG(sense_memberships.example_word #{IN_LIST}))[1] AS example_word,
     MIN(COALESCE(skill_scores.correct_streak, 0)) AS correct_streak,
     MIN(COALESCE(skill_scores.view_count, 0)) AS view_count,
     MAX(skill_scores.last_correct_at) AS last_correct_at

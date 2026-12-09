@@ -56,7 +56,7 @@ module Views
                   text: card.front,
                   deck:,
                   reading: study.prompt_reading,
-                  card_id: card.id,
+                  card:,
                 ),
               )
 

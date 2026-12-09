@@ -13,6 +13,7 @@ module FactoryLanguageCards
     :reading,
     :traditional,
     :category,
+    :example_word,
     :example_front,
     :example_back,
     :distractors,
@@ -40,7 +41,10 @@ module FactoryLanguageCards
     sense = Sense.create_with(traditional: word.traditional)
       .find_or_create_by!(entry:, gloss:)
     list.sense_memberships.create!(
-      sense:, position: next_position(list), category: word.category,
+      sense:,
+      position: next_position(list),
+      category: word.category,
+      example_word: word.example_word,
     )
     add_example(sense, word)
     sense
@@ -109,6 +113,7 @@ FactoryBot.define do
     reading { nil }
     traditional { nil }
     category { "General" }
+    example_word { nil }
     example_front { nil }
     example_back { nil }
     distractors { [] }

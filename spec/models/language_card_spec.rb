@@ -80,6 +80,21 @@ RSpec.describe LanguageCard do
     expect(card.category).to eq("Nature")
   end
 
+  it "shows the word the list reads it in" do
+    card = create(:language_card, example_word: "先生")
+
+    expect(card.example_word).to eq("先生")
+  end
+
+  it "takes the word from the first sense the list holds" do
+    deck = create(:reading_deck)
+    card = create(:language_card, deck:, back: "life; birth")
+    deck.word_list.sense_memberships.order(:position).first
+      .update!(example_word: "先生")
+
+    expect(deck.card(card.id).example_word).to eq("先生")
+  end
+
   it "shows the example a member sense holds" do
     card = create(
       :language_card, example_front: "一朵花", example_back: "A flower"

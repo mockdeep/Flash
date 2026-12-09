@@ -57,6 +57,9 @@ class Card < ApplicationRecord
 
   def homograph? = false
 
+  # Only a language list sets one.
+  def example_word = nil
+
   def to_row
     {
       front:,

@@ -47,7 +47,7 @@ module Views
               id: "card-question",
               deck:,
               reading: card.reading.to_s,
-              card_id: card.id,
+              card:,
             }
             render(Components::CardFront.new(**args)) { render_word_marks }
             if editable?
