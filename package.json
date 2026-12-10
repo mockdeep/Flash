@@ -1,6 +1,7 @@
 {
   "name": "Flash",
   "private": true,
+  "type": "module",
   "engines": {
     "node": "26.14.0"
   },
