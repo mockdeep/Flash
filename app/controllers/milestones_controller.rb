@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class MilestonesController < ApplicationController
+  skip_before_action(:authenticate_user)
+  before_action(:authenticate_guest)
+
   def update
     deck = current_user.decks.find(params.expect(:deck_id))
     if deck.update(milestone_params)
