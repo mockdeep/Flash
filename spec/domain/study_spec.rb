@@ -480,6 +480,26 @@ RSpec.describe Study do
 
         expect(answers).to eq(["Paris"])
       end
+
+      it "leaves out backs sharing a gloss with the answer" do
+        deck = fuzzy_find_deck
+        almost_done_card(deck, "to sleep")
+        create(:basic_card, :done, deck:, back: "to sleep; to go to bed")
+
+        answers = described_class.new(deck:).possible_answers
+
+        expect(answers).to eq(["to sleep"])
+      end
+
+      it "keeps the answer when another back holds one of its glosses" do
+        deck = fuzzy_find_deck
+        almost_done_card(deck, "to go out; to come out")
+        create(:basic_card, :done, deck:, back: "to go out")
+
+        answers = described_class.new(deck:).possible_answers
+
+        expect(answers).to eq(["to go out; to come out"])
+      end
     end
 
     context "when in fuzzy reading mode" do
