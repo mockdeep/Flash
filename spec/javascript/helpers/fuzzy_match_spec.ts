@@ -36,6 +36,20 @@ describe("matching", () => {
     ]);
   });
 
+  it("puts answers whose typed words are whole ahead of shorter ones", () => {
+    const answers = ["to bear", "to be; yes; focus marker"];
+
+    expect(matchAnswers(answers, "to be")).
+      toStrictEqual(["to be; yes; focus marker", "to bear"]);
+  });
+
+  it("orders answers whose typed words are whole by length", () => {
+    const answers = ["to sleep; to go to bed", "to sleep"];
+
+    expect(matchAnswers(answers, "sleep")).
+      toStrictEqual(["to sleep", "to sleep; to go to bed"]);
+  });
+
   it("matches against any word in a phrase", () => {
     expect(matchAnswers(["the quick brown fox", "lazy dog"], "qu")).
       toStrictEqual(["the quick brown fox"]);
