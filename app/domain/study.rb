@@ -299,8 +299,14 @@ class Study
     deck.answer_options(except: next_card, category:)
   end
 
+  # Every back in the deck but those sharing a gloss with the answer, which
+  # would be a second right answer, as in multiple choice.
   def fuzzy_answers
-    deck.answer_options.map(&:first).uniq
+    answer = next_card.back
+    taken = glosses(answer)
+    deck.answer_options.map(&:first).uniq.reject do |back|
+      back != answer && glosses(back).intersect?(taken)
+    end
   end
 
   def fuzzy_reading_answers
