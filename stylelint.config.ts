@@ -1,3 +1,5 @@
+import type { Config } from "stylelint";
+
 export default {
   "extends": [
     "stylelint-config-recess-order",
@@ -20,4 +22,4 @@ export default {
       },
     ],
   },
-};
+} satisfies Config;

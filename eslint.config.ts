@@ -29,9 +29,7 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
-        projectService: {
-          allowDefaultProject: ["stylelint.config.mjs"],
-        },
+        projectService: true,
       },
     },
     linterOptions: {
