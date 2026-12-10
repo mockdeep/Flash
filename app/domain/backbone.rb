@@ -122,11 +122,12 @@ class Backbone
   end
 
   # A chapter's heading as its snippet carries it, numbered as the backbone
-  # says.
+  # says. A long chapter split into parts names each by the chapter and its
+  # part (IX.2), numbered by the chapter's place among the whole chapters.
   def snippet_heading(version, chapter)
     ChapterHeading.call(
       numeral: chapter,
-      position: chapters.index(chapter) + 1,
+      numbers: chapter_numbers(chapter),
       kanji: @config["chapter_numbers"] == "kanji",
       **heading(version, chapter).symbolize_keys,
     )
@@ -150,6 +151,13 @@ class Backbone
       title: "#{title} — #{label} #{version}",
       title_translation: "#{translation} — #{label_translation} #{version}",
     }
+  end
+
+  def chapter_numbers(chapter)
+    whole, *part = chapter.split(".")
+    wholes = chapters.map { it.split(".").first }.uniq
+
+    [wholes.index(whole) + 1, *part.map { Integer(it, 10) }]
   end
 
   def headings_path = @dir.join("headings.yml")

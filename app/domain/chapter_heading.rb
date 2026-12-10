@@ -4,20 +4,22 @@
 # title, numbered by its Roman numeral ("II -- Torrente de loucos") or, for a
 # backbone in a language that writes them, in kanji, after an ideographic
 # space; or its kanji number alone where the title is only that, as in an
-# original that numbers its parts.
+# original that numbers its parts. `numbers` is the chapter's place, then a
+# part's place within it where a long chapter is split, joined in kanji by
+# the particle no and in digits by a dot.
 module ChapterHeading
   KANJI_DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"].freeze
 
-  def self.call(numeral:, position:, title:, translation:, kanji: false)
+  def self.call(numeral:, numbers:, title:, translation:, kanji: false)
     return roman(numeral, title, translation) unless kanji
 
-    number = kanji_number(position)
+    number = numbers.map { kanji_number(it) }.join("の")
     if title == number
-      { heading: number, heading_translation: position.to_s }
+      { heading: number, heading_translation: numbers.join(".") }
     else
       {
         heading: "#{number}　#{title}",
-        heading_translation: "#{position} — #{translation}",
+        heading_translation: "#{numbers.join(".")} — #{translation}",
       }
     end
   end
