@@ -1,3 +1,5 @@
+import {ensure} from "helpers/ensure";
+
 const MAX_RESULTS = 5;
 
 const ATOMIC_LATIN_SUBSTITUTIONS = new Map<string, string>([
@@ -15,6 +17,7 @@ const ATOMIC_LATIN_SUBSTITUTIONS = new Map<string, string>([
 interface Match {
   answer: string;
   remaining: number;
+  unfinished: number;
 }
 
 function normalize(text: string): string {
@@ -43,18 +46,20 @@ function findPrefixWord(
   return -1;
 }
 
-function hasPrefixMatch(
+function prefixMatchWords(
   answerWords: string[],
   queryWords: string[],
-): boolean {
+): string[] | null {
+  const matched: string[] = [];
   let start = 0;
   for (const queryWord of queryWords) {
     const index = findPrefixWord(answerWords, queryWord, start);
-    if (index === -1) { return false; }
+    if (index === -1) { return null; }
+    matched.push(ensure(answerWords[index]));
     start = index + 1;
   }
 
-  return true;
+  return matched;
 }
 
 function totalChars(words: string[]): number {
@@ -65,10 +70,13 @@ function totalChars(words: string[]): number {
 
 function tryMatch(answer: string, queryWords: string[]): Match | null {
   const answerWords = normalize(answer).split(/\s+/u);
-  if (!hasPrefixMatch(answerWords, queryWords)) { return null; }
-  const remaining = totalChars(answerWords) - totalChars(queryWords);
+  const matchedWords = prefixMatchWords(answerWords, queryWords);
+  if (matchedWords === null) { return null; }
+  const typed = totalChars(queryWords);
+  const unfinished = totalChars(matchedWords) - typed;
+  const remaining = totalChars(answerWords) - typed;
 
-  return {answer, remaining};
+  return {answer, remaining, unfinished};
 }
 
 function collectMatches(answers: string[], queryWords: string[]): Match[] {
@@ -87,7 +95,8 @@ export function matchAnswers(answers: string[], rawQuery: string): string[] {
   const queryWords = query.split(/\s+/u);
   const matches = collectMatches(answers, queryWords);
   matches.sort((left, right) => {
-    return left.remaining - right.remaining;
+    return left.unfinished - right.unfinished ||
+      left.remaining - right.remaining;
   });
 
   return matches.slice(0, MAX_RESULTS).map((match) => {
