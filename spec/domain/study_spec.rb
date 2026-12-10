@@ -222,6 +222,12 @@ RSpec.describe Study do
       expect(described_class.new(deck:).prompt_reading).to be_nil
     end
 
+    it "hides a homograph's reading when its example word tells it apart" do
+      deck = twins(correct_streak: 0, example_word: "过去")
+
+      expect(described_class.new(deck:).prompt_reading).to be_nil
+    end
+
     it "shows a confirmed reading" do
       deck = create(:deck)
       card = create(:basic_card, deck:, reading: "liǎng", correct_streak: 1)
@@ -273,10 +279,11 @@ RSpec.describe Study do
   end
 
   # A language deck holding two words written alike, at the given streak.
-  def twins(correct_streak:)
+  def twins(correct_streak:, example_word: nil)
     deck = create(:reading_deck)
+    fields = { deck:, front: "过", correct_streak:, example_word: }
     ["guò", "guo"].each do |reading|
-      create(:language_card, deck:, front: "过", reading:, correct_streak:)
+      create(:language_card, **fields, reading:)
     end
     deck
   end

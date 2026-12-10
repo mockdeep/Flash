@@ -108,7 +108,7 @@ class Study
     return if reading_stage?
     return next_card.reading if reading_confirmed?
 
-    next_card.reading if next_card.homograph?
+    next_card.reading if next_card.homograph? && next_card.example_word.blank?
   end
 
   def record_answer(params)
