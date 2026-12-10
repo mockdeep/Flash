@@ -446,6 +446,61 @@ RSpec.describe Study do
       expect(study.possible_answers).not_to include("Four")
     end
 
+    context "when options show readings" do
+      def flower_study(deck, reading: "huā", **)
+        card = create(:basic_card, deck:, front: "花", reading:, **)
+        described_class.new(deck:, card_id: card.id)
+      end
+
+      def siblings(deck, fronts, category: nil)
+        fronts.each do |front|
+          create(:basic_card, deck:, front:, back: front, category:)
+        end
+      end
+
+      it "prefers decoys with as many characters as the prompt" do
+        deck = create(:deck)
+        siblings(deck, ["草", "树", "叶", "根"])
+        siblings(deck, ["花园"])
+
+        expect(flower_study(deck).possible_answers).not_to include("花园")
+      end
+
+      it "prefers the card's category among decoys of one count" do
+        deck = create(:deck)
+        siblings(deck, ["草", "树", "叶", "根"], category: "Nature")
+        siblings(deck, ["手"])
+        study = flower_study(deck, category: "Nature")
+
+        expect(study.possible_answers).not_to include("手")
+      end
+
+      it "counts a remembered decoy, which shows no reading, as matching" do
+        deck = create(:deck)
+        siblings(deck, ["花园", "草地", "树林", "叶子"])
+        study = flower_study(deck, distractors: ["rose"])
+
+        expect(study.possible_answers).to include("rose")
+      end
+
+      it "takes only the card's own decoys on a preset deck" do
+        deck = create(:deck, distractor_pool: "preset")
+        siblings(deck, ["草"])
+        study = flower_study(deck, distractors: ["rose"])
+
+        expect(study.possible_answers).not_to include("草")
+      end
+
+      it "keeps the card's category first for a card with no reading" do
+        deck = create(:deck)
+        siblings(deck, ["花园", "草地", "树林", "叶子"], category: "Nature")
+        siblings(deck, ["草"])
+        study = flower_study(deck, reading: nil, category: "Nature")
+
+        expect(study.possible_answers).not_to include("草")
+      end
+    end
+
     it "looks up no siblings when the card's distractors fill the options" do
       deck = create(:deck)
       create(:basic_card, deck:, distractors: ["A", "B", "C", "D"])
@@ -1044,7 +1099,7 @@ RSpec.describe Study do
         described_class.new(deck: card.deck)
           .answer_card(card_id: card.id, answer: "London")
 
-        expect(card.decoys).to eq([["London", nil]])
+        expect(card.decoys.map(&:first)).to eq(["London"])
       end
 
       it "adds the wrong answer to the existing distractors" do

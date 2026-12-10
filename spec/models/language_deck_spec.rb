@@ -228,13 +228,13 @@ RSpec.describe LanguageDeck do
   end
 
   describe "#answer_options" do
-    it "rejoins every entry's glosses with its reading" do
+    it "rejoins every entry's glosses with its reading and form" do
       deck = create(:reading_deck)
-      create(:language_card, deck:, back: "two;a couple", reading: "liǎng")
-      create(:language_card, deck:, back: "three", reading: "sān")
+      create(:language_card, deck:, front: "两", back: "two;a", reading: "liǎng")
+      create(:language_card, deck:, front: "三", back: "three", reading: "sān")
 
       expect(deck.answer_options)
-        .to contain_exactly(["two; a couple", "liǎng"], ["three", "sān"])
+        .to contain_exactly(["two; a", "liǎng", "两"], ["three", "sān", "三"])
     end
 
     it "leaves out the given card" do
@@ -242,7 +242,7 @@ RSpec.describe LanguageDeck do
       create(:language_card, deck:, back: "two")
       excluded = create(:language_card, deck:, back: "three")
 
-      expect(deck.answer_options(except: excluded)).to eq([["two", nil]])
+      expect(deck.answer_options(except: excluded).map(&:first)).to eq(["two"])
     end
 
     it "narrows to the words the list files under a category" do
@@ -250,7 +250,9 @@ RSpec.describe LanguageDeck do
       create(:language_card, deck:, back: "tree", category: "Nature")
       create(:language_card, deck:, back: "hand", category: "Body")
 
-      expect(deck.answer_options(category: "Nature")).to eq([["tree", nil]])
+      options = deck.answer_options(category: "Nature")
+
+      expect(options.map(&:first)).to eq(["tree"])
     end
   end
 
@@ -340,10 +342,10 @@ RSpec.describe LanguageDeck do
 
   describe "#decoy_options" do
     it "rejoins the glosses of the cards holding the senses, with readings" do
-      card = create(:language_card, back: "he; him", reading: "tā")
+      card = create(:language_card, front: "他", back: "he; him", reading: "tā")
       sense_ids = card.sense_ids.take(1)
 
-      expect(card.deck.decoy_options(sense_ids)).to eq([["he; him", "tā"]])
+      expect(card.deck.decoy_options(sense_ids)).to eq([["he; him", "tā", "他"]])
     end
 
     it "leaves out a sense the list does not hold" do

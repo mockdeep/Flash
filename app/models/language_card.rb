@@ -50,7 +50,7 @@ class LanguageCard
   def example_back = example&.translation
 
   # Cards sharing a back and reading display once.
-  def decoys = deck.decoy_options(decoy_sense_ids).uniq
+  def decoys = deck.decoy_options(decoy_sense_ids).uniq { it.first(2) }
 
   # Credit fans out to every member sense, each climbing by one but not past
   # a finished word's streak, so overlapping lists can't stack a sense's

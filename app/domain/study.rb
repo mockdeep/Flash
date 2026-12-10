@@ -255,14 +255,50 @@ class Study
   # The options as [back, reading] pairs, the reading kept with the back it
   # came with, since two words in a list can share a back.
   def multiple_choice
-    @multiple_choice ||= multiple_choice_options
+    @multiple_choice ||= multiple_choice_options.map { it.first(2) }
   end
 
   def multiple_choice_options
     options = [[next_card.back, next_card.reading]]
-    options += pick(next_card.decoys, options, 4)
-    options += category_decoys(options) if deck.generates_distractors?
+    options += count_matched? ? count_matched_decoys(options) : decoys(options)
     options.shuffle
+  end
+
+  def decoys(shown)
+    own = pick(next_card.decoys.shuffle, shown, 4)
+    return own unless deck.generates_distractors?
+
+    own + category_decoys(shown + own)
+  end
+
+  # Options showing readings let a learner count a decoy's syllables against
+  # the prompt's characters, so decoys closest in count come first, then the
+  # card's own, its category's and the rest.
+  def count_matched?
+    next_card.reading.present? && level < READING_LEVEL
+  end
+
+  def count_matched_decoys(shown)
+    ranked = ranked_decoys.sort_by { it.first(3) }.map(&:last)
+    pick(ranked, shown, 4)
+  end
+
+  def ranked_decoys
+    decoy_tiers.each_with_index.flat_map do |options, tier|
+      options.map { [count_gap(it), tier, rand, it] }
+    end
+  end
+
+  def decoy_tiers
+    own = [next_card.decoys]
+    return own unless deck.generates_distractors?
+
+    [*own, sibling_options(next_card.category), sibling_options]
+  end
+
+  # A decoy with no front, preset or remembered, shows no reading to count.
+  def count_gap((_, _, front))
+    front ? (front.length - next_card.front.length).abs : 0
   end
 
   # Each sibling lookup reads the whole list, so it runs only while slots
@@ -271,20 +307,20 @@ class Study
     slots = 5 - shown.length
     return [] unless slots.positive?
 
-    same = pick(sibling_options(next_card.category), shown, slots)
+    same = pick(sibling_options(next_card.category).shuffle, shown, slots)
     return same if same.length == slots
 
-    same + pick(sibling_options, shown + same, slots - same.length)
+    same + pick(sibling_options.shuffle, shown + same, slots - same.length)
   end
 
-  # Up to `count` options, in random order, whose backs share no gloss with
+  # Up to `count` options, in the order given, whose backs share no gloss with
   # one another or with those already shown: a decoy sharing one with the
   # answer ("absurd" against "absurd; dissipated") would be a second right
   # answer, and two sharing one ("to the" and "to the; at the") would blur
   # together.
   def pick(options, shown, count)
     taken = shown.flat_map { |back, _| glosses(back) }
-    options.shuffle.each_with_object([]) do |option, kept|
+    options.each_with_object([]) do |option, kept|
       break kept if kept.length == count
       next if glosses(option.first).intersect?(taken)
 

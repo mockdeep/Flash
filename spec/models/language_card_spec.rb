@@ -148,7 +148,7 @@ RSpec.describe LanguageCard do
     it "rejoins the backs of the owner's remembered decoys" do
       card = create(:language_card, distractors: ["London; Londres"])
 
-      expect(card.decoys).to eq([["London; Londres", nil]])
+      expect(card.decoys.map { it.first(2) }).to eq([["London; Londres", nil]])
     end
 
     it "drops a decoy whose entry left the list" do
@@ -163,7 +163,7 @@ RSpec.describe LanguageCard do
       remember(card, front: "い", back: "i")
       remember(card, front: "イ", back: "i")
 
-      expect(card.decoys).to eq([["i", nil]])
+      expect(card.decoys.map { it.first(2) }).to eq([["i", nil]])
     end
   end
 
@@ -294,11 +294,11 @@ RSpec.describe LanguageCard do
 
     it "makes the chosen back one of the card's distractors" do
       card = create(:language_card, back: "he")
-      create(:language_card, deck: card.deck, back: "she")
+      create(:language_card, deck: card.deck, front: "她", back: "she")
 
       card.record_miss!("she")
 
-      expect(card.decoys).to eq([["she", nil]])
+      expect(card.decoys).to eq([["she", nil, "她"]])
     end
 
     it "counts a repeated miss instead of adding a row" do

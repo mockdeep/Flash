@@ -35,8 +35,8 @@ class Card < ApplicationRecord
 
   def self.due_before(on) = Deck.due_before(arel_table[:correct_streak], on:)
 
-  # Each card's back with the reading of its front.
-  def self.answer_options = pluck(:back, :reading)
+  # Each card's back with the reading of its front, and the front.
+  def self.answer_options = pluck(:back, :reading, :front)
 
   def done? = correct_streak >= deck.finish_streak
 
@@ -53,7 +53,7 @@ class Card < ApplicationRecord
   def distractors = card_distractors.map(&:text)
 
   # Preset and remembered decoys are bare text, with no front to read.
-  def decoys = distractors.map { [it, nil] }
+  def decoys = distractors.map { [it, nil, nil] }
 
   def homograph? = false
 
