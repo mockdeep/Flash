@@ -192,6 +192,28 @@ RSpec.describe Backbone do
       )
     end
 
+    def parted_tale
+      tale_backbone.save_heading(b1, "III.1", title: "Três", translation: "3")
+      tale_backbone.save_heading(b1, "III.2", title: "Três", translation: "3")
+      config = YAML.load_file(backbone_copies.join("tale/backbone.yml"))
+
+      described_class.new(
+        "tale",
+        config.merge("chapter_numbers" => "kanji"),
+        dir: backbone_copies.join("tale"),
+      )
+    end
+
+    it "numbers a chapter's part after the chapter's place" do
+      expect(parted_tale.snippet_heading("B1", "III.2")[:heading])
+        .to eq("三の二　Três")
+    end
+
+    it "numbers a part's translation in digits" do
+      expect(parted_tale.snippet_heading("B1", "III.2")[:heading_translation])
+        .to eq("3.2 — 3")
+    end
+
     it "numbers a chapter by its Roman numeral" do
       expect(tale.snippet_heading("original", "II"))
         .to eq(heading: "II — Dois", heading_translation: "II — Two")
