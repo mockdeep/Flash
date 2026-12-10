@@ -12,6 +12,14 @@ RSpec.describe MilestonesController do
     deck
   end
 
+  # A demo guest's copy of a public deck, the guest logged in.
+  def guest_deck
+    public_deck = create(:deck, visibility: "public")
+    create(:basic_card, deck: public_deck)
+    post(try_catalog_path(public_deck), params: { time_zone: "UTC" })
+    Deck.last
+  end
+
   def target_params
     { deck: { goal_mode: "target", target_date: Date.current } }
   end
@@ -33,6 +41,13 @@ RSpec.describe MilestonesController do
     it "updates the deck study goal" do
       login_as(default_user)
       deck = create(:deck)
+
+      expect { update_milestone(deck, deck: { study_goal: 25 }) }
+        .to change_record(deck, :study_goal).to(25)
+    end
+
+    it "updates a guest's study goal" do
+      deck = guest_deck
 
       expect { update_milestone(deck, deck: { study_goal: 25 }) }
         .to change_record(deck, :study_goal).to(25)
