@@ -5,13 +5,13 @@ module Backbones
   # level, then reviewed. A PASS's fixes are applied and checked; a
   # REWORK's are applied, checked and reviewed again. A fix's words above
   # the level are revised like a draft's. It stops for a person when a
-  # second review still says REWORK, or when words are above the level
+  # third review still says REWORK, or when words are above the level
   # after ROUNDS revisions. Given a Start, it carries on from that draft
   # instead of drafting, applying its feedback first when it has some.
   class Write
     ROUNDS = 3
-    REVIEWS = 2
-    LAST_REWORK = "REWORK after the second review"
+    REVIEWS = 3
+    LAST_REWORK = "REWORK after the third review"
 
     # The draft, why it stopped (nil when it is done) and what happened.
     Outcome = Data.define(:draft, :trouble, :log)

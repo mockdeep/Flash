@@ -130,10 +130,17 @@ RSpec.describe Backbones::Write do
       expect(outcome).to be_done
     end
 
-    it "stops when the second review still says REWORK" do
-      outcome = write(draft("A."), draft("A."), reviews: [rework, rework])
+    it "is done when the third review passes" do
+      drafts = [draft("A."), draft("A."), draft("A casa.")]
 
-      expect(outcome.trouble).to eq("REWORK after the second review")
+      expect(write(*drafts, reviews: [rework, rework, pass])).to be_done
+    end
+
+    it "stops when the third review still says REWORK" do
+      drafts = Array.new(3) { draft("A.") }
+      outcome = write(*drafts, reviews: [rework, rework, rework])
+
+      expect(outcome.trouble).to eq("REWORK after the third review")
     end
 
     it "revises a fix that brings back a word taken out" do
