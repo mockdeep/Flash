@@ -87,7 +87,7 @@ shorter one within level (石猴). The chapter number links the versions.
 
 Per draft: write → check vocabulary → revise until clean (up to three
 rounds) → fresh review → apply fixes within level → check again. A REWORK
-verdict gets a second review. **Always end on a review**: the first script
+verdict gets another review, up to three in all. **Always end on a review**: the first script
 applied the last review's fixes but never re-reviewed them, so six drafts
 looked worse than they were.
 
