@@ -6,7 +6,8 @@ module Backbones
   # REWORK's are applied, checked and reviewed again. A fix's words above
   # the level are revised like a draft's. It stops for a person when a
   # second review still says REWORK, or when words are above the level
-  # after ROUNDS revisions.
+  # after ROUNDS revisions. Given a Start, it carries on from that draft
+  # instead of drafting, applying its feedback first when it has some.
   class Write
     ROUNDS = 3
     REVIEWS = 2
@@ -15,30 +16,49 @@ module Backbones
     # The draft, why it stopped (nil when it is done) and what happened.
     Outcome = Data.define(:draft, :trouble, :log)
 
+    # A draft to carry on from, and feedback to apply to it first (or nil).
+    Start = Data.define(:draft, :feedback)
+
     class Outcome
       def done? = trouble.nil?
     end
 
     def self.call(...) = new(...).call
 
-    def initialize(backbone, level, chapter, lemmas:)
+    def initialize(backbone, level, chapter, lemmas:, start: nil)
       @backbone = backbone
       @level = level
       @chapter = chapter
       @lemmas = lemmas
+      @start = start
       @log = []
     end
 
     def call
-      draft = Draft.call(@backbone, @level, @chapter)
-      note("Drafted", draft.text)
-      draft, trouble = within_level(draft)
+      draft, trouble = within_level(first_draft)
       return outcome(draft, trouble) if trouble
 
       reviewed(draft, 1)
     end
 
     private
+
+    def first_draft
+      return drafted unless @start
+
+      draft = @start.draft
+      note("Resumed", draft.text)
+      feedback = @start.feedback
+      return draft unless feedback
+
+      revise(draft, feedback, "Applied the last review")
+    end
+
+    def drafted
+      draft = Draft.call(@backbone, @level, @chapter)
+      note("Drafted", draft.text)
+      draft
+    end
 
     def reviewed(draft, count)
       review = review(draft, count)

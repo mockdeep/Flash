@@ -72,7 +72,8 @@ module Backbones
       backbone.trouble_path(level, chapter).write(<<~TEXT)
         # #{chapter} #{level.code}: #{outcome.trouble}
 
-        Title: #{heading(draft)}
+        Title: #{draft.title}
+        Translation: #{draft.translation}
 
         #{outcome.log.join("\n")}
       TEXT
