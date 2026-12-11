@@ -98,6 +98,13 @@ RSpec.describe Backbones::Run do
       expect(run("III.2", "B1").last).to eq("  III.2 B1: Rua (Street)")
     end
 
+    it "heads a first part its own way" do
+      backbone = parted(nil)
+      run("III.1", "B1")
+
+      expect(backbone.heading("B1", "III.1")).to include("title" => "Casa")
+    end
+
     it "heads a later part its own way until its first part has a heading" do
       backbone = parted(nil)
       run("III.2", "B1")
