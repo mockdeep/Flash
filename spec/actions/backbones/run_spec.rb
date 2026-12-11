@@ -24,6 +24,24 @@ RSpec.describe Backbones::Run do
     backbone
   end
 
+  # The fixture backbone with a chapter III split into two parts, the first
+  # already written at B1 under the heading given.
+  def parted(first = { "title" => "Rua", "translation" => "Street" })
+    backbone = tale
+    dir = backbone_copies.join("tale")
+    headings = YAML.load_file(dir.join("headings.yml")).merge(
+      "III.1" => original_heading.merge("B1" => first).compact_blank,
+      "III.2" => original_heading,
+    )
+    dir.join("headings.yml").write(headings.to_yaml)
+    ["III.1", "III.2"].each { backbone.original_path(it).write("A rua.\n") }
+    backbone
+  end
+
+  def original_heading
+    { "original" => { "title" => "Três", "translation" => "3" } }
+  end
+
   def stuck = tale(text: "A velha rua.")
   def run(*) = described_class.call("tale", *)
   def text(backbone, chapter) = backbone.text_path(a1(backbone), chapter).read
@@ -65,6 +83,26 @@ RSpec.describe Backbones::Run do
       headings = ["  II B1: Casa (House)", "  II A1: Casa (House)"]
 
       expect(run.last(2)).to eq(headings)
+    end
+
+    it "heads a later part with its first part's heading" do
+      backbone = parted
+      run("III.2", "B1")
+
+      expect(backbone.heading("B1", "III.2")).to include("title" => "Rua")
+    end
+
+    it "lists a later part under its first part's heading" do
+      parted
+
+      expect(run("III.2", "B1").last).to eq("  III.2 B1: Rua (Street)")
+    end
+
+    it "heads a later part its own way until its first part has a heading" do
+      backbone = parted(nil)
+      run("III.2", "B1")
+
+      expect(backbone.heading("B1", "III.2")).to include("title" => "Casa")
     end
 
     it "lists no headings when it wrote none" do
