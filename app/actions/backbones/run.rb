@@ -9,6 +9,8 @@ module Backbones
   # or couldn't start, then the headings it proposed. A blank chapter or
   # level means all of them.
   module Run
+    HEADING = ["title", "translation"].freeze
+
     def self.call(name, chapter = nil, level = nil)
       backbone = Backbone.find(name)
       lemmas = Lemmas.in(backbone.language)
@@ -51,20 +53,31 @@ module Backbones
       log_path(backbone, level, chapter).write(outcome.log.join("\n"))
       return stopped(backbone, level, chapter, outcome) unless outcome.done?
 
-      draft = outcome.draft
-      written(backbone, level, chapter, draft)
-      headings << "#{chapter} #{level.code}: #{heading(draft)}"
+      heading = written(backbone, level, chapter, outcome.draft)
+      headings << "#{chapter} #{level.code}: #{heading}"
       "#{chapter} #{level.code}: written"
     end
 
+    # Saves the text and its heading, which for a later part of a split
+    # chapter is its first part's, so the parts read as one chapter.
     def self.written(backbone, level, chapter, draft)
       write(backbone.text_path(level, chapter), draft.text)
-      title = draft.title
-      translation = draft.translation
+      title, translation =
+        part_heading(backbone, level, chapter)&.values_at(*HEADING) ||
+        [draft.title, draft.translation]
       backbone.save_heading(level, chapter, title:, translation:)
+      "#{title} (#{translation})"
     end
 
-    def self.heading(draft) = "#{draft.title} (#{draft.translation})"
+    # The heading of a later part's first part at the level, once it has
+    # one; nil for a whole chapter or a first part.
+    def self.part_heading(backbone, level, chapter)
+      whole, part = chapter.split(".")
+      return if part.nil?
+
+      first = backbone.chapters.find { it.split(".").first == whole }
+      backbone.heading(level.code, first) unless first == chapter
+    end
 
     def self.stopped(backbone, level, chapter, outcome)
       draft = outcome.draft

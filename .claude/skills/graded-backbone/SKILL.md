@@ -209,7 +209,8 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   titles is headed by the number alone.
 - **Split a long chapter** into parts at scene breaks with keys like
   `IX.1`, `IX.2` in `headings.yml` (and file names); every version splits
-  at the same places, and the parts are headed 九の一, 九の二.
+  at the same places, and the parts are headed 九の一, 九の二. A run gives
+  each later part its first part's title at that level.
 - **The check splits the text first**, through the Japanese segmenter, and
   keeps each sentence's cut and each word's base forms in `tmp/segments/`
   and `tmp/lemmas/`. After any change to the splitting or base-form rules,
