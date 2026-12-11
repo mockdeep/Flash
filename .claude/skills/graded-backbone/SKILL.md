@@ -166,6 +166,12 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   `bin/rails "call[Backbones::CheckReport,<name>,<level>,<chapter>]"`
   (leave the level or chapter blank for all): the words above the level by
   base form, with the lowest level that lists each.
+- **Measure coverage** with
+  `bin/rails "call[Backbones::Coverage,<name>,<level>]"`: how many of the
+  level's list words each version uses, what each loses against the one
+  above, and by category. Run it on the lowest level once its texts are
+  written: a big loss there means the lowest version cut words its
+  learners could read.
 - **Write** the missing texts with
   `bin/rails "call[Backbones::Run,<name>,<chapter>,<level>]"`. It runs the
   loop above for each text, top-down, and ends with the headings it wrote,
