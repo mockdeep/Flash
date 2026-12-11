@@ -50,13 +50,30 @@ module Views
         end
       end
 
+      # The decks and sources load once for every rail, so their owners,
+      # lists and sources load once too.
       def render_deck_sections
+        decks = Deck.publicly_visible.ordered.with_entry_counts.to_a
+        sources = Source.listed.with_entry_counts.to_a
+
         deck_sections.each do |deck_section|
-          map_path = map_path(deck_section)
-          render(Components::DeckRail.new(deck_section:, map_path:)) do
-            rail_entries(deck_section).each do |deck, source|
-              render(Components::CatalogRailCard.new(deck:, source:))
-            end
+          entries = rail_entries(
+            deck_section.pick(decks),
+            deck_section.pick_sources(sources),
+          )
+          render_rail(deck_section, entries)
+        end
+      end
+
+      def render_rail(deck_section, entries)
+        rail = Components::DeckRail.new(
+          deck_section:,
+          card_count: entries.size,
+          map_path: map_path(deck_section),
+        )
+        render(rail) do
+          entries.each do |deck, source|
+            render(Components::CatalogRailCard.new(deck:, source:))
           end
         end
       end
@@ -69,11 +86,10 @@ module Views
 
       # Public decks and listed sources, by name; a source shows through its
       # preview deck.
-      def rail_entries(deck_section)
-        decks = deck_section.decks.ordered.with_entry_counts.map { [it, nil] }
-        sources =
-          deck_section.sources.with_entry_counts.map { [it.preview_deck, it] }
-        (decks + sources).sort_by { |deck, _| deck.name }
+      def rail_entries(decks, sources)
+        entries =
+          decks.map { [it, nil] } + sources.map { [it.preview_deck, it] }
+        entries.sort_by { |deck, _| deck.name }
       end
 
       def member? = current_user.logged_in? && !current_user.guest?
