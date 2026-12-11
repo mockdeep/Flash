@@ -35,6 +35,15 @@ rule, and each level's guidelines say how much of the story it keeps (every
 beat and the asides at the top, only the events the chapter turns on at the
 bottom). The writer ignored word targets anyway.
 
+**Don't cut the bottom level too far.** The lowest level is where a
+backbone teaches its level list's everyday words, and those live in the
+scenes a short version cuts. 銀河鉄道の夜's first N5, told to keep "only
+the few events the chapter turns on", came out at 38% of the original and
+dropped 96 N5 words its N4 used (名前, ドア, 雨, お願いします, ちょっと).
+Rewritten to "keep every scene the N4 version has, said simply", it came
+out at 61% and won back most of them. Measure the lowest level with
+Coverage once it is written.
+
 **Headings:** the original keeps its real chapter titles (回目), translated
 literally; modern to HSK 4 use 第N回 plus a short title (石猴出世); HSK 3–1 a
 shorter one within level (石猴). The chapter number links the versions.
@@ -169,7 +178,12 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   Most stops settle this way. When one stops again, read its
   `.trouble.md`, fix the `.draft.txt` by hand, and resume with `fixed` as
   a fourth argument, so the fixes get a check and a fresh review. The next
-  run carries on below it.
+  run carries on below it. Never save a stopped draft as the text by hand:
+  one that stopped on its words was never reviewed at all.
+- **Check the notes' wordings against the lists.** A plain wording the
+  notes give the writer (若い男の人 for the tutor) must itself be within
+  every level it is meant for, as the segmenter cuts it: 男の人 is one
+  word, and it wasn't on any list, which stopped two drafts.
 - **Level guidelines** live in `backbone.yml`, so tighten them there when the
   reviews keep raising the same thing, rather than fixing every draft.
 
@@ -201,8 +215,13 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   for (考える, 門, 光, 見える), so expect to finish drafts by hand and to
   settle a few more story words for the plot's key actions.
 - **Spell as the lists do.** Writers slip into kana for words the lists
-  write in kanji (わかる for 分かる), and idioms the check reads as unlisted
-  words (目にあう); both read as above the level.
+  write in kanji (わかる for 分かる, だれ for 誰, うれしい for 嬉しい), and
+  idioms the check reads as unlisted words (目にあう); both read as above
+  the level. Fix the spelling by hand rather than resuming.
+- **Children's speech trips N5.** Casual endings that sound basic sit at
+  N4 (かな, ん as in んだ, いや, ですから, だろう, よう), and the writer
+  reaches for them whenever children talk. Expect to reword them at N5
+  (だから for ですから, a plain question for かな).
 - **Reviewers suggest words above the level**, ones they take to be basic
   (門 or 誰も at N5). Check each suggestion against the list before
   applying it.
