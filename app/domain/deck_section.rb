@@ -67,6 +67,11 @@ class DeckSection
     loaded.select { it.type == FAMILIES.key(name) }
   end
 
+  # Its sources among ones already loaded, as #pick does for decks.
+  def pick_sources(loaded)
+    loaded.select { it.word_list.language == language }
+  end
+
   # The deck to study next here: one still short of today's goal with a
   # card left to study today. A language's follows its reading map; Basic's
   # are taken by name.

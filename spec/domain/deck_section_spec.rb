@@ -172,6 +172,16 @@ RSpec.describe DeckSection do
     end
   end
 
+  describe "#pick_sources" do
+    it "picks a language's sources" do
+      source = create(:source)
+      create(:source, word_list: create(:word_list, language: "pt"))
+      section = described_class.for(Deck.none, sources: Source.all).first
+
+      expect(section.pick_sources(Source.all)).to eq([source])
+    end
+  end
+
   describe "#first_unmet" do
     it "skips a deck with nothing to study" do
       create(:deck, name: "Alpha")
