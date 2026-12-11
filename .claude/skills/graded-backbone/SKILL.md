@@ -163,10 +163,13 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   for the user to look over. It is long (about ten minutes a text), so run
   it in the background or overnight; a usage-limit stop loses only the text
   in hand.
-- **Settle a stopped draft** from its `.trouble.md`: fix the `.draft.txt`
-  (check it, and give it a fresh review if the fix is more than a word or
-  two), save it as the text, put its heading in `headings.yml`, and delete
-  both files; the next run carries on below it.
+- **Settle a stopped draft** with
+  `bin/rails "call[Backbones::Resume,<name>,<chapter>,<level>]"`: the loop
+  again from the stopped draft, after applying the REWORK it stopped on.
+  Most stops settle this way. When one stops again, read its
+  `.trouble.md`, fix the `.draft.txt` by hand, and resume with `fixed` as
+  a fourth argument, so the fixes get a check and a fresh review. The next
+  run carries on below it.
 - **Level guidelines** live in `backbone.yml`, so tighten them there when the
   reviews keep raising the same thing, rather than fixing every draft.
 

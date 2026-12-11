@@ -31,6 +31,19 @@ RSpec.describe Backbones::Write do
     described_class.call(backbone, backbone.level("A1"), "I", lemmas:)
   end
 
+  # Carries on from "A casa.", applying the feedback given first.
+  def resume(feedback, *drafts, reviews:)
+    backbone = tale_backbone
+    tale_list("A1", "casa", "a")
+    tale_list("B1")
+    answer(drafts, reviews, 0)
+    lemmas = Lemmas.new(Backbone::CACHE.join("lemmas.json"), language: "pt")
+    casa = Backbones::Draft::Text.new(**draft("A casa."))
+    start = described_class::Start.new(draft: casa, feedback:)
+
+    described_class.call(backbone, backbone.level("A1"), "I", lemmas:, start:)
+  end
+
   def writer_prompts
     llm.calls.reject { lemma_call?(it) || review_call?(it) }
       .map { JSON.parse(it.prompt) }
@@ -133,6 +146,25 @@ RSpec.describe Backbones::Write do
       drafts = [draft("A."), draft("A rua."), draft("A casa velha.")]
 
       expect(text_of(*drafts, reviews: [rework, pass])).to eq("A casa velha.")
+    end
+
+    it "carries on from a draft it is given" do
+      outcome = resume(nil, reviews: [pass])
+
+      expect(outcome.log.first).to eq("Resumed")
+    end
+
+    it "drafts nothing when it carries on from a draft" do
+      resume(nil, reviews: [pass])
+
+      expect(writer_prompts).to be_empty
+    end
+
+    it "applies feedback to the draft it carries on from" do
+      resume({ problems: [problem] }, draft("A casa."), reviews: [pass])
+      problems = [problem.stringify_keys]
+
+      expect(writer_prompts.first["feedback"]).to eq("problems" => problems)
     end
 
     it "checks again without revising when forms went unanswered" do
