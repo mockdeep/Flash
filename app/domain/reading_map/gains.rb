@@ -14,15 +14,14 @@ module ReadingMap
       FROM (VALUES %<pairs>s) AS pairs(from_id, to_id)
       JOIN LATERAL (
         SELECT MIN(COALESCE(skill_scores.correct_streak, 0)) AS streak,
-          BOOL_AND(taught.id IS NOT NULL) AS taught
-        FROM sense_memberships held
+          BOOL_AND(taught.sense_id IS NOT NULL) AS taught
+        FROM (#{CardSenses.sql("pairs.to_id")}) held
         JOIN senses ON senses.id = held.sense_id
         LEFT JOIN skill_scores ON skill_scores.sense_id = senses.id
           AND skill_scores.user_id = :user_id
           AND skill_scores.skill = 'reading'
-        LEFT JOIN sense_memberships taught ON taught.sense_id = held.sense_id
-          AND taught.word_list_id = pairs.from_id
-        WHERE held.word_list_id = pairs.to_id
+        LEFT JOIN (#{CardSenses.sql("pairs.from_id")}) taught
+          ON taught.sense_id = held.sense_id
         GROUP BY senses.entry_id
       ) entries ON TRUE
       GROUP BY pairs.from_id, pairs.to_id

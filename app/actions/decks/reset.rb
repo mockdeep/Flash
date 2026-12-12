@@ -24,7 +24,7 @@ module Decks
       SkillScore.where(
         user_id: deck.user_id,
         skill: deck.skill,
-        sense_id: deck.word_list.senses.select(:id),
+        sense_id: CardSenses.senses(deck.word_list_id).select(:id),
       ).delete_all
     end
   end

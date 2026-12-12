@@ -8,14 +8,14 @@
 # query over the list's memberships.
 class LanguageDeck < Deck
   SCRIPTS = ["simplified", "traditional"].freeze
-  IN_LIST = "ORDER BY sense_memberships.position"
+  IN_LIST = "ORDER BY card_senses.position"
   ENTRY_COLUMNS = <<~SQL.squish
     entries.*,
     STRING_AGG(senses.gloss, '; ' #{IN_LIST}) AS back,
     ARRAY_AGG(senses.id #{IN_LIST}) AS sense_ids,
     ARRAY_TO_STRING(ARRAY_AGG(senses.id #{IN_LIST}), '-') AS card_id,
-    (ARRAY_AGG(sense_memberships.category #{IN_LIST}))[1] AS category,
-    (ARRAY_AGG(sense_memberships.example_word #{IN_LIST}))[1] AS example_word,
+    (ARRAY_AGG(card_senses.category #{IN_LIST}))[1] AS category,
+    (ARRAY_AGG(card_senses.example_word #{IN_LIST}))[1] AS example_word,
     MIN(COALESCE(skill_scores.correct_streak, 0)) AS correct_streak,
     MIN(COALESCE(skill_scores.view_count, 0)) AS view_count,
     MAX(skill_scores.last_correct_at) AS last_correct_at
@@ -26,7 +26,7 @@ class LanguageDeck < Deck
   SQL
   SIMPLIFIED_FORM = Arel.sql("entries.headword")
   TRADITIONAL_FORM = Arel.sql("COALESCE(senses.traditional, entries.headword)")
-  LIST_ORDER = Arel.sql("MIN(sense_memberships.position)")
+  LIST_ORDER = Arel.sql("MIN(card_senses.position)")
   STREAK = Arel.sql("MIN(COALESCE(skill_scores.correct_streak, 0))")
   LAST_CORRECT = Arel.sql("MAX(skill_scores.last_correct_at)")
 
@@ -113,9 +113,8 @@ class LanguageDeck < Deck
   end
 
   def list_entries
-    Entry.joins(senses: :sense_memberships)
+    Entry.joins(:senses).joins(CardSenses.join(word_list_id))
       .joins(self.class.sanitize_sql_array([SCORES_JOIN, { user_id:, skill: }]))
-      .where(sense_memberships: { word_list_id: })
       .group("entries.id", shown_form)
       .select(ENTRY_COLUMNS, shown_form.as("form"))
   end
