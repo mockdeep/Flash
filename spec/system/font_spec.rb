@@ -29,12 +29,12 @@ RSpec.describe "study font" do
     deck
   end
 
-  def open_card_menu
-    click_on("Card options")
+  def open_menu
+    click_on("Font")
   end
 
   def pick_font(font)
-    within(".card-front__menu") { find("[data-font='#{font}']").click }
+    within(".study-menu__panel") { find("[data-font='#{font}']").click }
   end
 
   it "applies the hei default on a hanzi deck" do
@@ -43,9 +43,9 @@ RSpec.describe "study font" do
     expect(page).to have_css(".study-page[data-font='hei']")
   end
 
-  it "applies a font picked from the kebab menu" do
+  it "applies a font picked from the menu" do
     visit_hanzi_study_page
-    open_card_menu
+    open_menu
 
     pick_font("kai")
 
@@ -54,7 +54,7 @@ RSpec.describe "study font" do
 
   it "applies the semantic radicals font" do
     visit_hanzi_study_page
-    open_card_menu
+    open_menu
 
     pick_font("semantic")
 
@@ -63,7 +63,7 @@ RSpec.describe "study font" do
 
   it "persists the selected font across page reloads" do
     deck = visit_hanzi_study_page
-    open_card_menu
+    open_menu
     pick_font("song")
 
     visit(deck_study_path(deck))
@@ -72,7 +72,7 @@ RSpec.describe "study font" do
   end
 
   def pick_random_and_read_font
-    open_card_menu
+    open_menu
     pick_font("random")
     find(".study-page")["data-font"]
   end
@@ -86,12 +86,10 @@ RSpec.describe "study font" do
     expect(page).to have_css(".study-page[data-font='#{asked}'] .answer-row")
   end
 
-  it "omits the font section on a deck without hanzi", :aggregate_failures do
+  it "offers no font menu on a deck without hanzi" do
     visit_latin_study_page
-    open_card_menu
 
-    expect(page).to have_css(".card-front__menu", text: /text size/i)
-    expect(page).to have_no_css(".card-front__menu [data-font]", visible: :all)
+    expect(page).to have_no_button("Font")
   end
 
   it "does not tag the study frame with a font on a deck without hanzi" do
