@@ -16,7 +16,6 @@ module Components
         h2(class: "card-front", id: @id) { @text }
         render_example_word
         render_reading
-        render(Components::CardMenu.new(deck: @deck))
         yield if block_given?
       end
     end
@@ -24,15 +23,9 @@ module Components
     private
 
     def wrapper_data
-      data = {
-        controller: "disclosure",
-        action:
-          "click@window->disclosure#handleDocClick " \
-          "keydown@window->disclosure#handleEsc",
-      }
-      return data if @card.nil?
+      return {} if @card.nil?
 
-      data.merge(font_target: "card", card_id: @card.id)
+      { font_target: "card", card_id: @card.id }
     end
 
     # Which of a kanji's readings the card asks for: the word it is read in.

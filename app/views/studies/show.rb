@@ -22,8 +22,7 @@ module Views
           data: study_page_data_with_hanzi,
         ) do
           render_header
-
-          render(Components::StudyTabs.new) if reading?
+          render_study_bar
 
           turbo_frame_tag("study", class: "study-frame") do
             if deck.cards_count.zero?
@@ -84,6 +83,14 @@ module Views
         end
 
         h1 { with_translation(deck.name, deck.name_translation) }
+      end
+
+      # The settings keep their place whether or not there are tabs beside it.
+      def render_study_bar
+        div(class: "study-bar") do
+          render(Components::StudyTabs.new) if reading?
+          render(Components::StudySettings.new(deck:))
+        end
       end
 
       # An all-due-cards goal ends when the cards do, so the note for an

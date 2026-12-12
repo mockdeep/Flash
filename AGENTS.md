@@ -203,7 +203,7 @@ end
 - `demo-banner.css` - Demo-mode banner
 - `dialog.css` - Modal dialog component styles (`.dialog`, `.dialog__header`, etc.)
 - `edit-card.css` - Edit card trigger button and form layout within the dialog (also the study-goal dialog's four goal-mode forms, toggled with `:has()`)
-- `flash.css` - Study/flashcard core (card front + kebab menu, star and flag (`.card-flag`, `.flag-popover`, `.flag-form`), answers grid, `.card-reading`, the Study | Read `.study-tabs` and `.reading-snippet` on the Read tab, with its lookup popovers and their star, flag and Restudy button, and its `.reading-pages` Back / Next row)
+- `flash.css` - Study/flashcard core (card front, the settings menus (`.study-settings`, `.study-menu`) in the `.study-bar` beside the tabs, star and flag (`.card-flag`, `.flag-popover`, `.flag-form`), answers grid, `.card-reading`, the Study | Read `.study-tabs` and `.reading-snippet` on the Read tab, with its lookup popovers and their star, flag and Restudy button, and its `.reading-pages` Back / Next row)
 - `layout.css` - Header, footer, navigation, and the header's account menu (`.account-menu`)
 - `music-study.css` - Mic-driven music study UI
 - `price-display.css` - `.price-display` component
@@ -232,7 +232,7 @@ end
 - `Pairing` - Join between a Front `item` and a Back `paired_item` (one row per gloss).
 - `ItemDistractor` - Join marking a Back item as a preset distractor for a Front `item`. The language-side counterpart of `CardDistractor`.
 - `CardDistractor` - A wrong-answer option owned directly by a flat card (uploaded presets and remembered study misses). Unique on `[card_id, text]`.
-- `Deck` (STI base) - A study form. `belongs_to :user` and `belongs_to :word_list` — required *unless* `flat_cards?`, forbidden *if* it is (the presence/absence pair is what keeps the two content models apart). `has_many :snippets` through the word_list, oldest first (none on flat decks). Flat families own a `name` column (unique per user); language decks delegate `name` to the word_list, and the `ordered` scope COALESCEs the two. A deck over a source covers the whole source (`User#reading_deck_over`), its Read tab paging through every snippet. A user has one deck per word_list. Has `visibility` (`"public"` / `"private"`), `round` (default 1, current study round), `source_deck_id` (the deck a Basic/Music catalog copy came from), `distractor_pool` (`"category"` / `"preset"` / `"none"`, NOT NULL — set by the importer), `ordered`, `study_goal`, `last_studied_at`, nullable `share_token`, `script` (`"simplified"` / `"traditional"`, assigned `"simplified"` by the model and read only by language decks; a Mandarin deck's is picked in the card menu's Characters section, `Components::ScriptOptions` → `DeckScriptsController#update`, which reloads the study page), and `goal_mode` (`"none"` / `"session"` / `"target"` / `"due"`) with its target (`target_date`, and on a deck over a text an optional `target_snippet` — "finish the deck, or up to a chapter, by date"; see Target Dates). In `"none"` mode the study page shows a plain "N completed today" count with a "set goal" button instead of the progress bar, and never shows the milestone. In `"due"` mode ("All due cards") the goal is every card in today's study pool, new ones included: `StudyDay#study_goal` is the day's count plus `Deck#due_count` (the pool's size), so the bar fills as right answers send cards into their waits. It is met once the pool is empty, where the come-back-later or Deck Finished note stands in for the milestone, which never shows.
+- `Deck` (STI base) - A study form. `belongs_to :user` and `belongs_to :word_list` — required *unless* `flat_cards?`, forbidden *if* it is (the presence/absence pair is what keeps the two content models apart). `has_many :snippets` through the word_list, oldest first (none on flat decks). Flat families own a `name` column (unique per user); language decks delegate `name` to the word_list, and the `ordered` scope COALESCEs the two. A deck over a source covers the whole source (`User#reading_deck_over`), its Read tab paging through every snippet. A user has one deck per word_list. Has `visibility` (`"public"` / `"private"`), `round` (default 1, current study round), `source_deck_id` (the deck a Basic/Music catalog copy came from), `distractor_pool` (`"category"` / `"preset"` / `"none"`, NOT NULL — set by the importer), `ordered`, `study_goal`, `last_studied_at`, nullable `share_token`, `script` (`"simplified"` / `"traditional"`, assigned `"simplified"` by the model and read only by language decks; a Mandarin deck's is picked from the study page's Characters menu, `Components::ScriptOptions` → `DeckScriptsController#update`, which reloads the study page), and `goal_mode` (`"none"` / `"session"` / `"target"` / `"due"`) with its target (`target_date`, and on a deck over a text an optional `target_snippet` — "finish the deck, or up to a chapter, by date"; see Target Dates). In `"none"` mode the study page shows a plain "N completed today" count with a "set goal" button instead of the progress bar, and never shows the milestone. In `"due"` mode ("All due cards") the goal is every card in today's study pool, new ones included: `StudyDay#study_goal` is the day's count plus `Deck#due_count` (the pool's size), so the bar fills as right answers send cards into their waits. It is met once the pool is empty, where the come-back-later or Deck Finished note stands in for the milestone, which never shows.
 - `Card` (STI base) - `belongs_to :deck`, `belongs_to :item` (nullable — flat cards have none), `belongs_to :source_card` (catalog-copy provenance). `has_many :card_distractors`. Owns the content columns and the progress counters (`correct_count`, `correct_streak`, `view_count`, plus `last_correct_at`, which language decks keep on `skill_scores` alongside the same counters), and holds the score handle (`record_correct!`, `record_miss!`, `record_view!`). `normalizes :back` is the single back-joining rule. Unique on `[deck_id, front]` where `front` is present.
 - `StudyDay` - Right answers a deck had on one day (`studied_on`, in the owner's time zone), unique on `[deck_id, studied_on]`. `completed_count` counts the current batch and drives the progress bar; the milestone's "Keep Going" starts a new batch by resetting it to 0 (and, under a target date, sizing the batch to lower tomorrow's goal by one). `goal` holds the day's goal worked out from a target date (nil without one; `#study_goal` falls back to the deck's). `deck.study_days.today` finds or creates the row.
 - `Subscription` - Payment/subscription info, belongs to user.
@@ -283,7 +283,7 @@ link_to("My Link", some_path, data:)
 - `Space` - Next card after answering; Next Deck / Reset All Goals on the milestone
 - `Esc` - I don't know on a typed-answer card; Done for Now on the milestone
 - `k` - Keep Going on the milestone (starts a new batch on the same deck; demo too); Keep Practicing on the come-back-tomorrow note
-- `[` / `]` - Decrease / increase study text size (card-front kebab menu)
+- `[` / `]` - Decrease / increase study text size (the Text size menu beside the Study | Read tabs)
 - `←` / `→` - Turn the Read tab's page back / on
 - `e` - Open the edit-card dialog during study
 - `s` - Star / unstar the word after answering (language decks)
@@ -452,8 +452,7 @@ app/
 │   ├── account_menu.rb           # Header username and its popover: Account, Subscription, switch to another account signed in on the device, Add Account, Log Out (All)
 │   ├── base.rb                   # Base component (supporter_badge / music_badge / texts_badge / catalog_badge / translation / with_translation)
 │   ├── card_flag.rb              # The answered card's flag beside its star: a popover with a note to send, or the sent note and Withdraw
-│   ├── card_front.rb             # Study card-front box + kebab menu; renders the reading gloss inside it
-│   ├── card_menu.rb              # Card-front kebab menu (study text sizes; on Mandarin decks fonts and characters)
+│   ├── card_front.rb             # Study card-front box; renders the reading gloss inside it
 │   ├── card_preview.rb           # 5-card preview block (shared by catalog and share preview)
 │   ├── map_controls.rb           # The reading map's Zoom out / Zoom in / Recenter buttons and their hotkeys
 │   ├── map_drawing.rb            # The reading map's SVG: ring lines and the lines between nodes
@@ -500,11 +499,13 @@ app/
 │   ├── reading_word.rb           # A Read-tab word's button with its reading over it (Japanese: kana over each run of kanji, `Furigana`): opens its popover, records a view, tells the flag which word it is
 │   ├── snippet_reading.rb        # Read tab text, one `ReadingPages` page in the `reading` frame: the source's credit on the first page, then the page word by word, each marked by its reading SkillScore (new / missed / done); lookup popovers (Restudy once a word is done)
 │   ├── reading_page_links.rb     # A Read-tab page's Back / Next links (arrow-key hotkeys) around "Page N of M"
-│   ├── script_options.rb         # Card menu's Characters section: Simplified / Traditional, saved to the deck
+│   ├── script_options.rb         # The Characters menu's choices: Simplified / Traditional, saved to the deck
 │   ├── star_button.rb            # A word's star, on the answered card (top left, `s`), in a Read-tab popover or on the starred words page: star / unstar its headword
 │   ├── source_credit.rb          # A source's link (when it has one) · its license
 │   ├── source_description.rb     # A source's description, when it has one
 │   ├── source_license.rb         # A source's license name, linked to its terms when it has them
+│   ├── study_menu.rb             # One study setting: a button showing what is picked, opening its menu of choices
+│   ├── study_settings.rb         # The study page's settings beside the Study | Read tabs: text size, and on Mandarin decks font and characters, each a `StudyMenu`
 │   ├── study_tabs.rb             # Study | Read radios (CSS `:has()` toggles study frame vs. text)
 │   ├── table.rb                  # `.table` pattern; block fills each row via `table.cell`
 │   ├── target_goal_fields.rb     # Target-date fields (whole deck or up to a chapter, and the date) + today's goal and Recalculate
@@ -700,7 +701,7 @@ app/
 │   │   ├── music_study_controller.ts # Mic capture + RAF loop + sequence-state-machine glue
 │   │   ├── music_study_helpers.ts    # Helpers for music_study_controller
 │   │   ├── reading_map_controller.ts # Reading map: zoom steps that keep the middle steady, and scrolling to the starting node on load and on Recenter
-│   │   ├── text_size_controller.ts   # Study text-size kebab menu (persists to localStorage)
+│   │   ├── text_size_controller.ts   # Study text size from its menu (persists to localStorage)
 │   │   ├── timezone_controller.ts    # Sets the browser time zone on a hidden field
 │   │   └── word_states_controller.ts # Marks Read-tab words with the states an answer sent
 │   └── music/                        # Pure, framework-free audio modules (100% Vitest coverage)

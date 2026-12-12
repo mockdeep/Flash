@@ -10,14 +10,14 @@ RSpec.describe "study text size" do
   end
 
   def open_size_menu
-    click_on("Card options")
+    click_on("Text size")
   end
 
   def pick_size(size)
-    within(".card-front__menu") { find("[data-size='#{size}']").click }
+    within(".study-menu__panel") { find("[data-size='#{size}']").click }
   end
 
-  it "applies a size picked from the kebab menu" do
+  it "applies a size picked from the menu" do
     visit_study_page
     open_size_menu
 
@@ -51,6 +51,15 @@ RSpec.describe "study text size" do
     visit_read_tab
 
     find("body").send_keys("]")
+
+    expect(page).to have_css(".study-page[data-size='l']")
+  end
+
+  it "applies a size picked on the Read tab" do
+    visit_read_tab
+    open_size_menu
+
+    pick_size("l")
 
     expect(page).to have_css(".study-page[data-size='l']")
   end

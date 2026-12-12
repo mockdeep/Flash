@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Components
-  # The card menu's Characters section on a Mandarin deck. The script is the
+  # The choices in a Mandarin deck's Characters menu. The script is the
   # deck's, so picking one saves it and reloads the page, Read tab and all.
   class ScriptOptions < Components::Base
     SCRIPTS = {
@@ -15,7 +15,6 @@ module Components
     end
 
     def view_template
-      p(class: "card-front__menu-label") { "Characters" }
       SCRIPTS.each do |script, (letter, label)|
         render_option(script, letter, label)
       end
@@ -25,8 +24,8 @@ module Components
 
     def render_option(script, letter, label)
       button_to(deck_script_path(@deck), **option_attributes(script)) do
-        span(class: "card-front__menu-option-letter") { letter }
-        span(class: "card-front__menu-option-label") { label }
+        span(class: "study-menu__option-letter") { letter }
+        span(class: "study-menu__option-label") { label }
       end
     end
 
@@ -34,7 +33,7 @@ module Components
       {
         method: :patch,
         params: { script: },
-        class: "card-front__menu-option",
+        class: "study-menu__option",
         role: "menuitemradio",
         aria: { checked: (@deck.script == script).to_s },
         form: { data: { turbo_frame: "_top" } },

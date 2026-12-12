@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 module Components
-  class CardMenu < Components::Base
+  # The study page's settings, beside the Study | Read tabs so they serve
+  # both: text size, and on Mandarin decks the font and characters, each its
+  # own menu.
+  class StudySettings < Components::Base
     SIZES = {
       "s" => "Small",
       "m" => "Medium",
@@ -24,45 +27,31 @@ module Components
     end
 
     def view_template
-      render_toggle
-      render_menu
+      div(class: "study-settings") do
+        render_size_menu
+        render_hanzi_menus if @deck.mandarin?
+      end
     end
 
     private
 
-    def render_toggle
-      button(
-        type: "button",
-        class: "card-front__menu-toggle",
-        aria: { label: "Card options", expanded: "false", haspopup: "menu" },
-        data: {
-          disclosure_target: "toggle",
-          action: "click->disclosure#toggle",
-        },
-      ) { "⋯" }
-    end
-
-    def render_menu
-      div(
-        class: "card-front__menu",
-        hidden: true,
-        role: "menu",
-        data: { disclosure_target: "panel" },
-      ) do
-        p(class: "card-front__menu-label") { "Text size" }
+    def render_size_menu
+      menu = StudyMenu.new(label: "Text size", letter: "AA", modifier: "size")
+      render(menu) do
         SIZES.each { |code, label| render_size_option(code, label) }
-        render_hanzi_sections if @deck.mandarin?
       end
     end
 
-    def render_hanzi_sections
-      render_font_section
-      render(ScriptOptions.new(deck: @deck))
+    def render_hanzi_menus
+      render(StudyMenu.new(label: "Font", letter: "汉", modifier: "font")) do
+        FONTS.each { |code, label| render_font_option(code, label) }
+      end
+      render(script_menu) { render(ScriptOptions.new(deck: @deck)) }
     end
 
-    def render_font_section
-      p(class: "card-front__menu-label") { "Font" }
-      FONTS.each { |code, label| render_font_option(code, label) }
+    def script_menu
+      letter = ScriptOptions::SCRIPTS[@deck.script].first
+      StudyMenu.new(label: "Characters", letter:, modifier: "script")
     end
 
     def render_size_option(code, label)
@@ -76,13 +65,13 @@ module Components
     def render_option(label, letter:, data:)
       button(
         type: "button",
-        class: "card-front__menu-option",
+        class: "study-menu__option",
         role: "menuitemradio",
         aria: { checked: "false" },
         data:,
       ) do
-        span(class: "card-front__menu-option-letter") { letter }
-        span(class: "card-front__menu-option-label") { label }
+        span(class: "study-menu__option-letter") { letter }
+        span(class: "study-menu__option-label") { label }
       end
     end
 
