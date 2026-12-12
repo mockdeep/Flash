@@ -343,6 +343,13 @@ RSpec.describe Deck do
       expect(progress_of(deck)).to include("level3_count" => 1)
     end
 
+    it "counts a language deck's entry at its common senses' streak" do
+      card = create(:language_card, :done)
+      curriculum_sense(card, "another meaning")
+
+      expect(progress_of(card.deck)).to include("done_count" => 0)
+    end
+
     it "finishes a music deck's cards at its round" do
       deck = create(:music_deck, round: 2)
       create(:music_card, deck:, correct_streak: 2)

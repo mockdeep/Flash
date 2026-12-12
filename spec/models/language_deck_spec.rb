@@ -209,6 +209,22 @@ RSpec.describe LanguageDeck do
 
       expect(deck.target_work_left).to eq(4)
     end
+
+    it "counts a word up to a target chapter at its common senses' streak" do
+      deck, chapters = chapter_deck(3, 0)
+      curriculum_sense(deck.cards_in_order.first, "another meaning")
+      deck.target_snippet = chapters.first
+
+      expect(deck.target_work_left).to eq(4)
+    end
+
+    it "leaves out the common senses of words past a target chapter" do
+      deck, chapters = chapter_deck(0, 0)
+      curriculum_sense(deck.cards_in_order.last, "another meaning")
+      deck.target_snippet = chapters.first
+
+      expect(deck.target_work_left).to eq(4)
+    end
   end
 
   describe "#soonest_finish_on" do
@@ -271,6 +287,20 @@ RSpec.describe LanguageDeck do
       create(:language_card, deck:, front: "二")
 
       expect(deck.cards_in_order(limit: 1).map(&:front)).to eq(["一"])
+    end
+
+    it "puts the list's glosses before the word's common ones" do
+      card = create(:language_card, back: "to spend")
+      curriculum_sense(card, "flower")
+
+      expect(card.deck.cards_in_order.sole.back).to eq("to spend; flower")
+    end
+
+    it "takes the category from the list" do
+      card = create(:language_card, back: "to spend", category: "verb")
+      curriculum_sense(card, "flower")
+
+      expect(card.deck.cards_in_order.sole.category).to eq("verb")
     end
   end
 
@@ -453,6 +483,26 @@ RSpec.describe LanguageDeck do
       source = split_gan(script: "traditional")
 
       expect(traditional_guest_deck_over(source).cards_count).to eq(1)
+    end
+
+    def gan_to_do
+      deck = create(:reading_deck, script: "traditional")
+      word = { deck:, front: "干", reading: "gàn" }
+      create(:language_card, **word, back: "to do", traditional: "幹")
+    end
+
+    it "adds a common sense to the card spelled as it is" do
+      card = gan_to_do
+      curriculum_sense(card, "to work", traditional: "幹")
+
+      expect(card.deck.cards_in_order.sole.back).to eq("to do; to work")
+    end
+
+    it "makes no card for a common sense spelled as no card is" do
+      card = gan_to_do
+      curriculum_sense(card, "dry", traditional: "乾")
+
+      expect(card.deck.cards_in_order.map(&:back)).to eq(["to do"])
     end
   end
 end

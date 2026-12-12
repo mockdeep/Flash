@@ -52,6 +52,15 @@ RSpec.describe Decks::Reset do
       expect { described_class.call(deck) }.to change(SkillScore, :count).to(0)
     end
 
+    it "removes the owner's scores on the word's common senses" do
+      card = create(:language_card)
+      sense = curriculum_sense(card, "another meaning")
+      create(:skill_score, sense:)
+
+      expect { described_class.call(card.deck) }
+        .to change(SkillScore, :count).to(0)
+    end
+
     it "leaves another user's scores alone" do
       deck = create(:language_card).deck
       sense = deck.word_list.senses.sole

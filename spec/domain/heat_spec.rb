@@ -14,6 +14,13 @@ RSpec.describe Heat do
   end
 
   describe ".for" do
+    it "knows a word at its common senses' streak too" do
+      card = create(:language_card, :done)
+      curriculum_sense(card, "another meaning")
+
+      expect(heat_of(card.deck).learned).to eq(0)
+    end
+
     it "counts a list's entries" do
       deck = create(:reading_deck)
       create_list(:language_card, 2, deck:)

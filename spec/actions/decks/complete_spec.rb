@@ -14,6 +14,18 @@ RSpec.describe Decks::Complete do
     other.word_list.sense_memberships.create!(sense:, position: 1)
   end
 
+  describe "on a language deck's common senses" do
+    it "finishes them" do
+      card = create(:language_card)
+      common = curriculum_sense(card, "another meaning")
+
+      described_class.call(card.deck)
+
+      expect(SkillScore.find_by!(sense: common).correct_streak)
+        .to eq(Deck::LEVELS)
+    end
+  end
+
   describe "on a flat deck" do
     it "finishes every card" do
       deck = create(:deck)

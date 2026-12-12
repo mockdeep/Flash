@@ -22,6 +22,15 @@ RSpec.describe ReadingMap::Gains do
   end
 
   describe ".for" do
+    it "counts a word as taught when both lists take its common senses" do
+      lists = [list_of("猴子"), list_of("猴子")]
+      entry = Entry.find_by!(headword: "猴子")
+      word_list = create(:word_list, curriculum: true)
+      create(:sense_membership, word_list:, sense: create(:sense, entry:))
+
+      expect(gains(*lists).words).to eq(1)
+    end
+
     it "counts the other list's words the first teaches" do
       from = list_of("猴子", "石头")
       to = list_of("猴子", "石头", "山")
