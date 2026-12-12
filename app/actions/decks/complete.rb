@@ -34,7 +34,7 @@ module Decks
     end
 
     def self.score_rows(deck)
-      deck.word_list.senses.ids.map do |sense_id|
+      CardSenses.senses(deck.word_list_id).ids.map do |sense_id|
         {
           user_id: deck.user_id,
           sense_id:,

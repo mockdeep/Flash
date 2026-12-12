@@ -512,6 +512,7 @@ app/
 │   └── word_states.rb            # An answered card's words as they now stand, for the Read tab (`word_states_controller.ts`)
 ├── domain/
 │   ├── backbone.rb               # A graded backbone's config: levels (code, list, strict, guidelines), story and title words, chapters, headings, text paths, each version's source attributes
+│   ├── card_senses.rb            # The senses a word list's cards are made of (`CardSenses.sql` / `.for` / `.join` / `.senses`), read by study, progress, heat, the map's gains, Mark Complete and Reset Progress so they agree on what a card holds
 │   ├── chapter_heading.rb        # A backbone chapter's snippet heading: Roman numeral and title, or kanji number and title (or the number alone); a chapter split into parts (`IX.2`) adds its part (九の二)
 │   ├── deck_section.rb           # A section of a set of decks (a user's, or the catalog's): one per language A–Z, then Basic, then Music; `first_unmet` is its pick for Next Deck (a language's follows its reading map); `card_count` (the heading's count) counts its decks and listed sources
 │   ├── furigana.rb               # A Japanese word cut for furigana: each run of kanji with its reading, found by matching the word's kana in its `script_reading`; also the segmenter's kana check

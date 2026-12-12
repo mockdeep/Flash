@@ -14,7 +14,7 @@ class Heat
       AND skill_scores.user_id = ? AND skill_scores.skill = 'reading'
   SQL
   ENTRY_COLUMNS = <<~SQL.squish
-    sense_memberships.word_list_id,
+    card_senses.word_list_id,
     LEAST(MIN(COALESCE(skill_scores.correct_streak, 0)), #{FULL}) AS streak
   SQL
 
@@ -28,9 +28,9 @@ class Heat
   # Each list's heat by its id, from one query; a list with no words has
   # none.
   def self.for(user, word_list_ids)
-    counts = SenseMembership.from(entries(user, word_list_ids), :entries)
-      .group(:word_list_id)
-      .pluck(:word_list_id, *COUNTS)
+    counts = Sense.from(entries(user, word_list_ids), :entries)
+      .group("entries.word_list_id")
+      .pluck(Arel.sql("entries.word_list_id"), *COUNTS)
 
     counts.to_h do |id, total, steps, learned|
       [id, new(total:, steps:, learned:)]
@@ -51,11 +51,10 @@ class Heat
   end
 
   def self.entries(user, word_list_ids)
-    scores = SenseMembership.sanitize_sql_array([SCORES_JOIN, user.id])
+    scores = Sense.sanitize_sql_array([SCORES_JOIN, user.id])
 
-    SenseMembership.joins(:sense).joins(scores)
-      .where(word_list_id: word_list_ids)
-      .group(:word_list_id, "senses.entry_id")
+    Sense.joins(CardSenses.join(word_list_ids)).joins(scores)
+      .group("card_senses.word_list_id", "senses.entry_id")
       .select(ENTRY_COLUMNS)
   end
 

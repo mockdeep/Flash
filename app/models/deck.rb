@@ -57,16 +57,15 @@ class Deck < ApplicationRecord
   LANGUAGE_ENTRIES = <<~SQL.squish
     SELECT MIN(COALESCE(skill_scores.correct_streak, 0)) AS correct_streak,
       MIN(COALESCE(skill_scores.view_count, 0)) AS view_count,
-      ROW_NUMBER() OVER (ORDER BY MIN(sense_memberships.position)) AS list_row
-    FROM sense_memberships
+      ROW_NUMBER() OVER (ORDER BY MIN(card_senses.position)) AS list_row
+    FROM (#{CardSenses.sql("decks.word_list_id")}) card_senses
     JOIN LATERAL (
       SELECT senses.id, senses.entry_id FROM senses
-      WHERE senses.id = sense_memberships.sense_id OFFSET 0
+      WHERE senses.id = card_senses.sense_id OFFSET 0
     ) senses ON TRUE
     LEFT JOIN skill_scores ON skill_scores.sense_id = senses.id
       AND skill_scores.user_id = decks.user_id
       AND skill_scores.skill = 'reading'
-    WHERE sense_memberships.word_list_id = decks.word_list_id
     GROUP BY senses.entry_id
   SQL
   # Every count comes from one pass over the entries, since grouping them
