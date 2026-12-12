@@ -86,7 +86,13 @@ module Views
         h1 { with_translation(deck.name, deck.name_translation) }
       end
 
-      def goal_reached? = !deck.no_goal? && completed >= study_goal
+      # An all-due-cards goal ends when the cards do, so the note for an
+      # empty pool stands in for the milestone.
+      def goal_reached?
+        return false if deck.no_goal? || deck.due_mode?
+
+        completed >= study_goal
+      end
 
       def render_nothing_left
         if deck.all_done?

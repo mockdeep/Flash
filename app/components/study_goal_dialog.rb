@@ -6,6 +6,7 @@ module Components
       "none" => "No goal",
       "session" => "Daily goal",
       "target" => "Target date",
+      "due" => "All due cards",
     }.freeze
 
     def initialize(deck:, study_goal:)

@@ -2,7 +2,8 @@
 
 module Components
   # One of the study-goal dialog's forms: no goal ("none"), a hand-set daily
-  # goal ("session"), or a target date ("target"). Each is a whole form with
+  # goal ("session"), a target date ("target"), or every card due today
+  # ("due"). Each is a whole form with
   # its own goal_mode, so the dialog can show one and hide the rest with CSS
   # alone.
   class GoalForm < Components::Base
@@ -18,6 +19,10 @@ module Components
       "target" => <<~TEXT,
         Pick a date to finish the deck by, or for a text, a chapter to get
         up to. Each day's goal is worked out for you.
+      TEXT
+      "due" => <<~TEXT,
+        Study every card that's ready today, new ones included. Best for
+        small decks, or ones that are nearly finished.
       TEXT
     }.freeze
 
@@ -50,7 +55,8 @@ module Components
       }
     end
 
-    # The no-goal form has no fields, only its goal_mode.
+    # The no-goal and all-due-cards forms have no fields, only their
+    # goal_mode.
     def render_fields(form)
       case @mode
       when "target" then fields { render(target_fields(form)) }

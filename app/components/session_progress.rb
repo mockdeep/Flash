@@ -41,19 +41,23 @@ module Components
       Components::StudyGoalDialog.new(deck: @deck, study_goal: @study_goal)
     end
 
+    # An all-due-cards goal can be 0 with nothing due, which shows full.
     def render_progress_bar
+      max = [@study_goal, 1].max
       progress(
-        value: @completed,
-        max: @study_goal,
+        value: goal_met? ? max : @completed,
+        max:,
         class: "progress-completed",
       )
     end
 
     def progress_bar_classes
       classes = "session-progress-bar"
-      classes += " session-progress-bar-complete" if @completed >= @study_goal
+      classes += " session-progress-bar-complete" if goal_met?
       classes
     end
+
+    def goal_met? = @completed >= @study_goal
 
     def render_progress_label
       div(class: "progress-label") do

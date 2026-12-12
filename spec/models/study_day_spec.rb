@@ -74,6 +74,14 @@ RSpec.describe StudyDay do
 
       expect(study_day.study_goal).to eq(30)
     end
+
+    it "is the count plus the cards due in all-due-cards mode" do
+      deck = create(:deck, goal_mode: "due", study_goal: 30)
+      create_list(:basic_card, 2, deck:)
+      study_day = described_class.new(deck:, completed_count: 3)
+
+      expect(study_day.study_goal).to eq(5)
+    end
   end
 
   describe "#record_completion!" do

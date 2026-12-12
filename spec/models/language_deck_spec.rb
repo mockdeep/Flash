@@ -59,6 +59,17 @@ RSpec.describe LanguageDeck do
     end
   end
 
+  describe "#due_count" do
+    it "counts the unfinished entries not waiting" do
+      deck = create(:reading_deck, round: 2)
+      create(:language_card, deck:, back: "one").record_correct!
+      create(:language_card, :done, deck:, back: "two")
+      create(:language_card, deck:, back: "three; four")
+
+      expect(deck.due_count).to eq(1)
+    end
+  end
+
   describe "#study_pool" do
     it "puts the highest level first" do
       deck = create(:reading_deck)

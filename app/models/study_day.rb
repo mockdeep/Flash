@@ -19,8 +19,13 @@ class StudyDay < ApplicationRecord
   end
 
   # Mirrored by Deck::GOAL_UNMET. A target finished today keeps the goal it
-  # opened the day with; a target day after that has none.
-  def study_goal = (goal if deck.target_mode?) || deck.study_goal
+  # opened the day with; a target day after that has none. An all-due-cards
+  # goal is what's done plus the cards left today.
+  def study_goal
+    return completed_count + deck.due_count if deck.due_mode?
+
+    (goal if deck.target_mode?) || deck.study_goal
+  end
 
   def record_completion! = increment!(:completed_count)
 

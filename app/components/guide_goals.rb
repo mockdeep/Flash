@@ -17,7 +17,7 @@ module Components
       p do
         <<~TEXT
           Each deck has a goal you can change from its study page. There are
-          three kinds:
+          four kinds:
         TEXT
       end
     end
@@ -32,6 +32,7 @@ module Components
         progress toward it.
       TEXT
       target_goal
+      due_goal
     end
 
     def target_goal
@@ -40,6 +41,13 @@ module Components
         chapter to get up to. Flash works out how many right answers you need
         each day to get there. Do extra today, and tomorrow's goal goes
         down. If you miss the date, Flash asks you to pick a new one.
+      TEXT
+    end
+
+    def due_goal
+      goal("All due cards", <<~TEXT)
+        Study every card that's ready today, new ones included. Best for
+        small decks, or ones that are nearly finished.
       TEXT
     end
 

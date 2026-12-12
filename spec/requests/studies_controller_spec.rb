@@ -429,6 +429,51 @@ RSpec.describe StudiesController do
       end
     end
 
+    context "when the goal is all due cards" do
+      def due_deck
+        deck = create(:deck, goal_mode: "due", study_goal: 1)
+        create_list(:basic_card, 2, deck:, back: "Paris")
+        create(:basic_card, :correct_today, deck:)
+        deck
+      end
+
+      it "aims for every card due today" do
+        get(deck_study_path(due_deck))
+
+        expect(rendered).to have_css("progress[max='2'][value='0']")
+      end
+
+      it "picks the all due cards mode" do
+        get(deck_study_path(due_deck))
+
+        expect(rendered).to have_checked_field("All due cards", visible: :all)
+      end
+
+      it "keeps the goal as cards are answered" do
+        deck = due_deck
+        submit_answer(card: deck.cards.first, answer: "Paris")
+        get(deck_study_path(deck))
+
+        expect(rendered).to have_css("progress[max='2'][value='1']")
+      end
+
+      it "keeps studying past the deck's study goal" do
+        deck = due_deck
+        submit_answer(card: deck.cards.first, answer: "Paris")
+        get(deck_study_path(deck))
+
+        expect(rendered).to have_no_text("You've completed")
+      end
+
+      it "shows a full bar once nothing is due" do
+        deck = create(:deck, goal_mode: "due")
+        create(:basic_card, :correct_today, deck:)
+        get(deck_study_path(deck))
+
+        expect(rendered).to have_css("progress[max='1'][value='1']")
+      end
+    end
+
     context "when every card left is waiting" do
       it "says the next card is due tomorrow" do
         get(deck_study_path(waiting_deck))
