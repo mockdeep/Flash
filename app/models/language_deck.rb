@@ -8,7 +8,7 @@
 # query over the list's memberships.
 class LanguageDeck < Deck
   SCRIPTS = ["simplified", "traditional"].freeze
-  IN_LIST = "ORDER BY card_senses.position"
+  IN_LIST = CardSenses::IN_ORDER
   ENTRY_COLUMNS = <<~SQL.squish
     entries.*,
     STRING_AGG(senses.gloss, '; ' #{IN_LIST}) AS back,
@@ -115,6 +115,7 @@ class LanguageDeck < Deck
   def list_entries
     Entry.joins(:senses).joins(CardSenses.join(word_list_id))
       .joins(self.class.sanitize_sql_array([SCORES_JOIN, { user_id:, skill: }]))
+      .where(traditional? ? CardSenses::SPELLED_AS_LISTED : nil)
       .group("entries.id", shown_form)
       .select(ENTRY_COLUMNS, shown_form.as("form"))
   end
@@ -134,11 +135,12 @@ class LanguageDeck < Deck
 
   def progress_rows = entries
 
-  # A chapter target covers the words its source uses up to that chapter.
+  # A chapter target covers the words its source uses up to that chapter,
+  # with their common senses.
   def target_rows
     return entries unless target_snippet
 
-    entries.where(senses: { id: target_snippet.sense_ids_through })
+    CardSenses.holding(entries, target_snippet.sense_ids_through)
   end
 
   def cards_from(scope) = scope.map { |entry| LanguageCard.new(self, entry) }

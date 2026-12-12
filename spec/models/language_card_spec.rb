@@ -168,6 +168,15 @@ RSpec.describe LanguageCard do
   end
 
   describe "#record_correct!" do
+    it "advances a score on the word's common senses" do
+      card = create(:language_card, back: "to spend")
+      common = curriculum_sense(card, "flower")
+
+      card.deck.cards_in_order.sole.record_correct!
+
+      expect(SkillScore.find_by!(sense: common).correct_streak).to eq(1)
+    end
+
     it "advances a score on every member sense" do
       card = create(:language_card, back: "he; him")
 
