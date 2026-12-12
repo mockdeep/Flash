@@ -3,7 +3,7 @@
 class Deck < ApplicationRecord
   VISIBILITIES = ["public", "private"].freeze
   DISTRACTOR_POOLS = ["category", "preset", "none"].freeze
-  GOAL_MODES = ["none", "session", "target"].freeze
+  GOAL_MODES = ["none", "session", "target", "due"].freeze
   NAME_SOURCE = Arel.sql("COALESCE(decks.name, word_lists.name)")
   # A word climbs a level with each right answer and is finished at this
   # streak. Music decks go by rounds instead.
@@ -12,9 +12,10 @@ class Deck < ApplicationRecord
   # after level 1, three after level 2, a week after level 3. A card missed
   # since waits out the day of its last right answer.
   WAITS = Hash.new(1).merge(2 => 3, 3 => 7).freeze
-  # Mirrors StudyDay#study_goal.
+  # Mirrors StudyDay#study_goal. An all-due-cards goal counts as unmet
+  # here, and callers leave out decks with nothing to study.
   GOAL_UNMET = <<~SQL.squish
-    study_days.completed_count <
+    decks.goal_mode = 'due' OR study_days.completed_count <
       CASE WHEN decks.goal_mode = 'target' AND study_days.goal IS NOT NULL
         THEN study_days.goal
         ELSE decks.study_goal
@@ -246,10 +247,11 @@ class Deck < ApplicationRecord
   # still waiting after a right answer (see WAITS); practice studies just
   # those. The highest level comes first, each level in the deck's order.
   def study_pool(limit:, practice: false, on: Date.current)
-    pool = cards.not_done(finish_streak)
-    pool = practice ? pool.waiting(on) : pool.due(on)
-    pool.order(correct_streak: :desc).ordered.limit(limit).to_a
+    cards_from(pool(practice:, on:).limit(limit))
   end
+
+  # How many cards are left to study today.
+  def due_count = Deck.unscoped.from(pool, :rows).count
 
   # Cards left to finish, but every one waiting after a right answer.
   def waiting? = !all_done? && nothing_to_study?
@@ -268,6 +270,8 @@ class Deck < ApplicationRecord
   def target_mode? = goal_mode == "target"
 
   def no_goal? = goal_mode == "none"
+
+  def due_mode? = goal_mode == "due"
 
   def target_active? = target_mode? && target_work_left.positive?
 
@@ -373,6 +377,14 @@ class Deck < ApplicationRecord
   end
 
   def progress_rows = cards
+
+  def pool(practice: false, on: Date.current)
+    scope = cards.not_done(finish_streak)
+    scope = practice ? scope.waiting(on) : scope.due(on)
+    scope.order(correct_streak: :desc).ordered
+  end
+
+  def cards_from(scope) = scope.to_a
 
   def clear_target
     self.target_date = nil

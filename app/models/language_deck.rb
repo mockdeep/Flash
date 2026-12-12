@@ -49,17 +49,6 @@ class LanguageDeck < Deck
     LanguageCard.new(self, holding(Sense.where(id: id.to_s.split("-"))).take!)
   end
 
-  # A card waits from the last right answer to any of its senses, in this
-  # deck or another, for as long as its level calls for; practice studies
-  # just those cards. The highest level comes first, each level in list
-  # order.
-  def study_pool(limit:, practice: false, on: Date.current)
-    waiting = LAST_CORRECT.gteq(Deck.due_before(STREAK, on:))
-    timing = practice ? waiting : waiting.not.or(LAST_CORRECT.eq(nil))
-    pool = entries.having(STREAK.lt(finish_streak).and(timing))
-    cards_from(pool.order(STREAK.desc, LIST_ORDER).limit(limit))
-  end
-
   def answer_options(except: nil, category: nil)
     scope = category ? holding(senses_filed(category)) : rows(entries)
     scope = scope.where.not(card_id: except.id) if except
@@ -134,6 +123,17 @@ class LanguageDeck < Deck
   end
 
   def progress_rows = entries
+
+  # A card waits from the last right answer to any of its senses, in this
+  # deck or another, for as long as its level calls for; practice studies
+  # just those cards. The highest level comes first, each level in list
+  # order.
+  def pool(practice: false, on: Date.current)
+    waiting = LAST_CORRECT.gteq(Deck.due_before(STREAK, on:))
+    timing = practice ? waiting : waiting.not.or(LAST_CORRECT.eq(nil))
+    entries.having(STREAK.lt(finish_streak).and(timing))
+      .order(STREAK.desc, LIST_ORDER)
+  end
 
   # A chapter target covers the words its source uses up to that chapter,
   # with their common senses.

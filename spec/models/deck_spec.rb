@@ -279,6 +279,12 @@ RSpec.describe Deck do
 
       expect(unmet_decks).to include(deck)
     end
+
+    it "includes decks in all-due-cards mode past their daily goal" do
+      deck = studied_deck(2, goal_mode: "due")
+
+      expect(unmet_decks).to include(deck)
+    end
   end
 
   describe ".publicly_visible" do
@@ -727,6 +733,17 @@ RSpec.describe Deck do
     end
   end
 
+  describe "#due_count" do
+    it "counts the unfinished cards not waiting" do
+      deck = create(:deck)
+      create_list(:basic_card, 2, deck:)
+      create(:basic_card, :done, deck:)
+      create(:basic_card, :correct_today, deck:)
+
+      expect(deck.due_count).to eq(2)
+    end
+  end
+
   describe "#nothing_to_study?" do
     it "is true once every card is finished" do
       deck = create(:deck)
@@ -805,6 +822,16 @@ RSpec.describe Deck do
 
     it "is false with a daily goal" do
       expect(described_class.new.no_goal?).to be(false)
+    end
+  end
+
+  describe "#due_mode?" do
+    it "is true in all-due-cards mode" do
+      expect(described_class.new(goal_mode: "due").due_mode?).to be(true)
+    end
+
+    it "is false with a daily goal" do
+      expect(described_class.new.due_mode?).to be(false)
     end
   end
 

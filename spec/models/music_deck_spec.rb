@@ -22,6 +22,7 @@ RSpec.describe MusicDeck do
   end
 
   it { is_expected.to validate_exclusion_of(:goal_mode).in_array(["target"]) }
+  it { is_expected.to validate_exclusion_of(:goal_mode).in_array(["due"]) }
 
   describe "#distractor_pool" do
     it "defaults to 'none'" do
