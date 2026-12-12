@@ -31,6 +31,13 @@ RSpec.describe Lemmas do
 
       expect(llm.calls.sole.system).to include("Filipino")
     end
+
+    it "asks about Mandarin" do
+      llm.answer({ words: [row(0, lemmas: ["孩子", "们"])] })
+      described_class.in("zh").for([["孩子们", "孩子们笑了。"]])
+
+      expect(llm.calls.sole.system).to include("Mandarin")
+    end
   end
 
   describe "#for" do

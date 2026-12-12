@@ -102,6 +102,7 @@ class Lemmas
     TEXT
 
     BY_LANGUAGE = {
+      "zh" => Mandarin::PROMPT,
       "pt" => PORTUGUESE,
       "fil" => FILIPINO,
       "ja" => JAPANESE,

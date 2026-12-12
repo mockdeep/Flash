@@ -151,8 +151,9 @@ with the chapter's closing teaser line.
 A backbone's settings, headings and texts are written in
 `drafts/backbones/<name>/`, which git ignores; once loaded, the database
 holds the texts (see Graded Backbones in AGENTS.md). The tools cover
-Portuguese, Filipino and Japanese so far (Japanese text is cut into words by
-its segmenter before the check); 西游记 was written with scratch scripts.
+Mandarin, Portuguese, Filipino and Japanese (Mandarin and Japanese text is
+cut into words by its segmenter before the check); 西游记 was written with
+scratch scripts, before they covered Mandarin.
 
 - **Settle the vocabulary first**, before any drafting:
   `bin/rails "call[Backbones::Vocabulary,<name>,<level>]"` at the second
@@ -233,5 +234,5 @@ its segmenter before the check); 西游记 was written with scratch scripts.
   (門 or 誰も at N5). Check each suggestion against the list before
   applying it.
 
-Still to build: Mandarin for the checker (a title with a meaning should be
-glossed by its meaning, which `Snippets::Mandarin::Policy` doesn't yet say).
+Still to build: a title with a meaning should be glossed by its meaning,
+which `Snippets::Mandarin::Policy` doesn't yet say.
