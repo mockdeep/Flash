@@ -97,7 +97,7 @@ RSpec.describe ReadingMap::ListWords do
     end
 
     it "asks nothing in a language with no base forms" do
-      list = create(:word_list)
+      list = create(:word_list, language: "de")
       create(:sense_membership, word_list: list)
       words(list)
 
