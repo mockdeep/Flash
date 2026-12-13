@@ -256,6 +256,26 @@ RSpec.describe LanguageCard do
     end
   end
 
+  describe "#record_view!" do
+    it "counts the view and leaves the streak alone" do
+      card = create(
+        :language_card, correct_count: 2, correct_streak: 2, view_count: 2
+      )
+
+      card.record_view!
+
+      expect(counters).to eq([[2, 2, 3]])
+    end
+
+    it "starts a score for a word never seen" do
+      card = create(:language_card)
+
+      card.record_view!
+
+      expect(counters).to eq([[0, 0, 1]])
+    end
+  end
+
   describe "#record_miss!" do
     def gloss_pairs
       SenseDistractor.all.map { |d| [d.sense.gloss, d.distractor_sense.gloss] }

@@ -64,6 +64,7 @@ module Views
               # Claim the space hotkey to prevent scrolling down
               span(data: { hotkeys_target: "click", hotkey: " " }, hidden: true)
             end
+            render(Components::WordStates.new(deck:, card: study.introduced))
           end
 
           render_reading if reading?
