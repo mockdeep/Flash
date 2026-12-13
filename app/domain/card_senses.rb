@@ -40,6 +40,14 @@ module CardSenses
   # A card's glosses in order: the list's own, then the common ones in the
   # order they were made.
   IN_ORDER = "ORDER BY card_senses.position, card_senses.sense_id"
+  # A card's level is its weakest senses', so it waits from their latest
+  # right answer; one of them never answered right leaves it due now. For a
+  # query grouping a list's rows by card, joined to the owner's scores.
+  LAST_CORRECT = <<~SQL.squish
+    (ARRAY_AGG(skill_scores.last_correct_at ORDER BY
+      COALESCE(skill_scores.correct_streak, 0),
+      skill_scores.last_correct_at DESC NULLS FIRST))[1]
+  SQL
   # In traditional, where a word spelled two ways makes a card per spelling,
   # a common sense joins the card spelled as it is, and is left out when the
   # list has none, rather than making a card the text never asks for. For a

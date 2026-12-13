@@ -18,7 +18,7 @@ class LanguageDeck < Deck
     (ARRAY_AGG(card_senses.example_word #{IN_LIST}))[1] AS example_word,
     MIN(COALESCE(skill_scores.correct_streak, 0)) AS correct_streak,
     MIN(COALESCE(skill_scores.view_count, 0)) AS view_count,
-    MAX(skill_scores.last_correct_at) AS last_correct_at
+    #{CardSenses::LAST_CORRECT} AS last_correct_at
   SQL
   SCORES_JOIN = <<~SQL.squish
     LEFT JOIN skill_scores ON skill_scores.sense_id = senses.id
@@ -28,7 +28,7 @@ class LanguageDeck < Deck
   TRADITIONAL_FORM = Arel.sql("COALESCE(senses.traditional, entries.headword)")
   LIST_ORDER = Arel.sql("MIN(card_senses.position)")
   STREAK = Arel.sql("MIN(COALESCE(skill_scores.correct_streak, 0))")
-  LAST_CORRECT = Arel.sql("MAX(skill_scores.last_correct_at)")
+  LAST_CORRECT = Arel.sql(CardSenses::LAST_CORRECT)
 
   def self.model_name
     Deck.model_name
@@ -124,7 +124,7 @@ class LanguageDeck < Deck
 
   def progress_rows = entries
 
-  # A card waits from the last right answer to any of its senses, in this
+  # A card waits from the last right answer to its weakest senses, in this
   # deck or another, for as long as its level calls for; practice studies
   # just those cards. The highest level comes first, each level in list
   # order.
