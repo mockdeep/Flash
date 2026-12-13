@@ -14,10 +14,14 @@ const ATOMIC_LATIN_SUBSTITUTIONS = new Map<string, string>([
   ["þ", "th"],
 ]);
 
-interface Match {
-  answer: string;
+interface Score {
   remaining: number;
   unfinished: number;
+}
+
+interface Match extends Score {
+  answer: string;
+  total: number;
 }
 
 function normalize(text: string): string {
@@ -68,15 +72,36 @@ function totalChars(words: string[]): number {
   }, 0);
 }
 
-function tryMatch(answer: string, queryWords: string[]): Match | null {
-  const answerWords = normalize(answer).split(/\s+/u);
-  const matchedWords = prefixMatchWords(answerWords, queryWords);
+function scoreMeaning(meaning: string, queryWords: string[]): Score | null {
+  const meaningWords = normalize(meaning).split(/\s+/u);
+  const matchedWords = prefixMatchWords(meaningWords, queryWords);
   if (matchedWords === null) { return null; }
   const typed = totalChars(queryWords);
   const unfinished = totalChars(matchedWords) - typed;
-  const remaining = totalChars(answerWords) - typed;
+  const remaining = totalChars(meaningWords) - typed;
 
-  return {answer, remaining, unfinished};
+  return {remaining, unfinished};
+}
+
+function compareScores(left: Score, right: Score): number {
+  return left.unfinished - right.unfinished || left.remaining - right.remaining;
+}
+
+/*
+ * Each meaning of a gloss ("one; as soon as") is scored on its own, so a
+ * gloss of many meanings ranks as high as its best one.
+ */
+function tryMatch(answer: string, queryWords: string[]): Match | null {
+  const scores: Score[] = [];
+  for (const meaning of answer.split(";")) {
+    const score = scoreMeaning(meaning, queryWords);
+    if (score !== null) { scores.push(score); }
+  }
+  const [best] = scores.sort(compareScores);
+  if (best === undefined) { return null; }
+  const total = totalChars(normalize(answer).split(/\s+/u));
+
+  return {...best, answer, total};
 }
 
 function collectMatches(answers: string[], queryWords: string[]): Match[] {
@@ -95,8 +120,7 @@ export function matchAnswers(answers: string[], rawQuery: string): string[] {
   const queryWords = query.split(/\s+/u);
   const matches = collectMatches(answers, queryWords);
   matches.sort((left, right) => {
-    return left.unfinished - right.unfinished ||
-      left.remaining - right.remaining;
+    return compareScores(left, right) || left.total - right.total;
   });
 
   return matches.slice(0, MAX_RESULTS).map((match) => {

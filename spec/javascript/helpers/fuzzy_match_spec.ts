@@ -62,6 +62,34 @@ describe("matching", () => {
   });
 });
 
+describe("glosses of several meanings", () => {
+  it("ranks a gloss by its best meaning", () => {
+    const answers = ["one who (is) ...", "one; as soon as; all over"];
+
+    expect(matchAnswers(answers, "one")).
+      toStrictEqual(["one; as soon as; all over", "one who (is) ..."]);
+  });
+
+  it("keeps a gloss of many meanings among the first five", () => {
+    const answers = [
+      "one who", "oneself", "one by one", "one another", "one day",
+      "one; as soon as; all over; suddenly; a bit",
+    ];
+
+    expect(matchAnswers(answers, "one")).
+      toContain("one; as soon as; all over; suddenly; a bit");
+  });
+
+  it("matches a meaning after the first", () => {
+    expect(matchAnswers(["one; as soon as"], "soon")).
+      toStrictEqual(["one; as soon as"]);
+  });
+
+  it("does not match words spread across meanings", () => {
+    expect(matchAnswers(["one; as soon as"], "one soon")).toStrictEqual([]);
+  });
+});
+
 describe("multi-word matching", () => {
   it("matches adjacent words when the query has whitespace", () => {
     expect(matchAnswers(["last name", "first name", "lastly"], "last name")).
