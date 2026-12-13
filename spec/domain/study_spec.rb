@@ -872,8 +872,14 @@ RSpec.describe Study do
       expect(introduce(card)).to be_introduced
     end
 
-    it "counts nothing toward the day's goal" do
+    it "counts toward a daily goal" do
       card = create(:basic_card)
+
+      expect(introduce(card)).to be_counted
+    end
+
+    it "counts nothing toward a target date" do
+      card = create(:basic_card, deck: create(:deck, :with_target))
 
       expect(introduce(card)).not_to be_counted
     end
@@ -887,6 +893,24 @@ RSpec.describe Study do
     def answer_reading(card:, answer:)
       described_class.new(deck: card.deck)
         .answer_reading(card_id: card.id, answer:)
+    end
+
+    it "counts a miss toward a daily goal" do
+      card = reading_card
+
+      expect(answer_reading(card:, answer: "liàng")).to be_counted
+    end
+
+    it "doesn't count a miss toward a target date" do
+      card = reading_card(deck: create(:deck, :with_target))
+
+      expect(answer_reading(card:, answer: "liàng")).not_to be_counted
+    end
+
+    it "doesn't count a pass, since its translation follows" do
+      card = reading_card
+
+      expect(answer_reading(card:, answer: "liǎng")).not_to be_counted
     end
 
     it "keeps the level the card was asked at after a miss" do
@@ -1022,10 +1046,17 @@ RSpec.describe Study do
       expect(card.reload.correct_streak).to eq(0)
     end
 
-    it "doesn't count a right answer toward the day's goal" do
+    it "counts a right answer toward a daily goal" do
       card = create(:basic_card, :correct_today)
 
-      expect(practice_answer(card, card.back).counted?).to be(false)
+      expect(practice_answer(card, card.back)).to be_counted
+    end
+
+    it "doesn't count a right answer toward a target date" do
+      deck = create(:deck, :with_target)
+      card = create(:basic_card, :correct_today, deck:)
+
+      expect(practice_answer(card, card.back)).not_to be_counted
     end
 
     it "marks the result as practice" do
@@ -1223,14 +1254,18 @@ RSpec.describe Study do
         expect(card.reload.distractors).to eq(["London"])
       end
 
-      it "doesn't count the answer toward the day's goal" do
-        deck = create(:deck)
+      it "counts the answer toward a daily goal" do
+        card = create(:basic_card, back: "Paris")
+
+        expect(answer_card(deck: card.deck, card:, answer: "London"))
+          .to be_counted
+      end
+
+      it "doesn't count the answer toward a target date" do
+        deck = create(:deck, :with_target)
         card = create(:basic_card, deck:, back: "Paris")
-        study = described_class.new(deck:)
 
-        result = study.answer_card(card_id: card.id, answer: "London")
-
-        expect(result.counted?).to be(false)
+        expect(answer_card(deck:, card:, answer: "London")).not_to be_counted
       end
 
       it "returns result with correct false" do

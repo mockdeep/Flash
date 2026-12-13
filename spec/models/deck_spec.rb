@@ -825,6 +825,30 @@ RSpec.describe Deck do
     end
   end
 
+  describe "#counts_attempts?" do
+    it "is true with no goal" do
+      deck = described_class.new(goal_mode: "none")
+
+      expect(deck.counts_attempts?).to be(true)
+    end
+
+    it "is true with a daily goal" do
+      expect(described_class.new.counts_attempts?).to be(true)
+    end
+
+    it "is false with a target date" do
+      deck = described_class.new(goal_mode: "target")
+
+      expect(deck.counts_attempts?).to be(false)
+    end
+
+    it "is false with all due cards" do
+      deck = described_class.new(goal_mode: "due")
+
+      expect(deck.counts_attempts?).to be(false)
+    end
+  end
+
   describe "#due_mode?" do
     it "is true in all-due-cards mode" do
       expect(described_class.new(goal_mode: "due").due_mode?).to be(true)

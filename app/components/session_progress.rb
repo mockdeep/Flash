@@ -29,7 +29,7 @@ module Components
 
     def render_count
       div(class: "progress-label") do
-        plain("#{@completed} completed")
+        plain("#{@completed} #{done_word}")
         span(class: "progress-label__suffix") { " today" }
         plain(" · ")
         goal_trigger("set goal")
@@ -63,9 +63,11 @@ module Components
       div(class: "progress-label") do
         plain("#{@completed} / ")
         goal_trigger(@study_goal.to_s)
-        span(class: "progress-label__suffix") { " completed" }
+        span(class: "progress-label__suffix") { " #{done_word}" }
       end
     end
+
+    def done_word = @deck.counts_attempts? ? "studied" : "completed"
 
     def goal_trigger(text)
       button(

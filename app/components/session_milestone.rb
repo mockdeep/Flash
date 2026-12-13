@@ -11,13 +11,15 @@ module Components
 
     def view_template
       div(class: "session-milestone") do
-        p { "You've completed #{@study_goal} cards — nice work!" }
+        p { "You've #{done_word} #{@study_goal} cards — nice work!" }
         next_goal_note
         div(class: "session-milestone-actions") { render_actions }
       end
     end
 
     private
+
+    def done_word = @deck.counts_attempts? ? "studied" : "completed"
 
     def next_goal_note
       next_goal = @deck.next_target_goal

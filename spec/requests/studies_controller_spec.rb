@@ -44,7 +44,7 @@ RSpec.describe StudiesController do
       card = create(:basic_card)
       get(deck_study_path(card.deck))
 
-      expect(rendered).to have_text("completed")
+      expect(rendered).to have_text("studied")
     end
 
     it "shows the deck's words by level" do
@@ -170,7 +170,7 @@ RSpec.describe StudiesController do
       travel_to(1.day.from_now)
       get(deck_study_path(card.deck))
 
-      expect(rendered).to have_text("0 / 50 completed")
+      expect(rendered).to have_text("0 / 50 studied")
     end
 
     context "when the UTC day changes but the user's local day does not" do
@@ -188,7 +188,7 @@ RSpec.describe StudiesController do
       end
 
       it "does not reset the completed counter" do
-        expect(rendered).to have_text("1 / 50 completed")
+        expect(rendered).to have_text("1 / 50 studied")
       end
     end
 
@@ -207,7 +207,7 @@ RSpec.describe StudiesController do
       end
 
       it "resets the completed counter at local midnight" do
-        expect(rendered).to have_text("0 / 50 completed")
+        expect(rendered).to have_text("0 / 50 studied")
       end
     end
 
@@ -217,7 +217,7 @@ RSpec.describe StudiesController do
       submit_answer(card:, answer: "Paris")
       get(deck_study_path(card.deck, reset_session: true))
 
-      expect(rendered).to have_text("0 / 50 completed")
+      expect(rendered).to have_text("0 / 50 studied")
     end
 
     it "sizes the batch to lower tomorrow's goal when keeping going" do
@@ -235,7 +235,7 @@ RSpec.describe StudiesController do
       submit_answer(card:, answer: "Paris")
       get(deck_study_path(create(:basic_card, deck: create(:deck)).deck))
 
-      expect(rendered).to have_text("0 / 50 completed")
+      expect(rendered).to have_text("0 / 50 studied")
     end
 
     context "when a deck over a text has a chapter target" do
@@ -405,10 +405,10 @@ RSpec.describe StudiesController do
         deck
       end
 
-      it "shows the count of cards completed" do
+      it "shows the count of cards studied" do
         get(deck_study_path(no_goal_deck))
 
-        expect(rendered).to have_text("0 completed today")
+        expect(rendered).to have_text("0 studied today")
       end
 
       it "offers to set a goal" do
@@ -441,7 +441,7 @@ RSpec.describe StudiesController do
         submit_answer(card: deck.cards.first, answer: "Paris")
         get(deck_study_path(deck))
 
-        expect(rendered).to have_no_text("You've completed")
+        expect(rendered).to have_no_text("You've studied")
       end
     end
 
@@ -578,7 +578,7 @@ RSpec.describe StudiesController do
       it "shows milestone heading" do
         get(deck_study_path(complete_milestone_goal))
 
-        expect(rendered).to have_text("You've completed 3 cards")
+        expect(rendered).to have_text("You've studied 3 cards")
       end
 
       it "shows keep going link" do
@@ -979,7 +979,7 @@ RSpec.describe StudiesController do
       create(:basic_card, deck: card.deck)
       submit_answer(card:, answer: "Paris")
 
-      expect(rendered).to have_text("1 / 50 completed")
+      expect(rendered).to have_text("1 / 50 studied")
     end
 
     it "shows the level the card was asked at" do
@@ -1100,7 +1100,7 @@ RSpec.describe StudiesController do
       it "does not show the milestone prompt" do
         complete_milestone_goal
 
-        expect(rendered).to have_no_text("You've completed 3 cards")
+        expect(rendered).to have_no_text("You've studied 3 cards")
       end
 
       it "shows the next card link" do
@@ -1118,7 +1118,7 @@ RSpec.describe StudiesController do
       it "shows milestone prompt after pressing next" do
         get(deck_study_path(complete_milestone_goal))
 
-        expect(rendered).to have_text("You've completed 3 cards")
+        expect(rendered).to have_text("You've studied 3 cards")
       end
     end
 
@@ -1143,7 +1143,23 @@ RSpec.describe StudiesController do
       create(:basic_card, deck: card.deck)
       submit_answer(card:, answer: "Paris")
 
-      expect(rendered).to have_text("1 / 50 completed")
+      expect(rendered).to have_text("1 / 50 studied")
+    end
+
+    it "counts a wrong answer toward a daily goal" do
+      card = create(:basic_card, back: "Paris")
+      create(:basic_card, deck: card.deck)
+      submit_answer(card:, answer: "London")
+
+      expect(rendered).to have_text("1 / 50 studied")
+    end
+
+    it "counts no wrong answer toward a target date" do
+      deck = create(:deck, :with_target)
+      card = create(:basic_card, deck:, back: "Paris")
+      submit_answer(card:, answer: "London")
+
+      expect(StudyDay.sole.completed_count).to eq(0)
     end
 
     it "leaves the deck's round alone" do
@@ -1501,11 +1517,18 @@ RSpec.describe StudiesController do
       expect(rendered).to have_css(".card-front", text: "Spain")
     end
 
-    it "counts nothing toward the day's goal" do
+    it "counts toward a daily goal" do
       card = create(:basic_card)
       introduce(card)
 
-      expect(rendered).to have_text("0 / 50 completed")
+      expect(rendered).to have_text("1 / 50 studied")
+    end
+
+    it "counts nothing toward a target date" do
+      card = create(:basic_card, deck: create(:deck, :with_target))
+      introduce(card)
+
+      expect(StudyDay.sole.completed_count).to eq(0)
     end
 
     it "sends the word's state for the Read tab" do
