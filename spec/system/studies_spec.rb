@@ -23,9 +23,26 @@ RSpec.describe "studying a deck" do
     expect(page).to have_text("No cards to study")
   end
 
+  def visit_new_words
+    deck = create(:deck, user: default_user)
+    create(:basic_card, deck:, front: "France", back: "Paris")
+    create(:basic_card, deck:, front: "Spain", back: "Madrid")
+    sign_in(default_user)
+    visit(deck_study_path(deck))
+  end
+
+  it "introduces a new word and moves on with the 1 hotkey" do
+    visit_new_words
+    expect(page).to have_css(".card-front", text: "France")
+
+    find("body").send_keys("1")
+
+    expect(page).to have_css(".card-front", text: "Spain")
+  end
+
   def reach_milestone
     deck = create(:deck, user: default_user, study_goal: 1)
-    create_list(:basic_card, 2, deck:, back: "Paris", correct_streak: 0)
+    create_list(:basic_card, 2, deck:, back: "Paris", view_count: 1)
     sign_in(default_user)
     visit(deck_study_path(deck))
     click_on("Paris", match: :first)
@@ -61,7 +78,7 @@ RSpec.describe "studying a deck" do
 
   def visit_deck_with_goal_of_one
     deck = create(:deck, user: default_user, study_goal: 1)
-    create_list(:basic_card, 2, deck:, back: "Paris", correct_streak: 0)
+    create_list(:basic_card, 2, deck:, back: "Paris", view_count: 1)
     sign_in(default_user)
     visit(deck_study_path(deck))
   end
@@ -83,6 +100,7 @@ RSpec.describe "studying a deck" do
         back: "Paris",
         example_front: "Je vis à Paris.",
         example_back: "I live in Paris.",
+        view_count: 1,
       )
       sign_in(default_user)
       visit(deck_study_path(default_deck))

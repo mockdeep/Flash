@@ -6,19 +6,18 @@
 # from the deck's enumeration - which is what lets a deck be a single row
 # over a shared word_list.
 class LanguageCard
+  VIEW = <<~SQL.squish
+    view_count = skill_scores.view_count + 1,
+    updated_at = excluded.updated_at
+  SQL
   CORRECT = <<~SQL.squish
     correct_count = skill_scores.correct_count + 1,
     correct_streak = GREATEST(skill_scores.correct_streak,
       LEAST(skill_scores.correct_streak + 1, :finish)),
-    view_count = skill_scores.view_count + 1,
     last_correct_at = excluded.last_correct_at,
-    updated_at = excluded.updated_at
+    #{VIEW}
   SQL
-  MISS = <<~SQL.squish
-    correct_streak = 0,
-    view_count = skill_scores.view_count + 1,
-    updated_at = excluded.updated_at
-  SQL
+  MISS = "correct_streak = 0, #{VIEW}".freeze
   REMEMBER = <<~SQL.squish
     miss_count = sense_distractors.miss_count + 1,
     last_missed_at = excluded.last_missed_at,
@@ -78,6 +77,8 @@ class LanguageCard
     end
     @correct_streak = 0
   end
+
+  def record_view! = score(VIEW)
 
   private
 

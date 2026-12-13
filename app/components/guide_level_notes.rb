@@ -6,6 +6,7 @@ module Components
     def view_template
       ul do
         order_note
+        new_word_note
         waiting_note
         typing_note
         readings_note
@@ -21,6 +22,17 @@ module Components
           Each day starts with the cards closest to finished: level 4 first,
           then level 3, and so on down to level 1 and new cards. In a deck
           made from a text, cards come in the order the text uses their words.
+        TEXT
+      end
+    end
+
+    def new_word_note
+      li do
+        <<~TEXT
+          The first time a new word comes up, Flash shows it with its answer,
+          so you never have to guess at a word you haven't seen. Press 1 to
+          move on, and it will be asked a little later. You'll have at most
+          five new words in play at once.
         TEXT
       end
     end

@@ -22,6 +22,7 @@ RSpec.describe "editing a card" do
       front: "Original question",
       back: "Correct answer",
       distractors: ["Wrong 1", "Wrong 2", "Wrong 3", "Wrong 4"],
+      view_count: 1,
     )
   end
 

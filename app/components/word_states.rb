@@ -12,6 +12,9 @@ module Components
       self.card = card
     end
 
+    # Flat cards have no senses, and no Read tab.
+    def render? = card && !deck.flat_cards?
+
     def view_template
       states = card.sense_ids.index_with { state(it) }.to_json
       data = { controller: "word-states", word_states_states_value: states }

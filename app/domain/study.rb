@@ -4,6 +4,9 @@ class Study
   # The words of a level in play at once: the first this many in the deck's
   # order.
   WINDOW = 20
+  # The words of a batch being learned at once: an unseen word is introduced
+  # only while fewer than this many have been seen.
+  NEW_WORDS = 5
   READING_LEVEL = 2
   FUZZY_FIND_LEVEL = 3
   # The reading stays multiple choice a level longer than the meaning, since
@@ -14,6 +17,7 @@ class Study
   # asked at, before the answer moved it; Music has none. `typed` is what was
   # typed at the typed levels, before a match was picked. `gloss` is the
   # card's translation, shown beside the right reading after a reading miss.
+  # `introduced` marks a new word's first showing, which scores nothing.
   Result =
     Data.define(
       :card,
@@ -29,6 +33,7 @@ class Study
       :level,
       :typed,
       :gloss,
+      :introduced,
     ) do
       def initialize(
         counted: false,
@@ -37,7 +42,12 @@ class Study
         practice: false,
         **rest
       )
-        rest.with_defaults!(level: nil, typed: nil, gloss: nil)
+        rest.with_defaults!(
+          level: nil,
+          typed: nil,
+          gloss: nil,
+          introduced: false,
+        )
         super
       end
 
@@ -46,9 +56,11 @@ class Study
       def round_completed? = round_completed
       def reading_passed? = reading_passed
       def practice? = practice
+      def introduced? = introduced
     end
 
-  attr_accessor :deck, :reading_confirmed
+  # The word introduced just before this card, for the Read tab to mark seen.
+  attr_accessor :deck, :reading_confirmed, :introduced
 
   def self.for(deck:, exclude_card_id: nil, card_id: nil, practice: false)
     klass = deck.music? ? MusicStudy : self
@@ -86,16 +98,27 @@ class Study
   # The card's level, which sets how it is asked.
   def level = next_card.correct_streak + 1
 
-  # The highest level's batch, from the first WINDOW words of the pool:
-  # unseen ones first, in the pool's order, the rest at random.
+  # The highest level's batch, from the first WINDOW words of the pool: the
+  # next unseen one, in the pool's order, while fewer than NEW_WORDS have been
+  # seen, otherwise a seen one at random.
   def pick_next_card(exclude_card_id:)
     pool = batch(deck.study_pool(limit: WINDOW, practice: practice?))
     fresh = pool.reject { |card| card.id.to_s == exclude_card_id.to_s }
-    fresh.find { |card| card.view_count.zero? } || fresh.sample || pool.sample
+    unseen, seen = fresh.partition { |card| card.view_count.zero? }
+    return unseen.first if unseen.any? && seen_count(pool) < NEW_WORDS
+
+    seen.sample || unseen.first || pool.sample
+  end
+
+  # A new word never seen is shown with its answer before it is asked.
+  def introducing?
+    next_card.correct_streak.zero? && next_card.view_count.zero?
   end
 
   def presentation_mode
-    if reading_stage?
+    if introducing?
+      :intro
+    elsif reading_stage?
       level >= FUZZY_READING_LEVEL ? :fuzzy_reading : :reading
     elsif fuzzy_find?
       :fuzzy_find
@@ -122,7 +145,11 @@ class Study
     # "I don't know" sends the typed-answer form with nothing picked.
     answer[:answer] = answer[:answer].presence
     answer[:possible_answers] = Array(answer[:possible_answers]).compact_blank
-    stage == "reading" ? answer_reading(**answer) : answer_card(**answer)
+    case stage
+    when "intro" then answer_intro(card_id: answer[:card_id])
+    when "reading" then answer_reading(**answer)
+    else answer_card(**answer)
+    end
   end
 
   def possible_answers
@@ -132,6 +159,7 @@ class Study
     when :fuzzy_find then fuzzy_answers
     when :fuzzy_reading then fuzzy_reading_answers
     when :reading then reading_answers
+    when :intro then [next_card.back]
     else multiple_choice.map(&:first)
     end
   end
@@ -141,8 +169,26 @@ class Study
   # question shows its own reading, which would point at the right option.
   def option_readings
     return {} if level >= READING_LEVEL || prompt_reading
+    return { next_card.back => next_card.reading } if introducing?
 
     multiple_choice.to_h
+  end
+
+  # Seeing a new word with its answer counts as a view, nothing more.
+  def answer_intro(card_id:)
+    card = deck.card(card_id)
+    card.record_view!
+    Result.new(
+      card:,
+      correct: true,
+      correct_answer: card.back,
+      question: card.front,
+      selected_answer: card.back,
+      possible_answers: [card.back],
+      practice: practice?,
+      level: card.correct_streak + 1,
+      introduced: true,
+    )
   end
 
   # The reading stage gates the translation question but never scores it: a
@@ -207,6 +253,8 @@ class Study
   def batch(pool)
     pool.select { it.correct_streak == pool.first.correct_streak }
   end
+
+  def seen_count(pool) = pool.count { |card| card.view_count.positive? }
 
   def fuzzy_find? = level >= FUZZY_FIND_LEVEL
 

@@ -1465,6 +1465,64 @@ RSpec.describe StudiesController do
     end
   end
 
+  describe "introducing a new word" do
+    def introduce(card)
+      answer = { card_id: card.id, answer: card.back, stage: "intro" }
+      patch(deck_study_path(card.deck), params: { answer: })
+    end
+
+    it "shows a new word with its answer alone" do
+      create(:basic_card, back: "Paris")
+      get(deck_study_path(Deck.sole))
+
+      expect(rendered.all(".answer-button").map(&:text)).to eq(["1Paris"])
+    end
+
+    it "says the word is new" do
+      create(:basic_card)
+      get(deck_study_path(Deck.sole))
+
+      expect(rendered).to have_text("New word")
+    end
+
+    it "sends the answer as an introduction" do
+      create(:basic_card)
+      get(deck_study_path(Deck.sole))
+
+      expect(rendered)
+        .to have_field("answer[stage]", type: :hidden, with: "intro")
+    end
+
+    it "goes on to the next card" do
+      card = create(:basic_card, front: "France")
+      create(:basic_card, deck: card.deck, front: "Spain")
+      introduce(card)
+
+      expect(rendered).to have_css(".card-front", text: "Spain")
+    end
+
+    it "counts nothing toward the day's goal" do
+      card = create(:basic_card)
+      introduce(card)
+
+      expect(rendered).to have_text("0 / 50 completed")
+    end
+
+    it "sends the word's state for the Read tab" do
+      card = create(:language_card)
+      introduce(card)
+
+      states = JSON.parse(word_states.sole["data-word-states-states-value"])
+      expect(states).to eq(Sense.sole.id.to_s => "missed")
+    end
+
+    it "sends no word states on a flat-card deck" do
+      introduce(create(:basic_card))
+
+      expect(word_states).to be_empty
+    end
+  end
+
   describe "reading stage" do
     # A level 2 card, whose reading is asked first.
     def reading_card(**attrs)

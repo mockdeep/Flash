@@ -18,11 +18,7 @@ class StudiesController < ApplicationController
     result = Study.for(deck:, practice:).record_answer(params)
     deck.update!(last_studied_at: Time.current)
     record_completion(deck, result)
-    if result.reading_passed?
-      render_translation_stage(deck, result.card, practice:)
-    else
-      render_study(update_view_class(deck), deck:, result:)
-    end
+    render_result(deck, result, practice:)
   end
 
   private
@@ -39,6 +35,23 @@ class StudiesController < ApplicationController
   # card, now asking for the translation.
   def render_translation_stage(deck, card, practice:)
     study = Study.for(deck:, card_id: card.id, practice:)
+    render_study(show_view_class(deck), deck:, study:)
+  end
+
+  def render_result(deck, result, practice:)
+    if result.introduced?
+      render_after_intro(deck, result.card, practice:)
+    elsif result.reading_passed?
+      render_translation_stage(deck, result.card, practice:)
+    else
+      render_study(update_view_class(deck), deck:, result:)
+    end
+  end
+
+  # A new word's showing goes straight on to the next card.
+  def render_after_intro(deck, card, practice:)
+    study = Study.for(deck:, exclude_card_id: card.id, practice:)
+    study.introduced = card
     render_study(show_view_class(deck), deck:, study:)
   end
 

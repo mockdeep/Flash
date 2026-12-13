@@ -12,13 +12,10 @@ module Components
 
     def view_template
       case study.presentation_mode
+      when :intro then render_intro
       when :fuzzy_find then render(fuzzy_find_answers)
-      when :fuzzy_reading
-        hint("Type the reading")
-        render(fuzzy_find_answers(stage: "reading"))
-      when :reading
-        hint("Pick the reading")
-        render_answers(stage: "reading")
+      when :fuzzy_reading then render_fuzzy_reading
+      when :reading then render_reading
       else render_answers
       end
     end
@@ -53,6 +50,24 @@ module Components
         end
       end
       hint("Press 1-5 to answer")
+    end
+
+    def render_fuzzy_reading
+      hint("Type the reading")
+      render(fuzzy_find_answers(stage: "reading"))
+    end
+
+    def render_reading
+      hint("Pick the reading")
+      render_answers(stage: "reading")
+    end
+
+    def render_intro
+      hint("New word")
+      ol(class: "study-answers-grid") do
+        li { render_answer(answers.first, 1, stage: "intro") }
+      end
+      hint("Press 1 to continue")
     end
 
     def render_answer(answer, number, stage:)

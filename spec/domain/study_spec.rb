@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe Study do
+  # A card past its introduction, so it is asked.
+  def seen_card(**) = create(:basic_card, view_count: 1, **)
+
   def answer_card(deck:, card:, answer: card.back)
     described_class.new(deck:).answer_card(card_id: card.id, answer:)
   end
@@ -28,6 +31,10 @@ RSpec.describe Study do
   end
 
   describe "#pick_next_card" do
+    def next_after(card)
+      described_class.new(deck: card.deck, exclude_card_id: card.id).next_card
+    end
+
     it "returns a card when not-done cards exist" do
       deck = create(:deck)
       create(:basic_card, deck:)
@@ -116,6 +123,33 @@ RSpec.describe Study do
       expect(described_class.new(deck:).next_card).to eq(unseen.first)
     end
 
+    it "introduces no new word once enough words are seen" do
+      stub_const("Study::NEW_WORDS", 1)
+      deck = create(:deck)
+      seen = seen_card(deck:)
+      create(:basic_card, deck:)
+
+      expect(described_class.new(deck:).next_card).to eq(seen)
+    end
+
+    it "counts the excluded card among the words seen" do
+      stub_const("Study::NEW_WORDS", 2)
+      deck = create(:deck)
+      excluded, seen = Array.new(2) { seen_card(deck:) }
+      create(:basic_card, deck:)
+
+      expect(next_after(excluded)).to eq(seen)
+    end
+
+    it "introduces a new word when the only seen one is excluded" do
+      stub_const("Study::NEW_WORDS", 1)
+      deck = create(:deck)
+      excluded = seen_card(deck:)
+      unseen = create(:basic_card, deck:)
+
+      expect(next_after(excluded)).to eq(unseen)
+    end
+
     it "skips the excluded card when picking an unseen one" do
       deck = create(:deck)
       excluded, unseen = create_list(:basic_card, 2, deck:)
@@ -160,13 +194,27 @@ RSpec.describe Study do
 
   describe "#presentation_mode" do
     def study_of(streak, reading: nil, **)
-      card = create(:basic_card, correct_streak: streak, reading:)
+      card = seen_card(correct_streak: streak, reading:)
       described_class.new(deck: card.deck, **)
     end
 
     def pinned(streak, reading: nil)
       card = create(:basic_card, correct_streak: streak, reading:)
       described_class.new(deck: card.deck, card_id: card.id)
+    end
+
+    it "returns :intro for a word never seen" do
+      card = create(:basic_card)
+
+      expect(described_class.new(deck: card.deck).presentation_mode)
+        .to eq(:intro)
+    end
+
+    it "asks a word above level 1 even when never seen" do
+      card = create(:basic_card, correct_streak: 1)
+
+      expect(described_class.new(deck: card.deck).presentation_mode)
+        .to eq(:multiple_choice)
     end
 
     it "returns :multiple_choice at level 1" do
@@ -246,13 +294,23 @@ RSpec.describe Study do
   end
 
   describe "#option_readings" do
+    def seen_word(deck, **) = create(:language_card, deck:, view_count: 1, **)
+
     it "gives each option at level 1 the reading of the word it translates" do
       deck = create(:reading_deck)
-      create(:language_card, deck:, front: "花", back: "flower", reading: "huā")
-      create(:language_card, deck:, front: "草", back: "grass", reading: "cǎo")
+      seen_word(deck, front: "花", back: "flower", reading: "huā")
+      seen_word(deck, front: "草", back: "grass", reading: "cǎo")
 
       expect(described_class.new(deck:).option_readings)
         .to eq("flower" => "huā", "grass" => "cǎo")
+    end
+
+    it "gives a new word's one option its reading" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, back: "flower", reading: "huā")
+
+      expect(described_class.new(deck:).option_readings)
+        .to eq("flower" => "huā")
     end
 
     it "gives a preset distractor no reading" do
@@ -311,9 +369,16 @@ RSpec.describe Study do
       expect(study.possible_answers).to include("Paris")
     end
 
+    it "offers only the answer for a new word" do
+      deck = create(:deck)
+      create(:basic_card, deck:, back: "Paris", distractors: ["London"])
+
+      expect(described_class.new(deck:).possible_answers).to eq(["Paris"])
+    end
+
     it "includes first wrong answer from card history" do
       deck = create(:deck)
-      create(:basic_card, deck:, distractors: ["London", "Berlin"])
+      seen_card(deck:, distractors: ["London", "Berlin"])
 
       study = described_class.new(deck:)
 
@@ -322,7 +387,7 @@ RSpec.describe Study do
 
     it "includes second wrong answer from card history" do
       deck = create(:deck)
-      create(:basic_card, deck:, distractors: ["London", "Berlin"])
+      seen_card(deck:, distractors: ["London", "Berlin"])
 
       study = described_class.new(deck:)
 
@@ -331,8 +396,8 @@ RSpec.describe Study do
 
     it "includes cards from same category" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "Paris", category: "Geography")
-      create(:basic_card, deck:, back: "London", category: "Geography")
+      seen_card(deck:, back: "Paris", category: "Geography")
+      seen_card(deck:, back: "London", category: "Geography")
 
       study = described_class.new(deck:)
 
@@ -342,8 +407,8 @@ RSpec.describe Study do
     context "when wrong answer matches a same-category card" do
       it "does not duplicate the answer" do
         deck = create(:deck)
-        create(:basic_card, deck:, category: "Geo", distractors: ["B"])
-        create(:basic_card, deck:, category: "Geo", back: "B")
+        seen_card(deck:, category: "Geo", distractors: ["B"])
+        seen_card(deck:, category: "Geo", back: "B")
 
         answers = described_class.new(deck:).possible_answers
 
@@ -354,7 +419,7 @@ RSpec.describe Study do
     it "leaves out remembered distractors sharing a gloss with the answer" do
       deck = create(:deck)
       back = "absurd; dissipated"
-      create(:basic_card, deck:, back:, distractors: ["absurd"])
+      seen_card(deck:, back:, distractors: ["absurd"])
 
       answers = described_class.new(deck:).possible_answers
 
@@ -363,19 +428,19 @@ RSpec.describe Study do
 
     it "leaves out sibling backs sharing a gloss with the answer" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "absurd")
-      create(:basic_card, deck:, back: "dissipated; absurd")
+      card = seen_card(deck:, back: "absurd")
+      seen_card(deck:, back: "dissipated; absurd")
 
-      answers = described_class.new(deck:).possible_answers
+      answers = described_class.new(deck:, card_id: card.id).possible_answers
 
       expect(answers).to eq(["absurd"])
     end
 
     it "shows sibling backs with the same glosses in another order once" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "absurd")
-      create(:basic_card, deck:, back: "at the; to the")
-      create(:basic_card, deck:, back: "to the; at the")
+      seen_card(deck:, back: "absurd")
+      seen_card(deck:, back: "at the; to the")
+      seen_card(deck:, back: "to the; at the")
 
       expect(described_class.new(deck:).possible_answers.length).to eq(2)
     end
@@ -383,7 +448,7 @@ RSpec.describe Study do
     it "shows reordered remembered distractors once" do
       deck = create(:deck)
       distractors = ["at the; to the", "to the; at the"]
-      create(:basic_card, deck:, back: "absurd", distractors:)
+      seen_card(deck:, back: "absurd", distractors:)
 
       answers = described_class.new(deck:).possible_answers
 
@@ -393,25 +458,25 @@ RSpec.describe Study do
     it "leaves out a sibling back reordering a remembered distractor" do
       deck = create(:deck)
       distractors = ["at the; to the"]
-      create(:basic_card, deck:, back: "absurd", distractors:)
-      create(:basic_card, deck:, back: "to the; at the")
+      seen_card(deck:, back: "absurd", distractors:)
+      seen_card(deck:, back: "to the; at the")
 
       expect(described_class.new(deck:).possible_answers.length).to eq(2)
     end
 
     it "shows sibling backs sharing a gloss with one another once" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "absurd")
-      create(:basic_card, deck:, back: "to the")
-      create(:basic_card, deck:, back: "to the; at the")
+      seen_card(deck:, back: "absurd")
+      seen_card(deck:, back: "to the")
+      seen_card(deck:, back: "to the; at the")
 
       expect(described_class.new(deck:).possible_answers.length).to eq(2)
     end
 
     it "leaves out a sibling back sharing a gloss with a remembered one" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "absurd", distractors: ["to the"])
-      create(:basic_card, deck:, back: "to the; at the")
+      seen_card(deck:, back: "absurd", distractors: ["to the"])
+      seen_card(deck:, back: "to the; at the")
 
       expect(described_class.new(deck:).possible_answers.length).to eq(2)
     end
@@ -419,14 +484,14 @@ RSpec.describe Study do
     it "shows remembered distractors sharing a gloss with one another once" do
       deck = create(:deck)
       distractors = ["to the", "to the; at the"]
-      create(:basic_card, deck:, back: "absurd", distractors:)
+      seen_card(deck:, back: "absurd", distractors:)
 
       expect(described_class.new(deck:).possible_answers.length).to eq(2)
     end
 
     it "samples at most 4 wrong answers from the card's distractors" do
       deck = create(:deck)
-      create(:basic_card, deck:, distractors: ["A", "B", "C", "D", "E"])
+      seen_card(deck:, distractors: ["A", "B", "C", "D", "E"])
 
       study = described_class.new(deck:)
 
@@ -435,8 +500,8 @@ RSpec.describe Study do
 
     it "includes cards from other categories when needed" do
       deck = create(:deck)
-      create(:basic_card, deck:, back: "Paris", category: "Geography")
-      create(:basic_card, deck:, back: "Four", category: "Math")
+      seen_card(deck:, back: "Paris", category: "Geography")
+      seen_card(deck:, back: "Four", category: "Math")
 
       study = described_class.new(deck:)
 
@@ -454,7 +519,7 @@ RSpec.describe Study do
 
     context "when options show readings" do
       def flower_study(deck, reading: "huā", **)
-        card = create(:basic_card, deck:, front: "花", reading:, **)
+        card = seen_card(deck:, front: "花", reading:, **)
         described_class.new(deck:, card_id: card.id)
       end
 
@@ -737,7 +802,7 @@ RSpec.describe Study do
 
     context "when deck distractor_pool is 'preset'" do
       def paris_card(deck, distractors)
-        create(:basic_card, deck:, back: "Paris", distractors:)
+        seen_card(deck:, back: "Paris", distractors:)
       end
 
       it "uses only the card's own distractors" do
@@ -772,13 +837,45 @@ RSpec.describe Study do
 
       it "still fills from siblings on a language deck" do
         deck = create(:reading_deck, distractor_pool: "preset")
-        create(:language_card, deck:, back: "Paris")
+        create(:language_card, deck:, back: "Paris", view_count: 1)
         create(:language_card, :done, deck:, back: "Madrid")
 
         answers = described_class.new(deck:).possible_answers
 
         expect(answers).to contain_exactly("Paris", "Madrid")
       end
+    end
+  end
+
+  describe "#record_answer" do
+    def introduce(card)
+      answer = { card_id: card.id.to_s, answer: card.back, stage: "intro" }
+      params = ActionController::Parameters.new(answer:)
+      described_class.new(deck: card.deck).record_answer(params)
+    end
+
+    it "counts a new word's showing as a view" do
+      card = create(:basic_card)
+
+      expect { introduce(card) }.to change_record(card, :view_count).to(1)
+    end
+
+    it "leaves a new word's streak alone" do
+      card = create(:basic_card)
+
+      expect { introduce(card) }.to not_change_record(card, :correct_streak)
+    end
+
+    it "marks the result as an introduction" do
+      card = create(:basic_card)
+
+      expect(introduce(card)).to be_introduced
+    end
+
+    it "counts nothing toward the day's goal" do
+      card = create(:basic_card)
+
+      expect(introduce(card)).not_to be_counted
     end
   end
 
