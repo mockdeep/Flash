@@ -137,9 +137,10 @@ class Study
   end
 
   # Before the reading is tested, each option shows the reading of the word
-  # it translates, so a new word's sound comes with its meaning.
+  # it translates, so a new word's sound comes with its meaning. Not when the
+  # question shows its own reading, which would point at the right option.
   def option_readings
-    return {} if level >= READING_LEVEL
+    return {} if level >= READING_LEVEL || prompt_reading
 
     multiple_choice.to_h
   end

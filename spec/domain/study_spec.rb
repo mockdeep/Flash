@@ -276,6 +276,12 @@ RSpec.describe Study do
 
       expect(described_class.new(deck:).option_readings).to eq({})
     end
+
+    it "gives none when the question shows a homograph's reading" do
+      deck = twins(correct_streak: 0)
+
+      expect(described_class.new(deck:).option_readings).to eq({})
+    end
   end
 
   # A language deck holding two words written alike, at the given streak.
