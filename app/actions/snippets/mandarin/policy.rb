@@ -59,7 +59,9 @@ module Snippets
            name stays whole (北京 Beijing, 香港 Hong Kong, 四川 Sichuan).
            Where it does both, the part English sounds out is one piece and
            the rest splits (泰山 Mount Tai → 泰, 山; 宋仁宗 → 宋, 仁宗; 客家人
-           → 客家, 人).
+           → 客家, 人). A name English writes as one word stays whole, even
+           where its pieces mix sound and translation (康桥 Cambridge; but 康河
+           the River Cam → 康, 河).
         6. The grammatical pieces 们, 于 / 於, 之, 中 ("in"), 所, 者 split
            off (出生于 → 出生, 于; 水中 → 水, 中; 老师们 → 老师, 们), and so
            do aspect particles (了, 着 / 著, 过 / 過) and structural
