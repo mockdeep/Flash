@@ -12,16 +12,19 @@ module Components
       self.level = level
     end
 
+    # Before any word is seen, study is at the text's first page.
     def view_template
-      p(class: "study-level") { text }
+      data = { tab_nudge_target: "studyPage", page: place || 1 }
+      p(class: "study-level", data:) { text }
     end
 
     private
 
     def text
-      place = StudyPlace.new(deck).page
       label = "Level #{level}"
       place ? "#{label} · Studying up to page #{place}" : label
     end
+
+    def place = @place ||= StudyPlace.new(deck).page
   end
 end

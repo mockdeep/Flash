@@ -19,7 +19,7 @@ module Views
       def view_template
         div(
           class: "content-container study-page",
-          data: study_page_data_with_hanzi,
+          data: page_data,
         ) do
           render_header
           render_study_bar
@@ -107,6 +107,11 @@ module Views
         else
           render(Components::ComeBackLater.new(deck:, demo:))
         end
+      end
+
+      def page_data
+        data = study_page_data_with_hanzi
+        reading? ? mix(data, controller: "tab-nudge") : data
       end
 
       # Turbo keeps only the study frame from a frame request, so the text

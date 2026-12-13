@@ -57,6 +57,9 @@ application.register("rail", RailController);
 import ReadingMapController from "./reading_map_controller";
 application.register("reading-map", ReadingMapController);
 
+import TabNudgeController from "./tab_nudge_controller";
+application.register("tab-nudge", TabNudgeController);
+
 import TimezoneController from "./timezone_controller";
 application.register("timezone", TimezoneController);
 
