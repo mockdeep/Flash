@@ -116,7 +116,12 @@ module Components
     end
 
     def data
-      { controller: "miss flag", miss_url_value: deck_misses_path(deck) }
+      {
+        controller: "miss flag",
+        miss_url_value: deck_misses_path(deck),
+        tab_nudge_target: "readPage",
+        page: page.number,
+      }
     end
 
     def classes

@@ -71,6 +71,22 @@ RSpec.describe StudiesController do
       expect(rendered).to have_text("Studying up to page 2")
     end
 
+    it "marks the study level with the page study has reached" do
+      deck, = two_page_deck
+      sense_id = deck.snippets.first.sentences.first.tokens.first["sense_id"]
+      create(:skill_score, sense_id:, view_count: 1)
+      get(deck_study_path(deck.tap { create(:language_card, deck: it) }))
+
+      expect(rendered).to have_css(".study-level[data-page='2']")
+    end
+
+    it "puts study on the first page before any word is seen" do
+      card = create(:basic_card)
+      get(deck_study_path(card.deck))
+
+      expect(rendered).to have_css(".study-level[data-page='1']")
+    end
+
     it "says when every card is finished" do
       card = create(:basic_card, :done)
       get(deck_study_path(card.deck))
@@ -691,6 +707,33 @@ RSpec.describe StudiesController do
 
         controls = "[data-controller~='font'][data-controller~='text-size']"
         expect(rendered).to have_css(".study-page#{controls} .reading-snippet")
+      end
+
+      it "nudges between the tabs" do
+        deck = own_deck
+        finished_snippet(deck.word_list)
+
+        get(deck_study_path(deck))
+
+        nudge = "[data-controller~='tab-nudge']"
+        expect(rendered).to have_css(".study-page#{nudge}")
+      end
+
+      it "marks the text with the page shown" do
+        deck, sentence = two_page_deck
+        create(:reading_place, user: deck.user, snippet_sentence: sentence)
+
+        get(deck_study_path(deck))
+
+        expect(rendered).to have_css(".reading-snippets[data-page='2']")
+      end
+
+      it "leaves out the nudge without the Read tab" do
+        deck = own_deck
+
+        get(deck_study_path(deck))
+
+        expect(rendered).to have_no_css("[data-controller~='tab-nudge']")
       end
 
       it "hides it when the deck has no snippets" do

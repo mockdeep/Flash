@@ -2,7 +2,8 @@
 
 module Components
   # Study | Read radios; a `:has()` rule in flash.css shows the study frame
-  # or the snippet text to match, so switching keeps both in place.
+  # or the snippet text to match, so switching keeps both in place. The
+  # `tab-nudge` controller marks the tab the learner should switch to.
   class StudyTabs < Components::Base
     def view_template
       div(class: "study-tabs") do
@@ -23,7 +24,12 @@ module Components
         checked:,
         class: "study-tabs__input",
       )
-      label(for: id, class: "study-tabs__tab") { text }
+      render_label(text, value, id)
+    end
+
+    def render_label(text, value, id)
+      data = { tab_nudge_target: "#{value}Tab" }
+      label(for: id, class: "study-tabs__tab", data:) { text }
     end
   end
 end
