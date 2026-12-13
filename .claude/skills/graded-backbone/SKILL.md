@@ -79,7 +79,8 @@ shorter one within level (石猴). The chapter number links the versions.
   HSK 1–2: 变成 把 又 带 最后 以后 可是 就 怕 学会; at HSK 1 also 飞 远 出来
   跳出 过; at HSK 2 also 放 生气; 打不过 at HSK 1–3. One slightly-above-level
   word beats wrong Chinese.
-- **Checker false alarms** from greedy longest-match splitting: 一个人 read as
+- **Checker false alarms** from the scratch checker's greedy longest-match
+  splitting (the tools split with the segmenter instead): 一个人 read as
   个人, 天上 for 天 + 上, 很多年来, 打不过 as 不过, 才能 ("only then can")
   as the noun, 一下子. A better checker picks the split with the fewest flags.
 
@@ -233,6 +234,43 @@ scratch scripts, before they covered Mandarin.
 - **Reviewers suggest words above the level**, ones they take to be basic
   (門 or 誰も at N5). Check each suggestion against the list before
   applying it.
+
+## Mandarin with the tools
+
+朝花夕拾 was the first Mandarin backbone written with the tools: HSK 7–9 down
+to HSK 1 and the original, with no modern version, since Lu Xun already
+wrote in the vernacular.
+
+- **The segmenter cuts names into their parts** (三|味|书|屋), so each piece
+  not on a list reads as a word above the level. Declare the pieces in
+  `recurring_words` (屋, 园, 长 for 三味书屋, 百草园, 长妈妈). It isn't
+  consistent: a name kept whole in one draft (怪哉) is cut in the next (怪 +
+  哉), so declare both. `Lemmas` keeps one answer per form, not per
+  sentence, so no prompt can tell 屋 in a name from 屋 as a word.
+- **The HSK lists miss basic words** a writer can't avoid: 话, 没, 身, 想到,
+  越来越, and 白 and 黑 sit at HSK 5. Declare them in `recurring_words`.
+- **Make HSK 7–9 non-strict.** Its list lacks everyday nature words
+  (crickets, raspberries, sparrows), and a strict check turned the best
+  passages into 小东西. But a non-strict top level keeps the original's
+  rarest words, which then all land on HSK 6 at once; its guidelines must
+  say to put rare things (temple fixtures, officials' titles, old tools)
+  more plainly.
+- **HSK 1–2 need concrete words, not only grammar words.** Without words for
+  snake, box, bug, tree, head, hair, feet, boat or shoe, every creature and
+  object becomes 东西 or 小东西, and reviewers rightly ask for a rework.
+  For a book about everyday life, expect to declare a few dozen
+  `level_words` at HSK 1; at the end, list which went unused and drop them.
+- **A word the whole book turns on goes in `recurring_words`.** Declared only
+  at HSK 1–2, 蛇, 盒子 and 虫 still stopped HSK 3–6, whose lists don't reach
+  them either.
+- **Reviewers keep restoring just-above-level words** (这样, 就是, 地方,
+  以前), and drafts loop on them. Reword by hand and resume with `fixed`;
+  when the same word comes back a third time, allow it.
+- **A level is reviewed against the one above**, so settle a stopped higher
+  level before resuming the level below it.
+- **To fix a written text** after the story check, rename it to
+  `.draft.txt`, add a short `.trouble.md`, edit it, and resume with `fixed`,
+  so the change is checked and reviewed.
 
 Still to build: a title with a meaning should be glossed by its meaning,
 which `Snippets::Mandarin::Policy` doesn't yet say.
