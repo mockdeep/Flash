@@ -956,7 +956,14 @@ body {
 }
 
 .reading-snippets {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 6rem);
   scroll-margin-top: 6rem;
+}
+
+.reading-snippet {
+  flex-grow: 1;
 }
 
 .content-container:has(.study-tabs__input[value="read"]:checked) .study-frame,
