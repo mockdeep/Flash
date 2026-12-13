@@ -104,13 +104,30 @@ RSpec.describe LanguageDeck do
       expect(deck.study_pool(limit: 5).map(&:back)).to eq(["two"])
     end
 
-    it "leaves out an entry with any sense answered correctly today" do
+    it "studies an entry with a sense never answered correctly" do
       deck = create(:reading_deck, round: 2)
       card = create(:language_card, deck:, back: "he; him")
-      sense = sense_of(card, "he")
-      create(:skill_score, sense:, last_correct_at: Time.current)
+      score(card, "he", streak: 1, at: Time.current)
+
+      expect(deck.study_pool(limit: 5).map(&:id)).to eq([card.id])
+    end
+
+    it "waits from the latest right answer among its weakest senses" do
+      deck = create(:reading_deck, round: 2)
+      card = create(:language_card, deck:, back: "he; him")
+      score(card, "he", streak: 1, at: 2.days.ago)
+      score(card, "him", streak: 1, at: Time.current)
 
       expect(deck.study_pool(limit: 5)).to be_empty
+    end
+
+    it "studies an entry whose weakest sense's wait is over" do
+      deck = create(:reading_deck, round: 2)
+      card = create(:language_card, deck:, back: "he; him")
+      score(card, "he", streak: 1, at: 2.days.ago)
+      score(card, "him", streak: 2, at: Time.current)
+
+      expect(deck.study_pool(limit: 5).map(&:id)).to eq([card.id])
     end
 
     it "practices only the entries answered correctly today" do
@@ -163,6 +180,11 @@ RSpec.describe LanguageDeck do
 
   def sense_of(card, gloss)
     card.deck.word_list.senses.find_by!(gloss:)
+  end
+
+  def score(card, gloss, streak:, at:)
+    sense = sense_of(card, gloss)
+    create(:skill_score, sense:, correct_streak: streak, last_correct_at: at)
   end
 
   describe "#all_done?" do
