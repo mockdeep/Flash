@@ -23,8 +23,11 @@ class Deck < ApplicationRecord
   SQL
   GUEST_CARD_LIMIT = 100
   Progress = Data.define(:total, :done, :level1, :level2, :level3, :level4)
-  # The steps rows have left to finish: a word at level 2 has two.
-  STEPS_LEFT = Arel.sql("SUM(GREATEST(#{LEVELS} - rows.correct_streak, 0))")
+  # A deck's hit rate before it has answers of its own: 7 right of 10. Its
+  # answers outweigh these as they come.
+  ASSUMED_RIGHT = 7
+  ASSUMED_ANSWERS = 10
+  TOTAL = "COALESCE(SUM(rows.%s), 0)"
   # Mirrors #finish_streak.
   FINISH_STREAK =
     "CASE WHEN decks.type = 'MusicDeck' THEN decks.round ELSE #{LEVELS} END"
@@ -215,6 +218,7 @@ class Deck < ApplicationRecord
   def reload(*)
     @progress = nil
     @target_work_left = nil
+    @hit_rate = nil
     super
   end
 
@@ -271,10 +275,9 @@ class Deck < ApplicationRecord
 
   def no_goal? = goal_mode == "none"
 
-  # A deck with no goal or a daily one counts every card studied, right or
-  # wrong; a target or all-due-cards goal counts right answers, which is what
-  # it is worked out from.
-  def counts_attempts? = no_goal? || goal_mode == "session"
+  # Every goal but all due cards counts every card studied, right or wrong;
+  # that one counts right answers, since it ends when today's cards are done.
+  def counts_attempts? = !due_mode?
 
   def due_mode? = goal_mode == "due"
 
@@ -284,10 +287,22 @@ class Deck < ApplicationRecord
 
   def target_reached? = target_mode? && target_work_left.zero?
 
-  # The steps left to finish the target.
+  # The cards still to study to finish the target, at the deck's hit rate:
+  # each unfinished card's expected answers, and an introduction for each
+  # word not yet seen.
   def target_work_left
-    @target_work_left ||=
-      Deck.unscoped.from(target_rows, :rows).pick(STEPS_LEFT) || 0
+    @target_work_left ||= target_streaks.sum { answers_left(*it) }.ceil
+  end
+
+  # How often the deck's answers are right, its assumed answers counted in.
+  def hit_rate
+    @hit_rate ||=
+      begin
+        right, answers =
+          Deck.unscoped.from(progress_rows, :rows)
+            .pick(*["correct_count", "view_count"].map { Arel.sql(TOTAL % it) })
+        (right + ASSUMED_RIGHT).fdiv(answers + ASSUMED_ANSWERS)
+      end
   end
 
   # The first day the target can be finished, given the waits its cards
@@ -301,7 +316,7 @@ class Deck < ApplicationRecord
   # chapter.
   def target_label = target_snippet&.label || "the deck"
 
-  # The steps left to finish the target, spread over the days left
+  # The cards left to study for the target, spread over the days left
   # including today. A passed date puts everything left on today.
   def target_goal
     return unless target_active?
@@ -318,7 +333,7 @@ class Deck < ApplicationRecord
     target_work_left.fdiv(days_after_today).ceil
   end
 
-  # Steps that lower tomorrow's goal by one: a card for each day
+  # Cards that lower tomorrow's goal by one: a card for each day
   # after today, which keeps every batch the same size. With no day after
   # today, or less work left than that, it is all the work left.
   def cards_to_lower_goal
@@ -414,6 +429,32 @@ class Deck < ApplicationRecord
       "can't be before #{soonest.strftime("%A, %B %-d")}, the soonest " \
       "#{target_label} can be finished",
     )
+  end
+
+  # How many of the target's unfinished cards sit at each streak, and how
+  # many of those have never been seen.
+  def target_streaks
+    Deck.unscoped.from(target_rows, :rows)
+      .where(rows: { correct_streak: ...LEVELS })
+      .group("rows.correct_streak")
+      .pluck(
+        "rows.correct_streak",
+        Arel.sql("COUNT(*)"),
+        Arel.sql("COUNT(*) FILTER (WHERE rows.view_count = 0)"),
+      )
+  end
+
+  def answers_left(streak, count, unseen)
+    (count * answers_to_finish(streak)) + unseen
+  end
+
+  # The answers expected to take a card from a streak to finished, when each
+  # is right at the hit rate p and a miss starts it over:
+  # (p^-LEVELS - p^-streak) / (1 - p). A card's right answers never outnumber
+  # its answers, so with the assumed ones p stays below 1.
+  def answers_to_finish(streak)
+    rate = hit_rate
+    ((rate**-LEVELS) - (rate**-streak)) / (1 - rate)
   end
 
   # The latest right answer at each streak the target's unfinished cards

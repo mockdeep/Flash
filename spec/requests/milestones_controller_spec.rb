@@ -6,6 +6,8 @@ RSpec.describe MilestonesController do
   end
 
   # Two cards a step from finished, so a target for today has a goal of 2.
+  # Two cards a step from finished, never seen: at the assumed hit rate, 11
+  # cards to study.
   def target_deck(*traits)
     deck = create(:deck, *traits)
     create_list(:basic_card, 2, deck:, correct_streak: Deck::LEVELS - 1)
@@ -93,7 +95,7 @@ RSpec.describe MilestonesController do
 
       update_milestone(deck, **target_params)
 
-      expect(deck.study_days.sole.goal).to eq(2)
+      expect(deck.study_days.sole.goal).to eq(11)
     end
 
     it "starts a new batch when the target changes" do
@@ -131,7 +133,7 @@ RSpec.describe MilestonesController do
 
       update_milestone(deck, **target_params, recalculate: "Recalculate")
 
-      expect(deck.study_days.sole.goal).to eq(2)
+      expect(deck.study_days.sole.goal).to eq(11)
     end
 
     it "leaves the batch alone when the target is unchanged" do

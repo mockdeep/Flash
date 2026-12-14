@@ -18,6 +18,7 @@ class LanguageDeck < Deck
     (ARRAY_AGG(card_senses.example_word #{IN_LIST}))[1] AS example_word,
     MIN(COALESCE(skill_scores.correct_streak, 0)) AS correct_streak,
     MIN(COALESCE(skill_scores.view_count, 0)) AS view_count,
+    MIN(COALESCE(skill_scores.correct_count, 0)) AS correct_count,
     #{CardSenses::LAST_CORRECT} AS last_correct_at
   SQL
   SCORES_JOIN = <<~SQL.squish

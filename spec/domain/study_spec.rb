@@ -878,8 +878,8 @@ RSpec.describe Study do
       expect(introduce(card)).to be_counted
     end
 
-    it "counts nothing toward a target date" do
-      card = create(:basic_card, deck: create(:deck, :with_target))
+    it "counts nothing toward all due cards" do
+      card = create(:basic_card, deck: create(:deck, goal_mode: "due"))
 
       expect(introduce(card)).not_to be_counted
     end
@@ -901,8 +901,8 @@ RSpec.describe Study do
       expect(answer_reading(card:, answer: "liàng")).to be_counted
     end
 
-    it "doesn't count a miss toward a target date" do
-      card = reading_card(deck: create(:deck, :with_target))
+    it "doesn't count a miss toward all due cards" do
+      card = reading_card(deck: create(:deck, goal_mode: "due"))
 
       expect(answer_reading(card:, answer: "liàng")).not_to be_counted
     end
@@ -1052,8 +1052,8 @@ RSpec.describe Study do
       expect(practice_answer(card, card.back)).to be_counted
     end
 
-    it "doesn't count a right answer toward a target date" do
-      deck = create(:deck, :with_target)
+    it "doesn't count a right answer toward all due cards" do
+      deck = create(:deck, goal_mode: "due")
       card = create(:basic_card, :correct_today, deck:)
 
       expect(practice_answer(card, card.back)).not_to be_counted
@@ -1261,8 +1261,8 @@ RSpec.describe Study do
           .to be_counted
       end
 
-      it "doesn't count the answer toward a target date" do
-        deck = create(:deck, :with_target)
+      it "doesn't count the answer toward all due cards" do
+        deck = create(:deck, goal_mode: "due")
         card = create(:basic_card, deck:, back: "Paris")
 
         expect(answer_card(deck:, card:, answer: "London")).not_to be_counted

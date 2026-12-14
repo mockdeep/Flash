@@ -38,9 +38,11 @@ module Components
     def target_goal
       goal("Target date", <<~TEXT)
         Pick a date to finish the deck by, or for a deck made from a text, a
-        chapter to get up to. Flash works out how many right answers you need
-        each day to get there. Do extra today, and tomorrow's goal goes
-        down. If you miss the date, Flash asks you to pick a new one.
+        chapter to get up to. Flash works out how many cards to study each
+        day to get there, from how often you get this deck's cards right.
+        Every card counts, right or wrong. Do extra today, and tomorrow's
+        goal goes down. If you miss the date, Flash asks you to pick a new
+        one.
       TEXT
     end
 

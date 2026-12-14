@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 # What a deck studied in the current batch on one day in its owner's time
-# zone: every card studied, or with a target or all-due-cards goal its right
-# answers (`Deck#counts_attempts?`). A deck with a target date saves the
-# day's goal here when the row is made. Recalculating works the goal out again
-# and starts a new batch, counting again from zero. Keeping going also starts
-# a new batch, but one sized to lower tomorrow's goal by one step.
+# zone: every card studied, or with an all-due-cards goal its right answers
+# (`Deck#counts_attempts?`). A deck with a target date saves the day's goal
+# here when the row is made. Recalculating works the goal out again and starts
+# a new batch, counting again from zero. Keeping going also starts a new
+# batch, but one sized to lower tomorrow's goal by one card.
 class StudyDay < ApplicationRecord
   belongs_to :deck
 
