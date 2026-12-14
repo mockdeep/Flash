@@ -366,7 +366,7 @@ body {
 .card-flag {
   position: absolute;
   top: 8px;
-  left: 52px;
+  right: 8px;
 }
 
 .reading-snippet__flag {
@@ -1091,6 +1091,10 @@ body {
     margin-top: var(--spacing-xs);
     position-area: bottom span-right;
     position-try-fallbacks: flip-block, flip-inline;
+  }
+
+  .card-flag .flag-popover {
+    position-area: bottom span-left;
   }
 }
 
