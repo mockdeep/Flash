@@ -1497,11 +1497,18 @@ RSpec.describe StudiesController do
       expect(rendered.all(".answer-button").map(&:text)).to eq(["1Paris"])
     end
 
-    it "says the word is new" do
+    it "tags the card as a new word" do
       create(:basic_card)
       get(deck_study_path(Deck.sole))
 
-      expect(rendered).to have_text("New word")
+      expect(rendered).to have_css(".card-front__new", text: "New word")
+    end
+
+    it "tags no card that has been seen" do
+      create(:basic_card, view_count: 1)
+      get(deck_study_path(Deck.sole))
+
+      expect(rendered).to have_no_css(".card-front__new")
     end
 
     it "sends the answer as an introduction" do
