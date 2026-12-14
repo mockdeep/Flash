@@ -63,7 +63,6 @@ module Components
     end
 
     def render_intro
-      hint("New word")
       ol(class: "study-answers-grid") do
         li { render_answer(answers.first, 1, stage: "intro") }
       end

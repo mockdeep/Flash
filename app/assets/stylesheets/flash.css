@@ -363,6 +363,21 @@ body {
   left: 8px;
 }
 
+.card-front__new {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border: 3px solid var(--color-primary-dark);
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
 .card-flag {
   position: absolute;
   top: 8px;

@@ -57,7 +57,7 @@ module Views
                   reading: study.prompt_reading,
                   card:,
                 ),
-              )
+              ) { render_new_tag if study.introducing? }
 
               render(Components::StudyAnswers.new(deck:, study:))
 
@@ -101,6 +101,8 @@ module Views
 
         completed >= study_goal
       end
+
+      def render_new_tag = span(class: "card-front__new") { "New word" }
 
       def render_nothing_left
         if deck.all_done?
