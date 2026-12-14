@@ -229,18 +229,29 @@ RSpec.describe LanguageDeck do
     end
   end
 
+  describe "#hit_rate" do
+    it "counts the entries' answers in" do
+      deck = create(:reading_deck)
+      create(:language_card, deck:, correct_count: 3, view_count: 10)
+
+      expect(deck.hit_rate).to eq(0.5)
+    end
+  end
+
+  # At the assumed hit rate, a new word takes an introduction and about 10.5
+  # answers: 12 cards to study for one, 24 for two.
   describe "#target_work_left" do
-    it "counts the steps every entry has left" do
+    it "counts every entry left to finish" do
       deck, = chapter_deck(0, 0)
 
-      expect(deck.target_work_left).to eq(8)
+      expect(deck.target_work_left).to eq(24)
     end
 
     it "counts only the words up to a target chapter" do
       deck, chapters = chapter_deck(0, 0)
       deck.target_snippet = chapters.first
 
-      expect(deck.target_work_left).to eq(4)
+      expect(deck.target_work_left).to eq(12)
     end
 
     it "counts a word up to a target chapter at its common senses' streak" do
@@ -248,7 +259,7 @@ RSpec.describe LanguageDeck do
       curriculum_sense(deck.cards_in_order.first, "another meaning")
       deck.target_snippet = chapters.first
 
-      expect(deck.target_work_left).to eq(4)
+      expect(deck.target_work_left).to eq(12)
     end
 
     it "leaves out the common senses of words past a target chapter" do
@@ -256,7 +267,7 @@ RSpec.describe LanguageDeck do
       curriculum_sense(deck.cards_in_order.last, "another meaning")
       deck.target_snippet = chapters.first
 
-      expect(deck.target_work_left).to eq(4)
+      expect(deck.target_work_left).to eq(12)
     end
   end
 

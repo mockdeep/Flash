@@ -283,6 +283,8 @@ RSpec.describe StudiesController do
 
     context "when the deck has a target date" do
       # Two cards a step from finished, so today's goal is 2.
+      # Two cards a step from finished, never seen: at the assumed hit rate,
+      # 11 cards to study.
       def target_deck
         deck = create(:deck, :with_target)
         create_list(:basic_card, 2, deck:, correct_streak: Deck::LEVELS - 1)
@@ -342,7 +344,7 @@ RSpec.describe StudiesController do
       it "uses the target's goal on the progress bar" do
         get(deck_study_path(target_deck))
 
-        expect(rendered).to have_text("0 / 2 completed")
+        expect(rendered).to have_text("0 / 11 studied")
       end
 
       it "picks the target date mode" do
@@ -354,7 +356,7 @@ RSpec.describe StudiesController do
       it "shows today's goal as worked out from the target" do
         get(deck_study_path(target_deck))
 
-        expect(rendered).to have_text("Today: 2 cards")
+        expect(rendered).to have_text("Today: 11 cards")
       end
 
       it "offers to recalculate" do
@@ -478,7 +480,7 @@ RSpec.describe StudiesController do
         submit_answer(card: deck.cards.first, answer: "Paris")
         get(deck_study_path(deck))
 
-        expect(rendered).to have_no_text("You've completed")
+        expect(rendered).to have_no_text("You've studied")
       end
 
       it "shows a full bar once nothing is due" do
@@ -621,7 +623,8 @@ RSpec.describe StudiesController do
     end
 
     context "when returning after reaching a target date's milestone" do
-      # Four cards a step from finished: two a day over the two days left.
+      # Four cards a step from finished, never seen: an introduction and
+      # 1 / 0.7^4 answers each at the assumed hit rate, over two days.
       def met_target_deck
         deck = create(:deck, :with_target, target_date: 2.days.from_now.to_date)
         create_list(:basic_card, 4, deck:, correct_streak: Deck::LEVELS - 1)
@@ -634,7 +637,7 @@ RSpec.describe StudiesController do
       it "shows tomorrow's goal" do
         get(deck_study_path(met_target_deck))
 
-        expect(rendered).to have_text("Your daily goal is now 2 cards.")
+        expect(rendered).to have_text("Your daily goal is now 11 cards.")
       end
     end
 
@@ -1154,8 +1157,8 @@ RSpec.describe StudiesController do
       expect(rendered).to have_text("1 / 50 studied")
     end
 
-    it "counts no wrong answer toward a target date" do
-      deck = create(:deck, :with_target)
+    it "counts no wrong answer toward all due cards" do
+      deck = create(:deck, goal_mode: "due")
       card = create(:basic_card, deck:, back: "Paris")
       submit_answer(card:, answer: "London")
 
@@ -1524,8 +1527,8 @@ RSpec.describe StudiesController do
       expect(rendered).to have_text("1 / 50 studied")
     end
 
-    it "counts nothing toward a target date" do
-      card = create(:basic_card, deck: create(:deck, :with_target))
+    it "counts nothing toward all due cards" do
+      card = create(:basic_card, deck: create(:deck, goal_mode: "due"))
       introduce(card)
 
       expect(StudyDay.sole.completed_count).to eq(0)

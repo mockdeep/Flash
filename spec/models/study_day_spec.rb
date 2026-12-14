@@ -42,7 +42,8 @@ RSpec.describe StudyDay do
       deck = create(:deck, :with_target)
       create_list(:basic_card, 2, deck:, correct_streak: Deck::LEVELS - 1)
 
-      expect(deck.study_days.today.goal).to eq(2)
+      # Each an introduction and 1 / 0.7^4 answers at the assumed hit rate.
+      expect(deck.study_days.today.goal).to eq(11)
     end
 
     it "keeps the goal already saved on today's row" do
@@ -105,7 +106,8 @@ RSpec.describe StudyDay do
     end
 
     it "works the goal out again from the target" do
-      expect(recalculated_day.goal).to eq(2)
+      # Each an introduction and 1 / 0.7^4 answers at the assumed hit rate.
+      expect(recalculated_day.goal).to eq(11)
     end
 
     it "starts a new batch" do
