@@ -12,8 +12,8 @@ class Study
   # The reading stays multiple choice a level longer than the meaning, since
   # typing it is the harder of the two.
   FUZZY_READING_LEVEL = 4
-  # A right answer counts toward the day's goal (`counted`), outside
-  # practice. Only Music completes rounds. `level` is the level the card was
+  # An answer counts toward the day's goal (`counted`) as `Study#counts?`
+  # says. Only Music completes rounds. `level` is the level the card was
   # asked at, before the answer moved it; Music has none. `typed` is what was
   # typed at the typed levels, before a match was picked. `gloss` is the
   # card's translation, shown beside the right reading after a reading miss.
@@ -174,7 +174,8 @@ class Study
     multiple_choice.to_h
   end
 
-  # Seeing a new word with its answer counts as a view, nothing more.
+  # Seeing a new word with its answer counts as a view, and as a card studied
+  # where those count.
   def answer_intro(card_id:)
     card = deck.card(card_id)
     card.record_view!
@@ -185,6 +186,7 @@ class Study
       question: card.front,
       selected_answer: card.back,
       possible_answers: [card.back],
+      counted: counts?(false),
       practice: practice?,
       level: card.correct_streak + 1,
       introduced: true,
@@ -193,7 +195,8 @@ class Study
 
   # The reading stage gates the translation question but never scores it: a
   # pass writes nothing (answer_card does the bookkeeping), a miss resets the
-  # streak without recording a translation distractor.
+  # streak without recording a translation distractor. Only a miss can count
+  # as a card studied: a passed card counts with its translation.
   def answer_reading(card_id:, answer:, possible_answers: [], typed: nil)
     card = deck.card(card_id)
     level = card.correct_streak + 1
@@ -202,6 +205,7 @@ class Study
     Result.new(
       card:,
       correct:,
+      counted: !correct && counts?(false),
       correct_answer: card.reading,
       question: card.front,
       selected_answer: answer,
@@ -227,7 +231,7 @@ class Study
         question: card.front,
         selected_answer: answer,
         possible_answers: result_answers,
-        counted: !practice?,
+        counted: counts?(true),
         practice: practice?,
         level:,
         typed:,
@@ -241,6 +245,7 @@ class Study
         question: card.front,
         selected_answer: answer,
         possible_answers: result_answers,
+        counted: counts?(false),
         practice: practice?,
         level:,
         typed:,
@@ -249,6 +254,9 @@ class Study
   end
 
   private
+
+  # Practice counts only where every card studied does.
+  def counts?(correct) = deck.counts_attempts? || (correct && !practice?)
 
   def batch(pool)
     pool.select { it.correct_streak == pool.first.correct_streak }

@@ -9,8 +9,8 @@ module Components
   class GoalForm < Components::Base
     HINTS = {
       "none" => <<~TEXT,
-        Study as much as you like. The study page counts your right answers
-        today.
+        Study as much as you like. The study page counts the cards you study
+        today, right or wrong.
       TEXT
       "session" => <<~TEXT,
         Study the same number of cards each day. The study page shows how

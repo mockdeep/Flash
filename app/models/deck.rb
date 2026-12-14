@@ -271,6 +271,11 @@ class Deck < ApplicationRecord
 
   def no_goal? = goal_mode == "none"
 
+  # A deck with no goal or a daily one counts every card studied, right or
+  # wrong; a target or all-due-cards goal counts right answers, which is what
+  # it is worked out from.
+  def counts_attempts? = no_goal? || goal_mode == "session"
+
   def due_mode? = goal_mode == "due"
 
   def target_active? = target_mode? && target_work_left.positive?

@@ -52,11 +52,11 @@ RSpec.describe "studying a deck" do
 
   it "keeps going past the milestone when the k hotkey is pressed" do
     reach_milestone
-    expect(page).to have_text("You've completed 1 cards")
+    expect(page).to have_text("You've studied 1 cards")
 
     find("body").send_keys("k")
 
-    expect(page).to have_no_text("You've completed 1 cards")
+    expect(page).to have_no_text("You've studied 1 cards")
   end
 
   it "moves to the next deck when the space hotkey is pressed" do
@@ -88,8 +88,8 @@ RSpec.describe "studying a deck" do
     click_on("Paris", match: :first)
     click_on("Next Card")
 
-    expect(page).to have_text("1 completed")
-    expect(page).to have_no_text("You've completed")
+    expect(page).to have_text("1 studied")
+    expect(page).to have_no_text("You've studied")
   end
 
   context "with example sentences on a card" do

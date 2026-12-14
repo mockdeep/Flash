@@ -24,12 +24,12 @@ module Components
 
     def goal_kinds
       goal("No goal", <<~TEXT)
-        Study as much as you like. Flash counts your right answers each
-        day.
+        Study as much as you like. Flash counts the cards you study each
+        day, right or wrong.
       TEXT
       goal("Daily goal", <<~TEXT)
-        Pick how many right answers to aim for each day, and Flash shows your
-        progress toward it.
+        Pick how many cards to study each day, and Flash shows your progress
+        toward it. Every card counts, right or wrong.
       TEXT
       target_goal
       due_goal
