@@ -94,14 +94,31 @@ module Snippets
           the text has a typo or a stray character. Never gloss the word the
           author probably meant instead.
         - A gloss is what a reader needs in place of the word: usually one to
-          four words, for this one meaning. A name is glossed by the usual
-          English name of what it names in this text (Mencius, Tsuen Wan; 新
-          in 新马 is Singapore), with no note on what it is. A function word
-          English has no word for is glossed by its job ("possessive
-          particle").
+          four words, for this one meaning. A function word English has no
+          word for is glossed by its job ("possessive particle").
+        - A name's gloss never spells out its sound, since the reading
+          already shows it. Give what English calls it in everyday use where
+          that is not its pinyin (China, Mencius, the United Nations), never
+          a name one translator gave a character (Pigsy, Sandy), or else a
+          few words saying who or what it is in this text (founder of the Han
+          dynasty; headless giant who fought the Yellow Emperor). Then end it
+          with one of: (name: "…") giving what its characters mean, where a
+          Chinese reader would see a meaning in them (悟空 "awakened to
+          emptiness", 中国 "middle kingdom", 香港 "fragrant harbor"); (name:
+          sound of "…") for a borrowed name, giving the word it sounds out
+          where the gloss doesn't already (哪吒 sound of "Nalakuvara", 新加坡
+          sound of "Singapura", but 纽约 New York (name)), and for one part
+          sound, part meaning, both (亚洲 sound of "Asia" + "continent"); or
+          (name) where it has neither, as with most given names. A surname
+          on its own is glossed by the tag alone, with "surname" in place of
+          "name" and no word on who bears it, so one sense serves everyone
+          with that surname: (surname: "pottery") for 陶, giving the
+          character's dictionary meaning wherever it has one, however rare
+          (张 "to open", 李 "plum", 姚 "handsome"), and (surname) only for
+          one with none.
         - Leave out hanzi, pinyin, cross-references, other meanings,
           explanations of use, customs or grammar, and a literal translation
-          alongside the meaning.
+          alongside the meaning, except a name's.
         - A listed sense fits only if its whole gloss could stand in for the
           word here; one that strings together different meanings (鲁 "rash;
           crude; short name for Shandong") never does, so propose a sense with
