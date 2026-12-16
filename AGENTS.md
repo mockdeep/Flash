@@ -239,6 +239,7 @@ end
 - `Snippet` - One section of a source, feeding the source's word_list (`belongs_to :source`, required; destroyed with it; `word_list` is the source's). Has an optional `heading` (and its `heading_translation`) and a `body`, kept as written; `#title` joins the source's title and the heading for reports, and `#label` is what a learner picks it by (its heading, else "Section N"). The heading is also a sentence of its own (role `heading`, first in the snippet), so its words are processed and get cards like the body's; `#heading_paragraph` gives it with that sentence, and `#paragraphs` leaves it out. `#sentences_with_front_matter` is its sentences after its source's front matter: what processing (`snippets:process ID=…`), review, Finish, Spell and Attach work through, so the source's title and author are done along with whichever snippet comes first. The body is capped at `Snippet::MAX_BODY` characters (processing costs LLM calls per sentence). `has_many :sentences`, ordered by `position`. `status` is its place in the pipeline (`Snippet::STATUSES`), set by each step rather than worked out from its sentences: `new` from `Snippets::Create`, `processing` once `Snippets::Process` segments a sentence of it, `review` once every sentence is resolved and its pronouns glossed (or after a `Snippets::Review` edit), and `finished` from `Snippets::Finish`. Pages showing the text read `.finished` (`Deck#finished_snippets`), so they load no sentences to decide. Admins add snippets from a source's page (`/sources/:id/snippets/new`, `SnippetsController`, `Snippets::Create`), in production or locally; processing happens locally.
 - `Source` - Where a word_list's snippets come from (an article, a book, a drawer of scraps), one per word_list (`belongs_to :word_list`, unique; `WordList has_one :source`). Holds what its snippets share: `title` (and its optional `title_translation`, which `Deck#name_translation` returns, shown under the deck's name wherever it appears), `author`, `source_url`, a `script` (`"simplified"` by default, or `"traditional"`, chosen on the sources form; `#traditional?` for a Mandarin source that says so; a text mixing the two stays simplified, since only a traditional source's spellings count for `Snippets::Spell`), a `license` (a key of `Source::LICENSES`, defaulting to `all_rights_reserved`; `#shareable?` decides who else may read it), and an optional `description`: a few sentences about the work, and how this copy differs from the printed one where it does (`Components::SourceDescription`, on the source's page, in the catalog preview's Source block and under the credit on the Read tab's first page). Nothing in the app sets it: it is set locally and goes up with `compendium:push`. `has_many :snippets`, oldest first, `has_many :readers` (`SourceReader`), and `has_many :front_matter`: its title and author as sentences of their own (`SnippetSentence`), made by `Sources::Create`. `#readable_by?(user)`: the list's owner, a reader let in, or anyone when the license is `shareable?` (`.readable_by(user)` in SQL). `#status` is `:new` or `:finished` when every snippet and its front matter is, and `:in_progress` otherwise; `#studyable?` once any snippet is studyable (its `studyable_snippets`, loaded for a whole list of sources at once). Its list must be in a language snippets can be processed in (`Language`: Mandarin, Portuguese, Filipino or Japanese, chosen on the sources form), which `#language` returns. Admins add sources at `/sources` (`SourcesController`, `Sources::Create`, which makes the word_list, named after the source's title).
 - `SourceListing` - A source an admin has listed in the catalog (`source.listing`, `#listed?`, `Source.listed`), unique on `source_id`. Production-only, like `SourceReader`: publishing decides who sees the content rather than being part of it, so it never syncs, and a push that deletes a source reports the listing it takes.
+- `PushSubscription` - One browser a user turned push notifications on for (`user.push_subscriptions`): its `endpoint` (unique) and keys. `User#notify(title:, body:, path:)` queues a `PushNotificationJob` per subscription, and `#deliver` deletes the row when the push service says it has expired. `.enabled?` while the service worker is on and the VAPID keys are set. Production-only user data, removed with its user. Nothing in the app sends a notification yet.
 - `SourceReader` - A user an admin has let read a source whatever its license (`source.readers`), unique on `[source_id, user_id]`. Production-only user data: not in the compendium snapshot, and removed with its source or user.
 - `ReadingPlace` - Where a user left off reading a source (`user.reading_places`): the sentence (`snippet_sentence`) and `token_index` the Read-tab page they last opened starts at, unique on `[user_id, source_id]`. Production-only user data like `SourceReader`, removed with its user, source or sentence.
 - `SnippetSentence` - One sentence of a source (`belongs_to :source`, always): a line of a snippet's body, a snippet's heading, or the source's title or author, its **front matter**, which belong to no snippet. `role` says which (`title` / `author` / `heading` / `body`; `#title?`, `#author?`, `#heading?`, `#front_matter?`), and a check constraint keeps `snippet_id` empty exactly for front matter. Positions run from 0 within a snippet (heading first), unique on `[snippet_id, position]` by a constraint deferred to the end of the transaction, so a push can shift them; front matter is unique on `[source_id, position]`. `tokens` (jsonb) holds the pieces it was cut into, in order: each token's `text` as written (traditional stays traditional) and, for a word, the `sense_id` it is studied as; punctuation and other non-words carry no `sense_id`, nor does a word the segmenter skipped, which keeps why as `skip` (a Portuguese text's names English leaves as they are, people's or places', `"name"`, and other names and titles left in another language, `"foreign"`; in a Filipino text, also English in its English spelling, `"foreign"`, and emoticons with letters in them, `"emoticon"`). `#status` is `:new` with no tokens, `:finished` once every Han token has a `sense_id` and no token carries other keys, and `:in_progress` between. `tokens` has a GIN index (`jsonb_path_ops`), so finding the sentences that use a sense (`.pointing_at`, `StarredWords`) is quick.
@@ -496,6 +497,7 @@ app/
 │   ├── reading_lookup.rb         # A Read-tab word's popover: its star, reading or article + gloss (+ Restudy once the word is done), or why a skipped word has no card
 │   ├── reading_lookups.rb        # A Read-tab page's popovers, one per spelling of a word, and each word's star and flag
 │   ├── lookup_flag.rb            # A Read-tab popover's flag: a nested popover with a `FlagForm` the clicked word fills in
+│   ├── push_notification_toggle.rb # The account page's "Notifications on this device" checkbox (`push_notifications_controller.ts`), shown while `PushSubscription.enabled?`
 │   ├── reading_word.rb           # A Read-tab word's button with its reading over it (Japanese: kana over each run of kanji, `Furigana`): opens its popover, records a view, tells the flag which word it is
 │   ├── snippet_reading.rb        # Read tab text, one `ReadingPages` page in the `reading` frame: the source's credit on the first page, then the page word by word, each marked by its reading SkillScore (new / missed / done); lookup popovers (Restudy once a word is done)
 │   ├── reading_page_links.rb     # A Read-tab page's Back / Next links (arrow-key hotkeys) around "Page N of M"
@@ -548,7 +550,8 @@ app/
 │   └── application_mailer.rb
 ├── jobs/
 │   ├── application_job.rb
-│   └── callable_job.rb           # Runs `SomeAction.call` async (e.g. demo guest-user cleanup)
+│   ├── callable_job.rb           # Runs `SomeAction.call` async (e.g. demo guest-user cleanup)
+│   └── push_notification_job.rb  # Sends one push notification to one `PushSubscription`
 ├── controllers/
 │   ├── application_controller.rb
 │   ├── accounts_controller.rb         # Account create / show / update / remove / destroy
@@ -567,6 +570,7 @@ app/
 │   ├── milestones_controller.rb       # Updates a deck's study goal
 │   ├── misses_controller.rb           # Read-tab miss: a new word's first click, or Restudy on a done word
 │   ├── pages_controller.rb            # guide / pricing / privacy / terms
+│   ├── push_subscriptions_controller.rb # Saves / removes this browser's push subscription for the current user
 │   ├── replacements_controller.rb     # Re-import a deck's cards (Decks::Replace)
 │   ├── section_decks_controller.rb    # A section's page at /<section>/decks: a language's reading map (visitors and guests too), or a member's Basic or Music decks
 │   ├── sessions_controller.rb         # Login / logout
@@ -607,6 +611,7 @@ app/
 │   ├── reading_card.rb     # STI subclass — no behavior of its own
 │   ├── music_card.rb       # STI subclass — NOTE_REGEXP (single note)
 │   ├── study_day.rb        # Per-deck, per-day completion count (current batch)
+│   ├── push_subscription.rb # A browser a user turned push notifications on for
 │   ├── subscription.rb
 │   ├── snippet.rb          # Source text feeding a word_list
 │   ├── source.rb           # Where a word_list's snippets come from; LICENSES
@@ -700,6 +705,7 @@ app/
 │   │   ├── mobile_nav_controller.ts
 │   │   ├── music_study_controller.ts # Mic capture + RAF loop + sequence-state-machine glue
 │   │   ├── music_study_helpers.ts    # Helpers for music_study_controller
+│   │   ├── push_notifications_controller.ts # Subscribes / unsubscribes this browser from push and tells the server
 │   │   ├── reading_map_controller.ts # Reading map: zoom steps that keep the middle steady, and scrolling to the starting node on load and on Recenter
 │   │   ├── tab_nudge_controller.ts   # Stripes the Read tab while study's page (the level label's `data-page`) is past the Read tab's, and the Study tab while reading is past study's
 │   │   ├── text_size_controller.ts   # Study text size from its menu (persists to localStorage)
@@ -711,6 +717,7 @@ app/
 │   │   ├── reference_player.ts       # Web Audio sine playback for note sequences
 │   │   └── sequence_session.ts       # Pure state machine: hold-to-classify, advance/reset/complete
 │   ├── pwa/
+│   │   ├── notifications.ts          # The service worker's push notifications: shows them, and opens (or focuses) their page on click
 │   │   ├── register.ts               # Registers the service worker when the layout renders its meta tag
 │   │   └── worker.ts                 # The service worker: caches current assets as used, drops stale ones, offline page for failed page loads
 │   └── service_worker.ts             # Service worker entry point (loaded by app/views/pwa/service-worker.js.erb)
@@ -819,6 +826,7 @@ Common variables:
 - `CREEM_API_KEY` - Creem payment API key
 - `CREEM_WEBHOOK_SECRET` - Secret for validating Creem webhooks
 - `COMPENDIUM_USERNAME` - Your production admin username; `compendium:push` gives new word lists to this user (`.env.local` only)
+- `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` - Keys for sending push notifications (`.env.example` shows how to make them); without them push is off and the account page hides its toggle
 
 **Important:** Never commit `.env.local` or any file containing real API keys.
 
@@ -1231,7 +1239,7 @@ Things to keep in mind for future development:
 
 1. **Subscription Features** - If adding paid features, update subscription messaging
 2. **Catalog Enhancements** - search/filter, categories, self-serve (non-admin) publishing
-3. **Mobile App** - Progressive Web App (a manifest and service worker are already served at `/manifest` and `/service-worker.js`; the worker is registered only where `config.x.service_worker` is on, production alone, and caches assets and shows an offline page but caches no pages)
+3. **Mobile App** - Progressive Web App (a manifest and service worker are already served at `/manifest` and `/service-worker.js`; the worker is registered where `config.x.service_worker` is on, everywhere but tests (specs turn it on with `with_service_worker`), and caches assets, shows an offline page and shows push notifications but caches no pages)
 4. **Bulk Operations** - Edit/delete multiple cards at once
 5. **Study Statistics** - More detailed progress tracking and visualizations
 6. **Accessibility** - Continue improving screen reader support

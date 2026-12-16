@@ -66,12 +66,20 @@ module Views
             class: "form-input",
           )
         end
+
+        push_notification_toggle
       end
 
       def render_actions(form)
         div(class: "actions") do
           form.submit("Update Account", class: button_class(:primary))
         end
+      end
+
+      def push_notification_toggle
+        return unless PushSubscription.enabled?
+
+        render(Components::PushNotificationToggle.new)
       end
     end
   end

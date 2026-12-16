@@ -41,8 +41,15 @@ module Flash
     # it doesn't need HTTP basic auth.
     config.mission_control.jobs.http_basic_auth_enabled = false
 
-    # Turned on in production. See config/environments/production.rb.
-    config.x.service_worker = false
+    # Registers the PWA service worker, which caches assets, serves an offline
+    # page and shows push notifications. Turned off in config/environments/test.rb.
+    config.x.service_worker = true
+
+    # Keys for sending push notifications. See .env.example. Push notifications
+    # are turned off when they're missing.
+    config.x.web_push.public_key = ENV.fetch("VAPID_PUBLIC_KEY", nil)
+    config.x.web_push.private_key = ENV.fetch("VAPID_PRIVATE_KEY", nil)
+    config.x.web_push.subject = ENV.fetch("VAPID_SUBJECT", nil)
 
     extra_paths = [Rails.root.join("lib/route_constraints")]
     config.autoload_paths += extra_paths

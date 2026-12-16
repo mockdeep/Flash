@@ -29,6 +29,7 @@ gem "stimulus-rails"
 gem "strong_migrations"
 gem "turbo-rails"
 gem "tzinfo-data"
+gem "web-push"
 
 group :development, :test do
   gem "bundler-audit", require: false

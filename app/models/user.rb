@@ -26,6 +26,7 @@ class User < ApplicationRecord
   has_many :decks, dependent: :destroy
   has_many :word_lists, dependent: :destroy
   has_many :sources, through: :word_lists
+  has_many :push_subscriptions, dependent: :delete_all
   has_many :sense_distractors, dependent: :delete_all
   has_many :skill_scores, dependent: :delete_all
   has_many :source_readers, dependent: :delete_all
@@ -86,5 +87,13 @@ class User < ApplicationRecord
 
   def supporter?
     subscription&.active? || false
+  end
+
+  # Sends a push notification to each device the user turned notifications on
+  # for. `path` is the page to open when the notification is clicked.
+  def notify(title:, body:, path:)
+    push_subscriptions.each do |subscription|
+      PushNotificationJob.perform_later(subscription, title:, body:, path:)
+    end
   end
 end
