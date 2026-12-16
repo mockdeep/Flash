@@ -627,7 +627,7 @@ app/
 │   │   └── mailer.text.erb
 │   ├── pwa/
 │   │   ├── manifest.json.erb        # PWA manifest (served at /manifest)
-│   │   └── service-worker.js        # PWA service worker (served at /service-worker)
+│   │   └── service-worker.js.erb    # PWA service worker (served at /service-worker.js): sets the current asset paths, then loads app/javascript/service_worker.ts's build
 │   ├── accounts/
 │   │   ├── new.rb
 │   │   ├── remove.rb         # Delete-account confirmation (Permanently Delete Account / Cancel)
@@ -705,12 +705,18 @@ app/
 │   │   ├── text_size_controller.ts   # Study text size from its menu (persists to localStorage)
 │   │   ├── timezone_controller.ts    # Sets the browser time zone on a hidden field
 │   │   └── word_states_controller.ts # Marks Read-tab words with the states an answer sent
-│   └── music/                        # Pure, framework-free audio modules (100% Vitest coverage)
-│       ├── note_utils.ts             # Note ↔ frequency, sequence parsing
-│       ├── pitch_detector.ts         # YIN-style pitch detection from Float32Array samples
-│       ├── reference_player.ts       # Web Audio sine playback for note sequences
-│       └── sequence_session.ts       # Pure state machine: hold-to-classify, advance/reset/complete
+│   ├── music/                        # Pure, framework-free audio modules (100% Vitest coverage)
+│   │   ├── note_utils.ts             # Note ↔ frequency, sequence parsing
+│   │   ├── pitch_detector.ts         # YIN-style pitch detection from Float32Array samples
+│   │   ├── reference_player.ts       # Web Audio sine playback for note sequences
+│   │   └── sequence_session.ts       # Pure state machine: hold-to-classify, advance/reset/complete
+│   ├── pwa/
+│   │   ├── register.ts               # Registers the service worker when the layout renders its meta tag
+│   │   └── worker.ts                 # The service worker: caches current assets as used, drops stale ones, offline page for failed page loads
+│   └── service_worker.ts             # Service worker entry point (loaded by app/views/pwa/service-worker.js.erb)
 └── assets/
+    ├── pages/
+    │   └── offline.html              # Shown by the service worker when a page fails to load (inline styles only)
     └── stylesheets/                  # See CSS Organization above
         ├── accent-box.css
         ├── application.css
@@ -1225,7 +1231,7 @@ Things to keep in mind for future development:
 
 1. **Subscription Features** - If adding paid features, update subscription messaging
 2. **Catalog Enhancements** - search/filter, categories, self-serve (non-admin) publishing
-3. **Mobile App** - Progressive Web App (a manifest + service worker are already served at `/manifest` and `/service-worker`)
+3. **Mobile App** - Progressive Web App (a manifest and service worker are already served at `/manifest` and `/service-worker.js`; the worker is registered only where `config.x.service_worker` is on, production alone, and caches assets and shows an offline page but caches no pages)
 4. **Bulk Operations** - Edit/delete multiple cards at once
 5. **Study Statistics** - More detailed progress tracking and visualizations
 6. **Accessibility** - Continue improving screen reader support

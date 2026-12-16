@@ -1,10 +1,5 @@
 import {beforeEach, expect, vi} from "vitest";
 
-Object.defineProperty(navigator, "serviceWorker", {
-  configurable: true,
-  value: {register: vi.fn()},
-});
-
 /*
  * In-memory localStorage shim for the jsdom 29 + Node 26 environment, which
  * does not provide a working localStorage out of the box. Matches the surface
@@ -58,4 +53,9 @@ beforeEach(() => {
   expect.hasAssertions();
 
   localStorage.clear();
+
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: {register: vi.fn<() => Promise<void>>()},
+  });
 });

@@ -24,11 +24,11 @@ module Views
             meta(name: "viewport", content: "width=device-width, initial-scale=1")
             csrf_meta_tags
             csp_meta_tag
+            pwa_tags
 
             link(rel: "icon", href: "/favicon.ico", sizes: "any")
             link(rel: "icon", href: "/icon.svg", type: "image/svg+xml")
             link(rel: "apple-touch-icon", href: "/apple-touch-icon.png")
-            link(rel: "manifest", href: pwa_manifest_path)
             stylesheet_link_tag("application", media: "all")
             javascript_include_tag("application")
           end
@@ -148,6 +148,14 @@ module Views
 
       def repo_url
         "https://www.github.com/mockdeep/flash"
+      end
+
+      def pwa_tags
+        link(rel: "manifest", href: pwa_manifest_path)
+        return unless Rails.configuration.x.service_worker
+
+        path = pwa_service_worker_path(format: :js)
+        meta(name: "service-worker", content: path)
       end
     end
   end
