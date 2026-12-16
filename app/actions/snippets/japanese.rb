@@ -111,10 +111,24 @@ module Snippets
       - Gloss a loanword by what it means in Japanese (マンション "apartment
         building"), and a counter by what it counts (枚 "counter for flat
         things").
-      - A name is glossed by its usual English name (洛陽 "Luoyang", 杜子春
-        "Du Zichun", 閻魔大王 "King Enma"), with no note on what it is.
+      - A name's gloss never spells out its sound, since the reading
+        already shows it. Give what English calls it in everyday use where
+        that is not its romaji (洛陽 Luoyang, 杜子春 Du Zichun, China),
+        never a name one translator gave a character, or else a few words
+        saying who or what it is in this text (東京 capital of Japan;
+        ジョバンニ the boy hero). Then end it with one of: (name: "…")
+        giving what its kanji mean, where a Japanese reader would see a
+        meaning in them (東京 "eastern capital"); (name: sound of "…") for
+        a name written for its sound, giving the word it sounds out where
+        the gloss doesn't already (ジョバンニ sound of "Giovanni"), and for
+        one part sound, part meaning, both (閻魔大王 sound of "Yama" +
+        "great king"); or (name) where it has neither. A surname on its
+        own is glossed by the tag alone, with "surname" in place of "name":
+        (surname: "middle of the rice field") for 田中, giving its kanji's
+        dictionary meaning wherever they have one.
       - Leave out kana, romaji, other meanings, grammar labels beyond those
-        above, and explanations of use.
+        above, and explanations of use, and a literal translation alongside
+        the meaning, except a name's.
     TEXT
 
     PROPOSE_INSTRUCTIONS = <<~TEXT
