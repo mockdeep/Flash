@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   post "shared/:token/try", to: "shares#try", as: :try_shared_deck
   resource :session, only: [:new, :create, :destroy]
   resources :flags, only: [:destroy]
+  resource :push_subscription, only: [:create, :destroy]
   resources :stars, only: [:create, :destroy]
   resource :study_goal_reset, only: [:create]
   resource :subscription, only: [:show, :create, :destroy]

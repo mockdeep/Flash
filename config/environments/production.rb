@@ -24,10 +24,6 @@ Rails.application.configure do
   # Cache assets for far-future expiry since they are all digest stamped.
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{Integer(1.year)}" }
 
-  # Register the PWA service worker, which caches assets and serves an offline
-  # page. Left off in development and test so it can't serve stale files.
-  config.x.service_worker = true
-
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 

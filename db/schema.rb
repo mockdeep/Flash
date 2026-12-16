@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -107,6 +107,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000000) do
     t.index ["user_id", "created_at"], name: "index_flags_on_user_id_and_created_at"
     t.index ["user_id", "entry_id"], name: "index_flags_open_on_entry", unique: true, where: "((resolved_at IS NULL) AND (sense_id IS NULL))"
     t.index ["user_id", "snippet_sentence_id", "token_index"], name: "index_flags_open_on_token", unique: true, where: "((resolved_at IS NULL) AND (sense_id IS NOT NULL))"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "reading_places", force: :cascade do |t|
@@ -487,6 +498,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000000) do
   add_foreign_key "flags", "senses", on_delete: :nullify
   add_foreign_key "flags", "snippet_sentences", on_delete: :nullify
   add_foreign_key "flags", "users", on_delete: :cascade
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "reading_places", "snippet_sentences", on_delete: :cascade
   add_foreign_key "reading_places", "sources", on_delete: :cascade
   add_foreign_key "reading_places", "users", on_delete: :cascade

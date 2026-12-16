@@ -51,6 +51,9 @@ application.register("mobile-nav", MobileNavController);
 import MusicStudyController from "./music_study_controller";
 application.register("music-study", MusicStudyController);
 
+import PushNotificationsController from "./push_notifications_controller";
+application.register("push-notifications", PushNotificationsController);
+
 import RailController from "./rail_controller";
 application.register("rail", RailController);
 

@@ -21,6 +21,7 @@ RSpec.describe User do
   it { is_expected.to have_many(:sense_distractors).dependent(:delete_all) }
   it { is_expected.to have_many(:skill_scores).dependent(:delete_all) }
   it { is_expected.to have_many(:source_readers).dependent(:delete_all) }
+  it { is_expected.to have_many(:push_subscriptions).dependent(:delete_all) }
 
   it "destroys its own decks before its word_lists" do
     deck = create(:reading_deck)
@@ -327,6 +328,31 @@ RSpec.describe User do
       create(:subscription, :past_due, user:)
 
       expect(user.supporter?).to be(false)
+    end
+  end
+
+  describe "#notify" do
+    def message = { title: "Hi", body: "Hello", path: "/account" }
+
+    it "queues a notification for each of the user's subscriptions" do
+      user = create(:user)
+      create_list(:push_subscription, 2, user:)
+
+      expect { user.notify(**message) }
+        .to have_enqueued_job(PushNotificationJob).exactly(2).times
+    end
+
+    it "passes the subscription and message to the job" do
+      subscription = create(:push_subscription)
+
+      expect { subscription.user.notify(**message) }
+        .to have_enqueued_job(PushNotificationJob).with(subscription, **message)
+    end
+
+    it "skips other users' subscriptions" do
+      create(:push_subscription)
+
+      expect { create(:user).notify(**message) }.not_to have_enqueued_job
     end
   end
 end
