@@ -57,6 +57,21 @@ RSpec.describe StudyPlace do
     expect(described_class.new(deck).page).to be_nil
   end
 
+  it "has words unseen before every word is seen" do
+    deck, = two_page_deck
+    seen_first_word(deck)
+
+    expect(described_class.new(deck)).to be_unseen
+  end
+
+  it "has no words unseen once every word is seen" do
+    deck, second = two_page_deck
+    seen_first_word(deck)
+    seen(second)
+
+    expect(described_class.new(deck)).not_to be_unseen
+  end
+
   def with_memory_cache
     original = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new

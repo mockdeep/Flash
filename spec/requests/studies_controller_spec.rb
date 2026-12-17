@@ -80,6 +80,20 @@ RSpec.describe StudiesController do
       expect(rendered).to have_css(".study-level[data-page='2']")
     end
 
+    it "marks the study level while words are unseen" do
+      deck, = two_page_deck
+      get(deck_study_path(deck.tap { create(:language_card, deck: it) }))
+
+      expect(rendered).to have_css(".study-level[data-unseen]")
+    end
+
+    it "leaves the study level unmarked with no words unseen" do
+      card = create(:basic_card)
+      get(deck_study_path(card.deck))
+
+      expect(rendered).to have_no_css(".study-level[data-unseen]")
+    end
+
     it "puts study on the first page before any word is seen" do
       card = create(:basic_card)
       get(deck_study_path(card.deck))

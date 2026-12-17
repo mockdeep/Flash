@@ -18,6 +18,12 @@ function buildPage(name: string, page: number): HTMLElement {
   return element;
 }
 
+function buildUnseen(page: number): HTMLElement {
+  const element = buildPage("study", page);
+  element.setAttribute("data-unseen", "");
+  return element;
+}
+
 async function bootPage(...pages: HTMLElement[]): Promise<HTMLElement> {
   const page = document.createElement("div");
   page.setAttribute("data-controller", "tab-nudge");
@@ -51,10 +57,22 @@ describe("on load", () => {
     expect(nudged(page)).toStrictEqual(["studyTab"]);
   });
 
-  it("nudges to neither on the same page", async () => {
+  it("nudges to neither on the same page once every word is seen", async () => {
     const page = await bootPage(buildPage("study", 4), buildPage("read", 4));
 
     expect(nudged(page)).toStrictEqual([]);
+  });
+
+  it("nudges to Study on the same page with words unseen", async () => {
+    const page = await bootPage(buildUnseen(4), buildPage("read", 4));
+
+    expect(nudged(page)).toStrictEqual(["studyTab"]);
+  });
+
+  it("nudges to Read when study has passed with words unseen", async () => {
+    const page = await bootPage(buildUnseen(7), buildPage("read", 4));
+
+    expect(nudged(page)).toStrictEqual(["readTab"]);
   });
 
   it("nudges to neither with no card to study", async () => {

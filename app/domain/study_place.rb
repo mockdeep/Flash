@@ -14,18 +14,28 @@ class StudyPlace
   # have seen any of its words. Once they have seen them all, the last page
   # that brings in a new word.
   def page
-    firsts = first_pages
-    return if firsts.empty?
+    return if firsts.empty? || seen.empty?
 
-    seen = @deck.user.skill_scores
-      .where(skill: @deck.skill, sense_id: firsts.keys, view_count: 1..)
-      .pluck(:sense_id)
-    return if seen.empty?
-
-    firsts.except(*seen).values.min || firsts.values.max
+    unseen.values.min || firsts.values.max
   end
 
+  def unseen? = unseen.any?
+
   private
+
+  def firsts = @firsts ||= first_pages
+
+  def seen
+    @seen ||= @deck.user.skill_scores
+      .where(skill: @deck.skill, sense_id: firsts.keys, view_count: 1..)
+      .pluck(:sense_id)
+  end
+
+  def unseen
+    return {} if firsts.empty?
+
+    firsts.except(*seen)
+  end
 
   def first_pages
     source = @deck.source
