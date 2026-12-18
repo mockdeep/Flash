@@ -378,6 +378,11 @@ body {
   text-transform: uppercase;
 }
 
+/* The tag keeps the corner, so the word starts on the line below it. */
+.card-front-wrapper:has(.card-front__new) {
+  padding-top: calc(var(--spacing-md) + 2rem);
+}
+
 .card-flag {
   position: absolute;
   top: 8px;
