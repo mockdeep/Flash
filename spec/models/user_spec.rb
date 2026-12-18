@@ -349,6 +349,12 @@ RSpec.describe User do
         .to have_enqueued_job(PushNotificationJob).with(subscription, **message)
     end
 
+    it "skips subscriptions the user is logged out of" do
+      subscription = create(:push_subscription, active: false)
+
+      expect { subscription.user.notify(**message) }.not_to have_enqueued_job
+    end
+
     it "skips other users' subscriptions" do
       create(:push_subscription)
 
