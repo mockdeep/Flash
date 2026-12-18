@@ -90,9 +90,10 @@ class User < ApplicationRecord
   end
 
   # Sends a push notification to each device the user turned notifications on
-  # for. `path` is the page to open when the notification is clicked.
+  # for and is the active account on. `path` is the page to open when the
+  # notification is clicked.
   def notify(title:, body:, path:)
-    push_subscriptions.each do |subscription|
+    push_subscriptions.active.each do |subscription|
       PushNotificationJob.perform_later(subscription, title:, body:, path:)
     end
   end
