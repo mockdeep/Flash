@@ -21,7 +21,8 @@ module Snippets
          toa "aimlessly", de novo "again"). Split a combination whose words,
          each glossed on its own, already say what it means (a casa velha →
          a, casa, velha). When unsure, keep whole what a standard dictionary
-         lists as one entry.
+         lists as one entry. The pronoun "a gente" ("we") splits like
+         the noun it comes from: a, gente.
          The curriculum's phrases a sentence writes are listed with it as
          curriculum_words, as the sentence writes them; keep one whole
          wherever it is used as that phrase, and split it where its words
@@ -89,6 +90,9 @@ module Snippets
       - Give no article to any other word, nor to a phrase that is not a
         noun as a whole (fora de casa, no outro dia). A phrase that is one
         takes one (a missa do galo).
+      - The pronoun a gente ("we", "us") is studied as the noun gente with
+        "a": give gente the sense "we" or "us" as the sentence uses it,
+        under article "a".
       - The gloss leaves out "the": the article carries it (a casa "house").
     TEXT
 
