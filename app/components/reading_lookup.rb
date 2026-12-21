@@ -37,7 +37,7 @@ module Components
 
     def render_gloss
       div(class: "reading-snippet__lookup-label") { label } if label
-      plain(sense ? sense.gloss : SKIPS[skip])
+      plain(sense ? sense.shown_gloss : SKIPS[skip])
     end
 
     # Always rendered, so it can show once an answer marks the word done; CSS

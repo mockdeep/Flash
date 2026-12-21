@@ -51,6 +51,12 @@ RSpec.describe Compendium::Lookup do
       expect(lookup("花")).to include("flower; traditional: 花; lists")
     end
 
+    it "marks a sense English says without the" do
+      flower(gloss: "flower").update!(bare_gloss: true)
+
+      expect(lookup("花")).to include("flower; no \"the\"; lists")
+    end
+
     it "finds senses by their gloss" do
       sense = flower
 

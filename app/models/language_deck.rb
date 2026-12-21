@@ -11,7 +11,7 @@ class LanguageDeck < Deck
   IN_LIST = CardSenses::IN_ORDER
   ENTRY_COLUMNS = <<~SQL.squish
     entries.*,
-    STRING_AGG(senses.gloss, '; ' #{IN_LIST}) AS back,
+    STRING_AGG(#{Sense::SHOWN_GLOSS}, '; ' #{IN_LIST}) AS back,
     ARRAY_AGG(senses.id #{IN_LIST}) AS sense_ids,
     ARRAY_TO_STRING(ARRAY_AGG(senses.id #{IN_LIST}), '-') AS card_id,
     (ARRAY_AGG(card_senses.category #{IN_LIST}))[1] AS category,

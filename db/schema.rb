@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_030000) do
     t.string "gloss", null: false
     t.datetime "updated_at", null: false
     t.string "traditional"
+    t.boolean "bare_gloss", default: false, null: false
     t.index ["entry_id", "gloss", "traditional"], name: "index_senses_on_entry_id_and_gloss_and_traditional", unique: true, nulls_not_distinct: true
   end
 

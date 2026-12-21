@@ -58,6 +58,20 @@ RSpec.describe Compendium::Edit do
       expect(sense.reload.traditional).to eq("乾")
     end
 
+    it "marks a gloss English says bare" do
+      sense = create(:sense)
+      described_class.revise(sense, bare_gloss: true)
+
+      expect(sense.reload.bare_gloss).to be(true)
+    end
+
+    it "keeps a bare gloss bare when only the gloss changes" do
+      sense = create(:sense, bare_gloss: true)
+      described_class.revise(sense, gloss: "Monday")
+
+      expect(sense.reload.bare_gloss).to be(true)
+    end
+
     it "changes the gloss" do
       sense = create(:sense, gloss: "to spend / flower")
 

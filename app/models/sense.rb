@@ -5,6 +5,14 @@
 # A Mandarin sense also carries its traditional form, so one meaning written
 # two ways in traditional is two senses.
 class Sense < ApplicationRecord
+  # A noun's gloss shows with "the" for its article (la casa "the house"),
+  # unless the sense is marked as one English says bare (el lunes
+  # "Monday"). The SQL builds a card's back; keep the two in step.
+  SHOWN_GLOSS = <<~SQL.squish
+    CASE WHEN entries.article IS NULL OR senses.bare_gloss THEN senses.gloss
+    ELSE 'the ' || senses.gloss END
+  SQL
+
   belongs_to :entry
   has_many :sense_memberships, dependent: :destroy
   has_many :word_lists, through: :sense_memberships
@@ -21,5 +29,9 @@ class Sense < ApplicationRecord
     listed = where(id: SenseMembership.select(:sense_id))
 
     listed.or(where(id: SnippetSentence.select(Snippet::TOKEN_SENSE_IDS)))
+  end
+
+  def shown_gloss
+    entry.article.nil? || bare_gloss? ? gloss : "the #{gloss}"
   end
 end

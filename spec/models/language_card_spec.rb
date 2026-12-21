@@ -37,6 +37,21 @@ RSpec.describe LanguageCard do
     expect(card.deck.card(card.id).front).to eq("a casa")
   end
 
+  it "puts the before a noun's glosses" do
+    card = create(:language_card, front: "casa", back: "house;home")
+    Entry.sole.update!(language: "pt", article: "a")
+
+    expect(card.deck.card(card.id).back).to eq("the house; the home")
+  end
+
+  it "leaves the off a gloss English says bare" do
+    card = create(:language_card, front: "segunda-feira", back: "Monday")
+    Entry.sole.update!(language: "pt", article: "a")
+    Sense.sole.update!(bare_gloss: true)
+
+    expect(card.deck.card(card.id).back).to eq("Monday")
+  end
+
   it "rejoins the back from the list's senses in membership order" do
     card = create(:language_card, back: "understand;clear")
 

@@ -47,7 +47,7 @@ class Flag < ApplicationRecord
   def self.for_token(sentence:, index:, **)
     sense = Sense.find(sentence.tokens.dig(index, "sense_id"))
     place = { snippet_sentence: sentence, token_index: index }
-    new(entry: sense.entry, sense:, gloss: sense.gloss, **place, **)
+    new(entry: sense.entry, sense:, gloss: sense.shown_gloss, **place, **)
   end
 
   # The user's open flag on the card's entry, if they have one.
