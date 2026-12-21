@@ -29,6 +29,11 @@ Rails.application.configure do
   # Keep the service worker out of system specs. Specs that need it turn it on.
   config.x.service_worker = false
 
+  # Phlex compiles views into new methods, which hides their lines from
+  # coverage. Turn it off for coverage runs only, so other specs still test
+  # the compiled views.
+  config.phlex.compile = false if ENV["COVERAGE"]
+
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
