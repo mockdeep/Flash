@@ -244,6 +244,7 @@ Compendium::Edit.add(language: "zh", headword: "花", reading: "huā", gloss: "t
 Compendium::Edit.add(language: "pt", headword: "casas", reading: nil, gloss: "houses")
 Compendium::Edit.revise(Sense.find(456), gloss: "flower")     # or reading: "…"
 Compendium::Edit.revise(Sense.find(456), traditional: "乾")    # a Mandarin sense's traditional form
+Compendium::Edit.revise(Sense.find(456), bare_gloss: true)    # a noun English says without "the"
 Compendium::Edit.remove(Sense.find(789))                      # refused if in use
 Compendium::Edit.attach(Sense.find(456), WordList.find(3), category: "verb")
 Compendium::Edit.detach(Sense.find(456), WordList.find(3))
@@ -254,6 +255,9 @@ Compendium::Edit.detach(Sense.find(456), WordList.find(3))
   letters, so 'kě’ài' and "kě'ài" are the same entry.
 - A Mandarin sense made with `add` has no traditional form: give it one with
   `revise(sense, traditional:)`. `add_sense` takes the token's.
+- A noun's gloss is stored without "the", and learners see "the" before
+  it (*la casa* "the house"). Where English says the noun bare (*el lunes*
+  "Monday", a language, a sport, a meal), mark the sense `bare_gloss: true`.
 - Each traditional spelling of a meaning is a sense of its own (想像 and 想象
   "imagination"); don't merge senses that differ only in traditional form.
   Finish puts a traditional source's spellings on its senses.

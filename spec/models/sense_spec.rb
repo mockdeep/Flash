@@ -33,6 +33,45 @@ RSpec.describe Sense do
     end
   end
 
+  describe "#shown_gloss" do
+    it "is the gloss for a word without an article" do
+      sense = create(:sense, gloss: "flower")
+
+      expect(sense.shown_gloss).to eq("flower")
+    end
+
+    it "puts the before a noun's gloss" do
+      entry = create(:entry, language: "pt", article: "a")
+
+      expect(create(:sense, entry:, gloss: "house").shown_gloss)
+        .to eq("the house")
+    end
+
+    it "leaves the off a gloss English says bare" do
+      entry = create(:entry, language: "pt", article: "a")
+      sense = create(:sense, entry:, gloss: "Monday", bare_gloss: true)
+
+      expect(sense.shown_gloss).to eq("Monday")
+    end
+
+    def each_kind_of_gloss
+      noun = create(:entry, language: "pt", article: "a")
+      [
+        create(:sense, gloss: "flower"),
+        create(:sense, entry: noun, gloss: "house"),
+        create(:sense, entry: noun, gloss: "Monday", bare_gloss: true),
+      ]
+    end
+
+    it "agrees with the SQL a card's back is built from" do
+      senses = each_kind_of_gloss
+      shown = described_class.joins(:entry).order(:id)
+        .pluck(Arel.sql(described_class::SHOWN_GLOSS))
+
+      expect(shown).to eq(senses.map(&:shown_gloss))
+    end
+  end
+
   it "is unique on gloss within an entry" do
     sense = create(:sense, gloss: "flower")
 

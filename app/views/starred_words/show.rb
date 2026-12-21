@@ -84,7 +84,7 @@ module Views
       end
 
       def render_sense(sense)
-        p(class: "starred-word__gloss") { sense.gloss }
+        p(class: "starred-word__gloss") { sense.shown_gloss }
         examples = words.examples(sense)
         return if examples.empty?
 

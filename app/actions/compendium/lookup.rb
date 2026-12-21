@@ -34,6 +34,7 @@ module Compendium
       [
         "##{sense.id} #{sense.gloss}",
         sense.traditional&.then { "traditional: #{it}" },
+        ("no \"the\"" if sense.bare_gloss?),
         "lists: #{lists.join(", ").presence || "none"}",
         "snippet sentences: #{sentences}",
       ].compact.join("; ")
