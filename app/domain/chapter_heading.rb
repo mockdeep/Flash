@@ -6,13 +6,23 @@
 # space; or its kanji number alone where the title is only that, as in an
 # original that numbers its parts. `numbers` is the chapter's place, then a
 # part's place within it where a long chapter is split, joined in kanji by
-# the particle no and in digits by a dot.
+# the particle no and in digits by a dot. A chapter the work doesn't number,
+# such as a prologue, whose key is no Roman numeral, is headed by its title
+# alone.
 module ChapterHeading
   KANJI_DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"].freeze
+  NUMERAL = /\A[IVXLCDM]+(\.\d+)*\z/
 
   def self.call(numeral:, numbers:, title:, translation:, kanji: false)
+    unless numeral.match?(NUMERAL)
+      return { heading: title, heading_translation: translation }
+    end
     return roman(numeral, title, translation) unless kanji
 
+    kanji(numbers, title, translation)
+  end
+
+  def self.kanji(numbers, title, translation)
     number = numbers.map { kanji_number(it) }.join("の")
     if title == number
       { heading: number, heading_translation: numbers.join(".") }

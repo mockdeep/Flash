@@ -109,6 +109,23 @@ class Language
     pronouns: Snippets::Filipino::PRONOUNS,
     prompts: Snippets::Filipino::PROMPTS,
   )
+  # Titles whose full stop doesn't end a sentence: Sr., Dr., Ud., Fr. and
+  # the like.
+  SPANISH_TITLES =
+    "Sr Sra Srta Dr Dra Ud Uds Vd Vds Sto Sta Fr Pbro St".split.freeze
+  SPANISH = new(
+    code: "es",
+    sentence: LETTERED_SENTENCE.call(SPANISH_TITLES),
+    word_char: /\p{L}/,
+    piece: LETTERED_PIECE,
+    forms: [Form.new("headword", "headword", FormChecks::AS_WRITTEN)],
+    lexicon: Lexicon::SPANISH,
+    skips: ["foreign", "name"],
+    spaces: true,
+    respells: false,
+    pronouns: nil,
+    prompts: Snippets::Spanish::PROMPTS,
+  )
   # A word studies as it is written, a verb with all its endings, and comes
   # with its kana reading.
   JAPANESE = new(
@@ -128,7 +145,8 @@ class Language
     pronouns: nil,
     prompts: Snippets::Japanese::PROMPTS,
   )
-  ALL = [MANDARIN, PORTUGUESE, FILIPINO, JAPANESE].index_by(&:code).freeze
+  ALL =
+    [MANDARIN, PORTUGUESE, FILIPINO, SPANISH, JAPANESE].index_by(&:code).freeze
 
   def self.for(code) = ALL.fetch(code)
   def self.supported?(code) = ALL.key?(code)
