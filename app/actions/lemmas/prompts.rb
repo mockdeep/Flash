@@ -104,6 +104,7 @@ class Lemmas
     BY_LANGUAGE = {
       "zh" => Mandarin::PROMPT,
       "pt" => PORTUGUESE,
+      "es" => Spanish::PROMPT,
       "fil" => FILIPINO,
       "ja" => JAPANESE,
     }.freeze

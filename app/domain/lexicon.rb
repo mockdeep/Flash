@@ -59,14 +59,12 @@ class Lexicon
     categories: German::CATEGORIES,
     refine: German::RULES,
   )
-  # Its lists file words by topic rather than part of speech. Only the A1
-  # list's nouns have their articles so far.
   SPANISH = new(
     code: "es",
     readings: false,
     articles: ["el", "la", "los", "las"],
     traditional: false,
-    categories: Spanish::CATEGORIES,
+    categories: Snippets::Spanish::CATEGORIES,
     refine: Spanish::RULES,
   )
   # An article cut short before a vowel (l') joins its noun without a

@@ -1,8 +1,24 @@
 # frozen_string_literal: true
 
 RSpec.describe ChapterHeading do
-  def heading(title, kanji: true, numbers: [2], translation: "Rich")
-    described_class.call(numeral: "II", numbers:, title:, translation:, kanji:)
+  def heading(title, kanji: true, numbers: [2], numeral: "II")
+    described_class.call(
+      numeral:,
+      numbers:,
+      title:,
+      translation: "Rich",
+      kanji:,
+    )
+  end
+
+  it "heads a chapter with no numeral by its title alone" do
+    expect(heading("Prólogo", numeral: "prologo"))
+      .to eq(heading: "Prólogo", heading_translation: "Rich")
+  end
+
+  it "numbers a chapter's part by its Roman numeral" do
+    expect(heading("Escudero", kanji: false, numeral: "III.2")[:heading])
+      .to eq("III.2 — Escudero")
   end
 
   it "numbers a chapter by its Roman numeral" do
