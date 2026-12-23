@@ -13,6 +13,9 @@ class PushNotificationJob < ApplicationJob
   )
 
   def perform(subscription, title:, body:, path:)
+    # The user may have logged out of the browser before the job ran.
+    return unless subscription.active?
+
     subscription.deliver(title:, body:, path:)
   end
 end
