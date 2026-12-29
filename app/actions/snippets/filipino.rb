@@ -187,6 +187,9 @@ module Snippets
         ("handsome", "I can't deny").
       - `skip: "emoticon"`: an emoticon with letters in it ("XD", "T_T",
         "O__O", ":D").
+      - `skip: "numeral"`: a Roman numeral, such as a chapter's number or a
+        pope's ("II", "XIII" in "Leon XIII"). The digits of a section number are a
+        token of their own: "II.1" is "II" and "1".
       A title before a name gets a card: "Don Custodio" is "don" and
       "Custodio" (`skip: "name"`).
       A name English calls something else gets a card like any other word

@@ -129,7 +129,7 @@ RSpec.describe Snippets::Segment do
       portuguese_tokens("sim")
 
       expect(llm.calls.sole.schema.to_json)
-        .to include('"skip":{"type":"string","enum":["foreign","name"]}')
+        .to include('"enum":["foreign","name","numeral"]')
     end
 
     it "asks for each word's headword" do
@@ -220,7 +220,7 @@ RSpec.describe Snippets::Segment do
       llm.answer(headword_answer("sige"))
       filipino_tokens("sige")
 
-      enum = '"enum":["emoticon","foreign","name"]'
+      enum = '"enum":["emoticon","foreign","name","numeral"]'
       expect(llm.calls.sole.schema.to_json).to include(enum)
     end
 

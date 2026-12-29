@@ -439,6 +439,13 @@ RSpec.describe Components::SnippetReading, type: :view do
     expect(page).to have_css(".reading-snippet__lookup", exact_text: "emoticon")
   end
 
+  it "says a skipped numeral is a Roman numeral" do
+    page = skipped_snippet("numeral")
+
+    expect(page)
+      .to have_css(".reading-snippet__lookup", exact_text: "Roman numeral")
+  end
+
   it "opens a skipped word's popover from the word" do
     page = skipped_snippet("name")
 
