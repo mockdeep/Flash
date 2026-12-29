@@ -14,8 +14,17 @@ module Snippets
       2. A word written as one stays one: a contraction (al, del, and old
          ones such as desta, dél, dello) and a verb with pronouns joined to
          it (dímelo, levantarse, sentándose, tomalle).
-      3. A pronoun written apart from its verb is a word of its own (se
-         levantó → se, levantó; me lo dio → me, lo, dio).
+      3. A pronoun written apart from its verb is a word of its own (me lo
+         dio → me, lo, dio), except a reflexive pronoun right before its verb
+         that changes what the verb means: the two are one word (se va
+         "leaves", me levanto "I get up", se ríe, se queda, me siento "I sit
+         down", se quita "takes off"). In a compound tense the whole verb
+         joins it (se había ido "had left", me he levantado "I have gotten
+         up"); without such a pronoun, haber and the participle are two
+         words (había, hablado). To tell, swap the pronoun for another
+         person: where the verb means the same (me miro / lo miro, se abre /
+         lo abre), split them. Split them too when another pronoun stands
+         between (se lo lleva, me lo como).
       4. A fixed phrase is one word when its meaning cannot be worked out
          from its words (sin embargo "however", de repente "suddenly", a
          veces "sometimes", por eso "that's why", de nuevo "again"). Split a
@@ -31,11 +40,14 @@ module Snippets
          English says "what" (sabe lo que hace, eso es lo que dijo); split
          it only after a word it points back to (todo lo que tenía → todo,
          lo que).
-      5. A name of several words is one word (Lázaro de Tormes, San
+      5. A form of ir + a before an infinitive is one word (voy a, va a,
+         iban a), and the infinitive another. Split it for movement to a
+         place (voy, a, la iglesia).
+      6. A name of several words is one word (Lázaro de Tormes, San
          Salvador), but a title before a name is a word of its own, studied
-         with its capital (Don, Doña, Fray, and abbreviations such as Sr.,
-         Sra. and Dr., which are studied written out).
-      6. Digits are one token; punctuation is never part of a word, except
+         in lower case like any other word (don, doña, fray, señor), with an
+         abbreviation written out (Sr. → señor).
+      7. Digits are one token; punctuation is never part of a word, except
          the full stop of an abbreviation (Sr., Dr., Ud.).
     TEXT
 
@@ -44,14 +56,25 @@ module Snippets
       - Gloss what is written, as it is used in this sentence, even where the
         text has a typo or an old form or spelling (agora, mesmo, desque,
         vía). Never gloss the word the author probably meant.
+      - A gloss teaches what the Spanish word means; it need not make smooth
+        English. Keep the word's own meaning where English would merely
+        switch words: nunca is "never" in "nadie las vio nunca" and "más que
+        nunca", and nada is "nothing" in "no dice nada". Depart from it only
+        where the strict meaning would leave a reader unable to follow the
+        sentence.
       - A gloss is what a reader needs in place of this form: usually one to
         four English words that carry what the form adds, such as tense or
-        number ("houses", "would say", "had arrived"). Give the subject only
-        when the form fixes it and English would lose it: hablábamos is "we
-        were speaking", but hablaba is "was speaking", since it serves
-        several persons. A vosotros or vos form says "you" ("you (plural)
-        say" where the sentence speaks to several). Leave out gender unless
-        it changes the meaning.
+        number ("houses", "would say", "had arrived"). Leave out gender
+        unless it changes the meaning.
+      - A conjugated verb's gloss always names its subject, in one pattern:
+        "I want", "you want" (tú or vos), "we want", "(he/she/it) wants" and
+        "(they) want", with these brackets even where the sentence names the
+        subject. A verb said to usted is "you (formal) want" and one said to
+        ustedes or vosotros "you (plural) want": senses of their own, never
+        covered by the "(he/she/it)" or "(they)" one. So hablaba is
+        "(he/she/it) was speaking" or "I was speaking", as used here. A
+        command has no subject ("look", "tell"), and neither has an
+        infinitive, gerund or participle.
       - Gloss a contraction by the English it stands for (del "of the", al
         "to the", dél "of him") and a verb with joined pronouns as a whole
         (dímelo "tell me it", levantarse "to get up").
@@ -60,10 +83,15 @@ module Snippets
         "herself", "each other" or "(one)" as the sentence uses it. The a
         that marks a person as the object has no English word: gloss it
         "(before a person as object)".
+      - After a preposition, él, ella, ellos and ellas are "him", "her",
+        "it" or "them" with "(after a preposition)".
+      - Gloss le, les, lo, su and sus by whom they mean here: le may be "to
+        him", "to her", "to it" or "to you (formal)", with "(indirect
+        object)"; su may be "his", "her", "its", "their" or "your".
       - A name is glossed by its usual English name (Sevilla "Seville"), with
         no note on what it is.
-      - Leave out the dictionary form, grammar labels, explanations of use
-        and any Spanish.
+      - Leave out the dictionary form, grammar labels other than the
+        bracketed notes above, explanations of use and any Spanish.
     TEXT
 
     ARTICLES = <<~TEXT
@@ -95,19 +123,21 @@ module Snippets
 
       Return each word as `text`, exactly as written, and `headword`, the
       form it is studied under: the same word in lower case, unless it is a
-      name, a title before one (Don, Sr.) or a Roman numeral (siglo XVI),
-      which keeps its capitals. A name keeps them whether it is skipped or
-      gets a card ("Toledo" → "Toledo", "la Biblia" → "Biblia"). A word
+      name or a Roman numeral (siglo XVI), which keeps its capitals. A name
+      keeps them whether it is skipped or gets a card ("Toledo" → "Toledo",
+      "la Biblia" → "Biblia"). A word
       capitalized only because it starts a sentence is lower-cased ("Ella"
       → "ella"). A common noun the text capitalizes because it stands for
       an institution, an office or a form of address is not a name, and is
       lower-cased like any other word ("la Iglesia" → "iglesia", "el
       Concejo" → "concejo", "Vuestra Merced" → "vuestra merced"). A name
       has no ordinary lower-case word behind it, or is the title of one
-      particular work ("Biblia"). An abbreviation's headword is the word it
-      stands for here, written out: Sr. is "Señor", Dr. is "Doctor" or
-      "Doctora", and Ud. is "usted", in lower case since it is no title.
-      Otherwise the headword differs from the text in letter case alone.
+      particular work ("Biblia"). Dios is a name and keeps its capital,
+      with no article, wherever it means God. An abbreviation's headword is
+      the word it stands for here, written out in lower case: Sr. is
+      "señor", Dr. is "doctor" or "doctora", and Ud. is "usted". A title
+      before a name is lower-cased too ("Don Quijote" → "don"). Otherwise
+      the headword differs from the text in letter case alone.
 
       Some words get no card; mark each, kept whole as one word:
       - `skip: "name"`: a name English leaves as it is: a person or
@@ -120,12 +150,13 @@ module Snippets
       - `skip: "numeral"`: a Roman numeral, such as a chapter's number or a
         century's ("II", "XVI" in "siglo XVI"). The digits of a section number are a
         token of their own: "II.1" is "II" and "1".
-      A title before a name gets a card: "Don Quijote" is "Don" and
+      A title before a name gets a card: "Don Quijote" is "don" and
       "Quijote" (`skip: "name"`).
       A name English calls something else is a word like any other
       ("Alemania" Germany, "Sevilla" Seville, "El Señor de los Anillos" The
-      Lord of the Rings), and so is a foreign word the sentence uses as
-      Spanish ("el fútbol", "un blog").
+      Lord of the Rings), and so are a stand-in for a name (Fulano
+      "so-and-so", which keeps its capital) and a foreign word the sentence
+      uses as Spanish ("el fútbol", "un blog").
 
       A sentence may carry `feedback`: what a reviewer found wrong with an
       earlier segmentation of it, and `previous`: that segmentation's words.
@@ -149,8 +180,9 @@ module Snippets
       - "existing": one of the listed senses covers this occurrence. Return
         its id as sense_id. Prefer this whenever a listed sense fits: a sense
         fits when its gloss could stand in for the word in an English
-        rendering of this sentence. In "se sentó en el banco" the banco is a
-        "bench", so a sense "bank" does not fit.
+        rendering of this sentence, even if the English is stiff. In "se
+        sentó en el banco" the banco is a "bench", so a sense "bank" does
+        not fit.
       - "new": no listed sense covers this occurrence. Return a gloss under
         the gloss rules below, an article under the article rules below, and
         no reading. When two occurrences are the same word in the same new
@@ -189,15 +221,16 @@ module Snippets
 
       - a listed existing sense already covers this occurrence (say which):
         one covers it only if its gloss could stand in for the word in an
-        English rendering of the sentence
+        English rendering of the sentence, even if the English is stiff
       - the gloss is not what this form means in this sentence, or loses
         what the form adds (a past tense glossed as present, a plural as
         singular)
       - the headword is not the word in lower case, or lower-cases a name
-        or a title before one, or does not write out the word an
-        abbreviation stands for here (Sr. is "Señor"); a common noun
-        capitalized for an institution, such as Iglesia or Concejo, is not
-        a name and is lower-cased
+        (a title before one is lower-cased: don, señor), or does not write
+        out the word an abbreviation stands for here (Sr. is "señor"); a
+        common noun capitalized for an institution, such as Iglesia or
+        Concejo, is not a name and is lower-cased, but Dios is a name and
+        keeps its capital, with no article, wherever it means God
       - the article breaks the article rules below: a noun without one, one
         that does not fit this form, or one on a word or name that takes
         none
