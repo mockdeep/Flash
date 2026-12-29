@@ -73,9 +73,10 @@ text, so run it in the background and report when it finishes. Lines starting
      They don't block finishing.
    - **Unresolved** words, with the reason each was left: decide the right
      sense, or whether the sentence was cut wrongly.
-   - **Skipped** words, which get no card: in Portuguese and Filipino, names English
-     leaves as they are, people's or places' (`name`), and titles or other
-     names left in another language (`foreign`). In Filipino, `foreign` also
+   - **Skipped** words, which get no card: in Portuguese, Spanish and
+     Filipino, names English leaves as they are, people's or places'
+     (`name`), titles or other names left in another language (`foreign`),
+     and Roman numerals (`numeral`). In Filipino, `foreign` also
      covers English in its English spelling, and emoticons with letters in
      them are `emoticon`. Check each reason holds.
      Give a wrongly skipped one a sense with `add_sense` or `repoint`, which
@@ -102,9 +103,9 @@ text, so run it in the background and report when it finishes. Lines starting
      sentence: 健康 "healthy" is wrong in 人体健康 "human health".
    - **Portuguese**, beyond the above:
      - A word keeps the form the text gives it: *falávamos* is its own entry,
-       not *falar*. The headword is the word in lower case, but names, titles
-       before them and Roman numerals keep their capitals. A title (*D.*,
-       *Sr.*, *Dr.*) is its own word with a card, apart from the skipped name.
+       not *falar*. The headword is the word in lower case, but names and
+       titles before them keep their capitals. A title (*D.*, *Sr.*, *Dr.*) is
+       its own word with a card, apart from the skipped name.
      - The gloss renders that form, tense and number included ("we were
        speaking", "houses"), with a subject only when the form fixes one:
        *falava* is "was speaking". No dictionary form, grammar labels or

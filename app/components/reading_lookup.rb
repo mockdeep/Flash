@@ -11,6 +11,7 @@ module Components
       "emoticon" => "emoticon",
       "foreign" => "in another language",
       "name" => "name",
+      "numeral" => "Roman numeral",
     }.freeze
 
     attr_accessor :id, :text, :sense, :skip, :state

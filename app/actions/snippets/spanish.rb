@@ -117,6 +117,9 @@ module Snippets
         Universal").
       - `skip: "foreign"`: a title or other name left in another language
         ("Gone with the Wind", "Notre-Dame de Paris").
+      - `skip: "numeral"`: a Roman numeral, such as a chapter's number or a
+        century's ("II", "XVI" in "siglo XVI"). The digits of a section number are a
+        token of their own: "II.1" is "II" and "1".
       A title before a name gets a card: "Don Quijote" is "Don" and
       "Quijote" (`skip: "name"`).
       A name English calls something else is a word like any other
