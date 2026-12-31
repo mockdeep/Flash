@@ -1,6 +1,7 @@
 /*
  * Registers the service worker when the layout includes its meta tag. The tag
- * is only rendered when `config.x.service_worker` is enabled.
+ * is only rendered for logged-in users, when `config.x.service_worker` is
+ * enabled.
  */
 function registerServiceWorker(): void {
   const meta = document.querySelector<HTMLMetaElement>(

@@ -1243,7 +1243,7 @@ Things to keep in mind for future development:
 
 1. **Subscription Features** - If adding paid features, update subscription messaging
 2. **Catalog Enhancements** - search/filter, categories, self-serve (non-admin) publishing
-3. **Mobile App** - Progressive Web App (a manifest and service worker are already served at `/manifest` and `/service-worker.js`; the worker is registered where `config.x.service_worker` is on, everywhere but tests (specs turn it on with `with_service_worker`), and caches assets, shows an offline page and shows push notifications but caches no pages)
+3. **Mobile App** - Progressive Web App (a manifest and service worker are already served at `/manifest` and `/service-worker.js`; the worker is registered for logged-in users, demo guests included, where `config.x.service_worker` is on, everywhere but tests (specs turn it on with `with_service_worker`), and caches assets, shows an offline page and shows push notifications but caches no pages)
 4. **Bulk Operations** - Edit/delete multiple cards at once
 5. **Study Statistics** - More detailed progress tracking and visualizations
 6. **Accessibility** - Continue improving screen reader support

@@ -109,13 +109,14 @@ module Snippets
           where the gloss doesn't already (哪吒 sound of "Nalakuvara", 新加坡
           sound of "Singapura", but 纽约 New York (name)), and for one part
           sound, part meaning, both (亚洲 sound of "Asia" + "continent"); or
-          (name) where it has neither, as with most given names. A surname
-          on its own is glossed by the tag alone, with "surname" in place of
-          "name" and no word on who bears it, so one sense serves everyone
-          with that surname: (surname: "pottery") for 陶, giving the
-          character's dictionary meaning wherever it has one, however rare
-          (张 "to open", 李 "plum", 姚 "handsome"), and (surname) only for
-          one with none.
+          (name) where it has neither, as with most given names. A full name
+          gives the surname's meaning, then the given name's (李白 "plum" +
+          "white"). A surname on its own is glossed by the tag alone, with
+          "surname" in place of "name" and no word on who bears it, so one
+          sense serves everyone with that surname: (surname: "pottery") for 陶,
+          giving the character's dictionary meaning wherever it has one,
+          however rare (张 "to open", 李 "plum", 姚 "handsome"), and (surname)
+          only for one with none.
         - Leave out hanzi, pinyin, cross-references, other meanings,
           explanations of use, customs or grammar, and a literal translation
           alongside the meaning, except a name's.

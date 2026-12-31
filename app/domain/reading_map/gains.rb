@@ -8,23 +8,34 @@ module ReadingMap
   Gains = Data.define(:total, :words)
 
   class Gains
+    LISTS = "SELECT from_id FROM pairs UNION SELECT to_id FROM pairs"
+    # A list is on many pairs, so each one's senses are gathered once, in
+    # `held`, and the pairs matched up from there.
     SQL = <<~SQL.squish
-      SELECT pairs.from_id, pairs.to_id, COUNT(*),
-        COUNT(*) FILTER (WHERE entries.taught AND entries.streak < :full)
-      FROM (VALUES %<pairs>s) AS pairs(from_id, to_id)
-      JOIN LATERAL (
-        SELECT MIN(COALESCE(skill_scores.correct_streak, 0)) AS streak,
-          BOOL_AND(taught.sense_id IS NOT NULL) AS taught
-        FROM (#{CardSenses.sql("pairs.to_id")}) held
-        JOIN senses ON senses.id = held.sense_id
+      WITH pairs(from_id, to_id) AS (VALUES %<pairs>s),
+      held AS MATERIALIZED (
+        SELECT card_senses.word_list_id, card_senses.sense_id,
+          senses.entry_id,
+          COALESCE(skill_scores.correct_streak, 0) AS streak
+        FROM (#{CardSenses.sql(LISTS)}) card_senses
+        JOIN senses ON senses.id = card_senses.sense_id
         LEFT JOIN skill_scores ON skill_scores.sense_id = senses.id
           AND skill_scores.user_id = :user_id
           AND skill_scores.skill = 'reading'
-        LEFT JOIN (#{CardSenses.sql("pairs.from_id")}) taught
-          ON taught.sense_id = held.sense_id
-        GROUP BY senses.entry_id
-      ) entries ON TRUE
-      GROUP BY pairs.from_id, pairs.to_id
+      ),
+      entries AS (
+        SELECT pairs.from_id, pairs.to_id, MIN(held.streak) AS streak,
+          BOOL_AND(taught.sense_id IS NOT NULL) AS taught
+        FROM pairs
+        JOIN held ON held.word_list_id = pairs.to_id
+        LEFT JOIN held taught ON taught.word_list_id = pairs.from_id
+          AND taught.sense_id = held.sense_id
+        GROUP BY pairs.from_id, pairs.to_id, held.entry_id
+      )
+      SELECT from_id, to_id, COUNT(*),
+        COUNT(*) FILTER (WHERE taught AND streak < :full)
+      FROM entries
+      GROUP BY from_id, to_id
     SQL
 
     # Each pair's gains, by the pair: the list studied, then the list
