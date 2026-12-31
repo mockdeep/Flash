@@ -27,9 +27,19 @@ RSpec.describe "service worker" do
     JS
   end
 
+  def log_in(url, user)
+    visit(url)
+    click_on("Log In")
+    expect(page).to have_text("Welcome Back")
+
+    fill_in("Email", with: user.email)
+    fill_in("Password", with: user.password)
+    click_on("Log In")
+    expect(page).to have_button(user.username)
+  end
+
   def install_service_worker(url)
-    with_service_worker { visit(url) }
-    expect(page).to have_text("Memorize Anything")
+    with_service_worker { log_in(url, create(:user)) }
     wait_for_service_worker
   end
 
